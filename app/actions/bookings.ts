@@ -5,6 +5,7 @@ import { getTenantContextStrict } from "@/lib/ctx";
 import { logAudit } from "@/lib/audit";
 import { recoverGapForBooking } from "@/lib/waitlist";
 import { availableSlots } from "@/lib/booking/slots";
+import { createBookingSafe } from "@/lib/booking/create";
 import { fmtDateShort, fmtTime } from "@/lib/constants";
 
 export async function setBookingStatus(bookingId: string, status: string) {
@@ -69,10 +70,9 @@ export async function createBooking(input: {
   }
 
   const start = new Date(input.startIso);
-  const booking = await db.booking.create({
-    data: { tenantId, clientId, barberId: input.barberId, serviceId: input.serviceId, startAt: start, endAt: new Date(start.getTime() + service.durationMin * 60000), status: "confirmed", priceCents: service.priceCents, source: input.source || "dashboard", confirmedAt: new Date() },
-    include: { client: true, barber: true },
-  });
+  const res = await createBookingSafe(db, { tenantId, clientId, barberId: input.barberId, serviceId: input.serviceId, startAt: start, durationMin: service.durationMin, priceCents: service.priceCents, source: input.source || "dashboard" });
+  if (!res.ok) return { ok: false, error: "Ese hueco ya está ocupado. Elige otra hora." };
+  const booking = res.booking;
   await logAudit({ tenantId, actor: session.email, action: "booking.created", entity: "booking", entityId: booking.id, summary: `${booking.client.name} · ${service.name} con ${booking.barber.name.split(" ")[0]} · ${fmtTime(start)}` });
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/bookings");

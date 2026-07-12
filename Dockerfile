@@ -37,6 +37,7 @@ COPY --from=build /app/lib ./lib
 COPY --from=build /app/scripts ./scripts
 
 EXPOSE 3030
-# Crea/actualiza el esquema y arranca. db push es idempotente y NO acepta
+# Crea/actualiza el esquema, aplica los constraints que Prisma no modela (EXCLUDE
+# anti doble-reserva, idempotente), y arranca. db push es idempotente y NO acepta
 # pérdida de datos: si un cambio fuese destructivo, falla para revisarlo a mano.
-CMD ["sh", "-c", "npx prisma db push --schema=prisma/schema.postgres.prisma --skip-generate && npx next start -p 3030"]
+CMD ["sh", "-c", "npx prisma db push --schema=prisma/schema.postgres.prisma --skip-generate && npx prisma db execute --file prisma/constraints.sql --schema=prisma/schema.postgres.prisma && npx next start -p 3030"]

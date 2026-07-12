@@ -3,6 +3,7 @@ import { tenantDb, type TenantDb } from "../tenant-db";
 import { getTenant } from "../tenant";
 import { recordIncoming, sendWa } from "../wa/send";
 import { availableSlots } from "../booking/slots";
+import { createBookingSafe } from "../booking/create";
 import { acceptWaitlistOffer, recoverGapForBooking } from "../waitlist";
 import { logAudit } from "../audit";
 import { detectIntent } from "./nlu";
@@ -159,11 +160,13 @@ async function createBooking(tenantId: string, db: TenantDb, convId: string, cli
     return { replies };
   }
   const start = new Date(ctx.slotIso);
-  const end = new Date(start.getTime() + ctx.durationMin * 60000);
-  const booking = await db.booking.create({
-    data: { tenantId, clientId, barberId: ctx.barberId, serviceId: ctx.serviceId, startAt: start, endAt: end, status: "confirmed", priceCents: ctx.priceCents ?? 0, source: "whatsapp", confirmedAt: new Date() },
-  });
+  const res = await createBookingSafe(db, { tenantId, clientId, barberId: ctx.barberId, serviceId: ctx.serviceId, startAt: start, durationMin: ctx.durationMin, priceCents: ctx.priceCents ?? 0, source: "whatsapp" });
   await setState(db, convId, "IDLE", {});
+  if (!res.ok) {
+    await say("Vaya, justo acaban de coger ese hueco 😕 ¿Probamos con otro? Escribe *cita*.");
+    return { replies };
+  }
+  const booking = res.booking;
   await logAudit({ tenantId, actor: "Ruby", action: "booking.created", entity: "booking", entityId: booking.id, summary: `Cita por WhatsApp · ${ctx.serviceName} con ${ctx.barberName?.split(" ")[0]} · ${fmtTime(start)}` });
   await say(`¡Reservado! ✅\n\n*${ctx.serviceName}* con *${ctx.barberName?.split(" ")[0]}*\n📅 ${WEEKDAYS[start.getDay()]} ${fmtDateShort(start)} · ${fmtTime(start)}\n💶 €${eur(ctx.priceCents ?? 0)}\n\nTe recuerdo el día antes. ¡Nos vemos! 💈`);
   return { replies };

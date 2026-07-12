@@ -3,6 +3,7 @@
 import "server-only";
 import type { TenantDb } from "../tenant-db";
 import { availableSlots } from "../booking/slots";
+import { isSlotFree, createBookingSafe, rescheduleSafe } from "../booking/create";
 import { recoverGapForBooking } from "../waitlist";
 import { logAudit } from "../audit";
 import { sendWa } from "../wa/send";
@@ -55,12 +56,6 @@ async function findService(db: TenantDb, name?: string) {
   const services = await db.service.findMany({ where: { active: true } });
   return services.find((s) => s.name.toLowerCase().includes(n) || n.includes(s.name.toLowerCase().split(" ")[0])) || null;
 }
-async function isSlotFree(db: TenantDb, barberId: string, start: Date, durationMin: number) {
-  const end = new Date(start.getTime() + durationMin * 60000);
-  const overlap = await db.booking.findFirst({ where: { barberId, status: { in: ["pending", "confirmed", "completed"] }, startAt: { lt: end }, endAt: { gt: start } } });
-  return !overlap;
-}
-
 export const READ_TOOLS: AiTool[] = [
   {
     name: "get_overview",
@@ -212,6 +207,8 @@ export const ACTION_TOOLS: AiTool[] = [
     run: async (args, { db, tenantId, actor }) => {
       const service = await findService(db, args.serviceName as string);
       if (!service) { const all = await db.service.findMany({ where: { active: true }, select: { name: true } }); return { ok: false, error: "servicio no encontrado", servicios_disponibles: all.map((s) => s.name) }; }
+      // NOTA TZ: parsea la hora en la TZ del proceso (= Europe/Madrid en Docker).
+      // Correcto mientras solo haya tenants Madrid (ver SUPPORTED_TIMEZONES).
       const start = new Date(`${args.date}T${args.time}:00`);
       if (isNaN(start.getTime())) return { ok: false, error: "fecha/hora inválida (YYYY-MM-DD y HH:MM)" };
       let barber = await findBarber(db, args.barberName as string | undefined);
@@ -229,7 +226,9 @@ export const ACTION_TOOLS: AiTool[] = [
         if (!args.clientPhone || !args.clientName) return { ok: false, error: "cliente nuevo: necesito nombre Y teléfono" };
         client = await db.client.create({ data: { tenantId, name: String(args.clientName), phone: String(args.clientPhone) } });
       }
-      const booking = await db.booking.create({ data: { tenantId, clientId: client.id, barberId: barber.id, serviceId: service.id, startAt: start, endAt: new Date(start.getTime() + service.durationMin * 60000), status: "confirmed", priceCents: service.priceCents, source: "dashboard", confirmedAt: new Date() } });
+      const res = await createBookingSafe(db, { tenantId, clientId: client.id, barberId: barber.id, serviceId: service.id, startAt: start, durationMin: service.durationMin, priceCents: service.priceCents, source: "dashboard" });
+      if (!res.ok) return { ok: false, error: "esa hora acaba de ocuparse; prueba con otra" };
+      const booking = res.booking;
       await logAudit({ tenantId, actor, action: "booking.created", entity: "booking", entityId: booking.id, summary: `Asistente IA · ${client.name} · ${service.name} con ${barber.name.split(" ")[0]} · ${hhmm(start)}` });
       if (client.phone) await sendWa(tenantId, client.phone, `¡Cita confirmada! ✅ ${service.name} con ${barber.name.split(" ")[0]} el ${WEEKDAYS[start.getDay()]} ${fmtDateShort(start)} a las ${hhmm(start)}. 💈`, { clientId: client.id }).catch(() => {});
       return { ok: true, cita: { cliente: client.name, servicio: service.name, barbero: barber.name.split(" ")[0], dia: ymd(start), hora: hhmm(start), eur: e(service.priceCents) } };
@@ -271,11 +270,11 @@ export const ACTION_TOOLS: AiTool[] = [
       const newStart = new Date(`${args.newDate}T${args.newTime}:00`);
       if (isNaN(newStart.getTime())) return { ok: false, error: "fecha/hora inválida" };
       const barber = (await findBarber(db, args.newBarberName as string | undefined)) || b.barber;
-      if (!(await isSlotFree(db, barber.id, newStart, b.service.durationMin))) {
+      const rr = await rescheduleSafe(db, { bookingId: b.id, barberId: barber.id, newStart, durationMin: b.service.durationMin });
+      if (!rr.ok) {
         const slots = await availableSlots(tenantId, barber.id, b.service.durationMin, newStart, 15);
         return { ok: false, error: "esa hora no está libre", alternativas: slots.slice(0, 6).map((s) => s.label) };
       }
-      await db.booking.updateMany({ where: { id: b.id }, data: { startAt: newStart, endAt: new Date(newStart.getTime() + b.service.durationMin * 60000), barberId: barber.id, status: "confirmed" } });
       await logAudit({ tenantId, actor, action: "booking.rescheduled", entity: "booking", entityId: b.id, summary: `Asistente IA · ${b.client.name} → ${ymd(newStart)} ${hhmm(newStart)}` });
       if (b.client.phone) await sendWa(tenantId, b.client.phone, `Tu cita se ha movido ✅ ${b.service.name} con ${barber.name.split(" ")[0]} el ${WEEKDAYS[newStart.getDay()]} ${fmtDateShort(newStart)} a las ${hhmm(newStart)}. 💈`, { clientId: b.clientId }).catch(() => {});
       return { ok: true, reprogramada: { cliente: b.client.name, nuevo_dia: ymd(newStart), nueva_hora: hhmm(newStart), barbero: barber.name.split(" ")[0] } };
