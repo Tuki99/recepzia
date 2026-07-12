@@ -6,7 +6,7 @@ import { availableSlots } from "../booking/slots";
 import { createBookingSafe } from "../booking/create";
 import { acceptWaitlistOffer, recoverGapForBooking, expireStaleOffers, addToWaitlist } from "../waitlist";
 import { logAudit } from "../audit";
-import { detectIntent } from "./nlu";
+import { detectIntent, type Intent } from "./nlu";
 import { normalizePhone } from "../phone";
 import { eur, fmtTime, fmtDateShort, WEEKDAYS } from "../constants";
 
@@ -82,8 +82,15 @@ export async function handleIncomingMessage(tenantId: string, rawPhone: string, 
     case "BOOK_WAITLIST_NAME": return handleWaitlistName(tenantId, db, conv.id, phone, text, ctx, say, replies);
   }
 
-  // 3) Desde IDLE
-  switch (nlu.intent) {
+  // 3) Desde IDLE. El saludo (sendGreeting) pinta un menú numerado 1-4, pero un
+  // número suelto sin palabra clave (ej. "3") caía en intent "unknown" y el bot
+  // repetía el saludo en vez de actuar — mapear los números del propio menú.
+  const GREETING_MENU: Partial<Record<number, Intent>> = { 1: "book", 2: "my_appointments", 3: "cancel", 4: "info" };
+  const idleIntent: Intent =
+    nlu.intent === "unknown" && nlu.optionHint !== undefined && GREETING_MENU[nlu.optionHint]
+      ? (GREETING_MENU[nlu.optionHint] as Intent)
+      : nlu.intent;
+  switch (idleIntent) {
     case "book": return startBooking(tenantId, db, conv.id, say, replies);
     case "my_appointments": return listAppointments(db, phone, client?.id ?? null, say, replies);
     case "cancel": return startCancel(tenantId, db, phone, client?.id ?? null, say, replies);
