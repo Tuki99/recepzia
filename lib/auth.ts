@@ -75,6 +75,7 @@ export async function authenticate(email: string, password: string, ip?: string)
       role: user.role as SessionClaims["role"],
       tenantId: user.tenantId,
       barberId: user.barberId,
+      tokenVersion: user.tokenVersion,
     },
   };
 }
@@ -87,8 +88,15 @@ export async function startSession(claims: SessionClaims): Promise<void> {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: 60 * 60 * 24 * 7,
   });
+}
+
+/** Invalida TODAS las sesiones activas de un usuario subiendo su tokenVersion.
+ * Úsalo al cambiar la contraseña, en "cerrar todas las sesiones", o ante un
+ * incidente: los JWT emitidos antes dejan de revalidar en getValidSession. */
+export async function revokeUserSessions(userId: string): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
 }
 
 export async function endSession(): Promise<void> {
@@ -118,6 +126,9 @@ export async function revalidateClaims(claims: SessionClaims): Promise<SessionCl
   if (user.role !== claims.role) return null;
   if ((user.tenantId ?? null) !== (claims.tenantId ?? null)) return null;
   if ((user.barberId ?? null) !== (claims.barberId ?? null)) return null;
+  // tokenVersion: cambiar la contraseña o "cerrar sesiones" sube la versión en BD
+  // e invalida cualquier JWT emitido antes, aunque no haya expirado.
+  if ((user.tokenVersion ?? 0) !== (claims.tokenVersion ?? 0)) return null;
   return claims;
 }
 

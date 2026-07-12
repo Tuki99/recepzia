@@ -9,6 +9,7 @@ export interface SessionClaims {
   role: Role;
   tenantId: string | null; // null = admin de Recepzia (cross-tenant)
   barberId?: string | null;
+  tokenVersion?: number; // debe coincidir con User.tokenVersion; si no, el JWT está revocado
 }
 
 // Valor de respaldo SOLO para desarrollo. En producción es un secreto prohibido:
@@ -36,7 +37,7 @@ export async function encodeSession(claims: SessionClaims): Promise<string> {
   return new SignJWT({ ...claims })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("30d")
+    .setExpirationTime("7d")
     .sign(secret());
 }
 
