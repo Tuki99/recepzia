@@ -11,10 +11,26 @@ export interface SessionClaims {
   barberId?: string | null;
 }
 
-const secret = () =>
-  new TextEncoder().encode(
-    process.env.AUTH_SECRET || "ruby-dev-secret-cambia-esto-por-uno-aleatorio"
-  );
+// Valor de respaldo SOLO para desarrollo. En producción es un secreto prohibido:
+// si AUTH_SECRET falta o coincide con esto, se aborta (fail-closed) para que un
+// despliegue mal configurado NO pueda firmar ni aceptar JWTs forjables.
+const DEV_FALLBACK_SECRET = "ruby-dev-secret-cambia-esto-por-uno-aleatorio";
+
+function secretValue(): string {
+  const s = process.env.AUTH_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!s || s === DEV_FALLBACK_SECRET) {
+      throw new Error(
+        "AUTH_SECRET no configurado (o usa el valor por defecto) en producción. " +
+          "Genera uno con `openssl rand -base64 32` y ponlo en .env.production."
+      );
+    }
+    return s;
+  }
+  return s || DEV_FALLBACK_SECRET;
+}
+
+const secret = () => new TextEncoder().encode(secretValue());
 
 export async function encodeSession(claims: SessionClaims): Promise<string> {
   return new SignJWT({ ...claims })

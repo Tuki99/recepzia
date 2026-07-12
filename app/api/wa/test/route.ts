@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession, getActiveTenantId } from "@/lib/auth";
+import { getValidSession, getActiveTenantId } from "@/lib/auth";
 import { hasRole } from "@/lib/rbac";
 import { prisma } from "@/lib/db";
 import type { Role } from "@/lib/constants";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 // Valida las credenciales de WhatsApp del tenant contra la Graph API de Meta.
 export async function POST() {
-  const session = await getSession();
+  const session = await getValidSession();
   if (!session) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   if (!hasRole(session.role as Role, "owner")) return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   const tenantId = await getActiveTenantId(session);

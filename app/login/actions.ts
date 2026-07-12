@@ -8,6 +8,12 @@ export interface LoginState {
   error?: string;
 }
 
+/** Solo rutas internas: una sola '/', ni '//' (protocolo-relativo) ni ':' (URL absoluta). */
+function safeNext(next: string): string {
+  if (next.startsWith("/") && !next.startsWith("//") && !next.includes(":")) return next;
+  return "/dashboard";
+}
+
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") || "");
   const password = String(formData.get("password") || "");
@@ -26,7 +32,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
   await startSession(res.claims);
   // El admin no tiene barbería propia → va al orquestador.
-  const dest = res.claims.role === "admin" ? "/admin" : next.startsWith("/") ? next : "/dashboard";
+  const dest = res.claims.role === "admin" ? "/admin" : safeNext(next);
   redirect(dest);
 }
 

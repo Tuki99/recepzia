@@ -104,6 +104,30 @@ export async function getSession(): Promise<SessionClaims | null> {
   return decodeSession(token);
 }
 
+/**
+ * Revalida los claims del token contra la BD: el usuario debe existir, seguir
+ * activo y conservar el mismo rol/tenant/barbero que llevaba el JWT. Si algo
+ * cambió (desactivado, borrado, cambio de rol o de barbería) devuelve null, de
+ * modo que las sesiones antiguas (JWT de 30 días) dejan de ser válidas al
+ * instante en vez de arrastrar permisos caducados. Solo para uso en servidor
+ * (Node), NO en el middleware edge (no hay Prisma allí).
+ */
+export async function revalidateClaims(claims: SessionClaims): Promise<SessionClaims | null> {
+  const user = await prisma.user.findUnique({ where: { id: claims.sub } });
+  if (!user || !user.active) return null;
+  if (user.role !== claims.role) return null;
+  if ((user.tenantId ?? null) !== (claims.tenantId ?? null)) return null;
+  if ((user.barberId ?? null) !== (claims.barberId ?? null)) return null;
+  return claims;
+}
+
+/** Sesión decodificada Y revalidada contra la BD (chokepoint de servidor). */
+export async function getValidSession(): Promise<SessionClaims | null> {
+  const claims = await getSession();
+  if (!claims) return null;
+  return revalidateClaims(claims);
+}
+
 /** Tenant activo: el del usuario, o el seleccionado por el admin (cookie). */
 export async function getActiveTenantId(session: SessionClaims): Promise<string | null> {
   if (session.role !== "admin") return session.tenantId;

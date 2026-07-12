@@ -19,11 +19,20 @@ export async function GET(req: Request) {
 }
 
 function verifySignature(raw: string, signature: string | null, secret: string): boolean {
-  if (!secret) return true; // sin secreto configurado (dev): no se valida
+  if (!secret) {
+    // Sin App Secret configurado: en desarrollo se permite (para probar sin
+    // credenciales), pero en PRODUCCIÓN se rechaza — de lo contrario un tenant
+    // sin secreto aceptaría webhooks sin firmar y cualquiera que conozca su
+    // phone_number_id podría inyectar mensajes/reservas falsas (spoofing).
+    return process.env.NODE_ENV !== "production";
+  }
   if (!signature) return false;
   const expected = "sha256=" + crypto.createHmac("sha256", secret).update(raw).digest("hex");
   try {
-    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+    const a = Buffer.from(expected);
+    const b = Buffer.from(signature);
+    if (a.length !== b.length) return false; // timingSafeEqual exige misma longitud
+    return crypto.timingSafeEqual(a, b);
   } catch {
     return false;
   }

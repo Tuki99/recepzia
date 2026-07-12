@@ -47,8 +47,19 @@ export function tenantDb(tenantId: string) {
             case "createMany":
               if (Array.isArray(a.data)) a.data = a.data.map((d) => ({ ...(d as Record<string, unknown>), tenantId }));
               break;
-            // update/delete/upsert por id NO se usan en código de tenant:
-            // usar updateMany/deleteMany (arriba) que sí inyectan tenantId.
+            // update/delete/upsert de registro único: Prisma exige un where único
+            // (por id), donde NO se puede añadir tenantId como filtro. Permitirlos
+            // dejaría leer/escribir/borrar registros de OTRA barbería por id. Se
+            // prohíben explícitamente (fail-fast) para que el aislamiento no dependa
+            // de una convención: usa updateMany/deleteMany, que sí inyectan tenantId.
+            case "update":
+            case "delete":
+            case "upsert":
+              throw new Error(
+                `tenantDb: operación '${operation}' de registro único no permitida en el modelo aislado '${model}'. ` +
+                  `Usa ${operation === "delete" ? "deleteMany" : "updateMany"} (inyecta tenantId) ` +
+                  `o el cliente base 'prisma' para modelos globales.`
+              );
           }
           return query(args);
         },

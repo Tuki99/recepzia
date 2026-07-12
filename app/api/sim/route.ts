@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getSession, getActiveTenantId } from "@/lib/auth";
+import { getValidSession, getActiveTenantId } from "@/lib/auth";
 import { tenantDb } from "@/lib/tenant-db";
 import { handleIncomingMessage } from "@/lib/bot/engine";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const session = await getSession();
+  const session = await getValidSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const tenantId = await getActiveTenantId(session);
   if (!tenantId) return NextResponse.json({ error: "no-tenant" }, { status: 400 });
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
-  const session = await getSession();
+  const session = await getValidSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const tenantId = await getActiveTenantId(session);
   if (!tenantId) return NextResponse.json({ messages: [], state: "IDLE" });

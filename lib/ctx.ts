@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { getSession, getActiveTenantId } from "./auth";
+import { getValidSession, getActiveTenantId } from "./auth";
 import { getTenant } from "./tenant";
 import { tenantDb, type TenantDb } from "./tenant-db";
 import { ROLE_ORDER, type Role } from "./constants";
@@ -15,7 +15,7 @@ export interface TenantContext {
 }
 
 export async function requireUser(): Promise<SessionClaims> {
-  const s = await getSession();
+  const s = await getValidSession();
   if (!s) redirect("/login");
   return s;
 }
@@ -46,7 +46,7 @@ export async function requireAdmin(): Promise<SessionClaims> {
 
 /** Versión sin redirect (server actions / API): lanza si falta sesión o tenant. */
 export async function getTenantContextStrict(): Promise<TenantContext> {
-  const session = await getSession();
+  const session = await getValidSession();
   if (!session) throw new Error("unauthorized");
   const tenantId = await getActiveTenantId(session);
   if (!tenantId) throw new Error("no-tenant");

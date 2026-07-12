@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession, getActiveTenantId } from "@/lib/auth";
+import { getValidSession, getActiveTenantId } from "@/lib/auth";
 import { hasRole } from "@/lib/rbac";
 import { getTenant } from "@/lib/tenant";
 import { tenantDb } from "@/lib/tenant-db";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const session = await getSession();
+  const session = await getValidSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!hasRole(session.role as Role, "owner")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
