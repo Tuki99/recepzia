@@ -25,6 +25,7 @@ export function buildNav(role: Role, opts: { waUnread?: number } = {}): {
           ? [
               { href: "/dashboard/services", label: "Servicios", icon: "scissors" } as NavItem,
               { href: "/dashboard/staff", label: "Barberos", icon: "team" } as NavItem,
+              { href: "/dashboard/waitlist", label: "Lista de espera", icon: "bell" } as NavItem,
             ]
           : []),
         { href: "/dashboard/whatsapp", label: "WhatsApp", icon: "whatsapp", badge: waBadge },

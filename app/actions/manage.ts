@@ -6,6 +6,7 @@ import { getTenantContextStrict } from "@/lib/ctx";
 import { hasRole } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
 import { clientSchema, serviceSchema, firstError } from "@/lib/validation";
+import { addToWaitlist as addToWaitlistCore } from "@/lib/waitlist";
 import type { Role } from "@/lib/constants";
 
 async function ownerCtx() {
@@ -121,6 +122,35 @@ export async function updateTenantWhatsApp(data: {
   await logAudit({ tenantId, actor: session.email, action: "wa.configured", entity: "tenant", entityId: tenantId, summary: patch.waConnected ? "WhatsApp conectado" : "WhatsApp actualizado" });
   revalidatePath("/dashboard/whatsapp");
   return { ok: true, connected: patch.waConnected };
+}
+
+// ---------- Lista de espera (alta manual — recepción apunta a quien llama/pasa) ----------
+export async function createWaitlistEntry(input: {
+  clientId?: string;
+  clientName?: string;
+  clientPhone?: string;
+  serviceId: string;
+  barberId?: string | null;
+}) {
+  const { db, tenantId, session } = await ownerCtx();
+  let clientId = input.clientId;
+  if (!clientId) {
+    if (!input.clientName || !input.clientPhone) return { ok: false, error: "Faltan datos del cliente" };
+    const existing = await db.client.findFirst({ where: { phone: input.clientPhone } });
+    clientId = existing ? existing.id : (await db.client.create({ data: { tenantId, name: input.clientName, phone: input.clientPhone } })).id;
+  }
+  const wl = await addToWaitlistCore(db, tenantId, { clientId, serviceId: input.serviceId, barberId: input.barberId ?? null });
+  await logAudit({ tenantId, actor: session.email, action: "waitlist.added", entity: "waitlist", entityId: wl.id, summary: "Alta manual en lista de espera" });
+  revalidatePath("/dashboard/waitlist");
+  return { ok: true, id: wl.id };
+}
+
+export async function removeFromWaitlist(waitlistId: string) {
+  const { db, tenantId, session } = await ownerCtx();
+  await db.waitlist.updateMany({ where: { id: waitlistId }, data: { status: "cancelled" } });
+  await logAudit({ tenantId, actor: session.email, action: "waitlist.removed", entity: "waitlist", entityId: waitlistId, summary: "Quitado de la lista de espera" });
+  revalidatePath("/dashboard/waitlist");
+  return { ok: true };
 }
 
 export async function toggleBotPause(conversationId: string) {

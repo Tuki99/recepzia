@@ -16,6 +16,7 @@ beforeEach(async () => {
   await prisma.waitlist.deleteMany();
   await prisma.scheduleException.deleteMany();
   await prisma.schedule.deleteMany();
+  await prisma.barberService.deleteMany();
   await prisma.service.deleteMany();
   await prisma.client.deleteMany();
   await prisma.barber.deleteMany();

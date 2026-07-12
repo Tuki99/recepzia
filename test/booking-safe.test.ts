@@ -16,7 +16,9 @@ function baseInput(t: string, clientId: string, barberId: string, serviceId: str
 }
 
 beforeEach(async () => {
+  await prisma.waitlist.deleteMany();
   await prisma.booking.deleteMany();
+  await prisma.barberService.deleteMany();
   await prisma.service.deleteMany();
   await prisma.client.deleteMany();
   await prisma.barber.deleteMany();

@@ -26,6 +26,11 @@ export async function setBookingStatus(bookingId: string, status: string) {
   }
 
   await logAudit({ tenantId, actor: session.email, action: `booking.${status}`, entity: "booking", entityId: bookingId, summary: `${booking.client.name} · ${fmtDateShort(booking.startAt)} ${fmtTime(booking.startAt)}` });
+
+  // Toda cancelación recupera el hueco (antes solo cancelAndRecover lo hacía;
+  // cancelar desde aquí dejaba la lista de espera sin avisar de nada).
+  if (status === "cancelled") await recoverGapForBooking(tenantId, bookingId).catch(() => null);
+
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/bookings");
   return { ok: true };
@@ -45,7 +50,7 @@ export async function cancelAndRecover(bookingId: string) {
   revalidatePath("/dashboard/whatsapp");
   return {
     ok: true,
-    recovered: recovery ? { clientName: recovery.client.name, barberName: recovery.barber.name, time: fmtTime(recovery.slot), affinity: recovery.affinity } : null,
+    recovered: recovery ? { clientName: recovery.client.name, barberName: recovery.barberName, time: fmtTime(recovery.slot), affinity: recovery.affinity } : null,
   };
 }
 

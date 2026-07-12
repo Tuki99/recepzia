@@ -4,7 +4,7 @@ import { getTenant } from "../tenant";
 import { recordIncoming, sendWa } from "../wa/send";
 import { availableSlots } from "../booking/slots";
 import { createBookingSafe } from "../booking/create";
-import { acceptWaitlistOffer, recoverGapForBooking } from "../waitlist";
+import { acceptWaitlistOffer, recoverGapForBooking, expireStaleOffers, addToWaitlist } from "../waitlist";
 import { logAudit } from "../audit";
 import { detectIntent } from "./nlu";
 import { eur, fmtTime, fmtDateShort, WEEKDAYS } from "../constants";
@@ -21,6 +21,11 @@ interface BotContext {
 }
 type Say = (m: string) => Promise<void>;
 
+// Estados del flujo de reserva: si la conversación está en uno de ellos, un "sí"
+// es la confirmación DE ESE PASO (p.ej. el hueco elegido), no la aceptación de
+// una oferta de lista de espera — no interceptar ahí (evita secuestrar el flujo).
+const BOOKING_STATES = new Set(["BOOK_SERVICE", "BOOK_BARBER", "BOOK_SLOT", "BOOK_NAME", "BOOK_WAITLIST_NAME"]);
+
 function parseCtx(s: string): BotContext {
   try { return JSON.parse(s) as BotContext; } catch { return {}; }
 }
@@ -28,6 +33,9 @@ function parseCtx(s: string): BotContext {
 export async function handleIncomingMessage(tenantId: string, phone: string, text: string): Promise<{ replies: string[] }> {
   const db = tenantDb(tenantId);
   const replies: string[] = [];
+  // Caducidad perezosa de ofertas de lista de espera (sin cron todavía —
+  // Fase C): se cuela en cualquier mensaje entrante del tenant.
+  await expireStaleOffers(tenantId).catch(() => {});
   const conv = await recordIncoming(tenantId, phone, text);
   const client = conv.clientId
     ? await db.client.findFirst({ where: { id: conv.clientId } })
@@ -40,15 +48,22 @@ export async function handleIncomingMessage(tenantId: string, phone: string, tex
 
   const nlu = await detectIntent(text, conv.state);
 
-  // 1) ¿Acepta una oferta de hueco pendiente?
-  if (nlu.intent === "affirm") {
+  // 1) ¿Acepta una oferta de hueco pendiente? (no si está a mitad de OTRA reserva)
+  if (nlu.intent === "affirm" && !BOOKING_STATES.has(conv.state)) {
     const offer = await db.waitlist.findFirst({ where: { client: { phone }, status: "offered" }, orderBy: { offeredAt: "desc" } });
     if (offer) {
       const booking = await acceptWaitlistOffer(tenantId, offer.id);
       if (booking) {
-        const b = await db.booking.findFirst({ where: { id: booking.id }, include: { service: true, barber: true } });
-        replies.push(`¡Hecho! ✅ Te esperamos el ${fmtDateShort(booking.startAt)} a las ${fmtTime(booking.startAt)} con ${b?.barber.name.split(" ")[0]}. ¡Hasta luego! 💈`);
+        // acceptWaitlistOffer YA envía la confirmación real por sendWa (única
+        // fuente del ENVÍO — no volver a llamar sendWa/say aquí, duplicaría el
+        // WhatsApp real). Reflejar el mismo texto en `replies` sin reenviar,
+        // para que el simulador (que sí pinta `replies`) no se quede en blanco.
+        replies.push(`¡Hecho! ✅ Te esperamos el ${fmtDateShort(booking.startAt)} a las ${fmtTime(booking.startAt)}. ¡Hasta luego! 💈`);
+      } else {
+        // Antes el bot se quedaba MUDO aquí (caducada/ocupada entretanto) — avisar.
+        await say("Uy, ese hueco ya se ha ocupado o ha caducado 😕 ¿Te busco otro? Escribe *cita*.");
       }
+      await setState(db, conv.id, "IDLE", {});
       return { replies };
     }
   }
@@ -56,9 +71,10 @@ export async function handleIncomingMessage(tenantId: string, phone: string, tex
   // 2) Enrutado por estado del flujo
   switch (conv.state) {
     case "BOOK_SERVICE": return handleServiceChoice(tenantId, db, conv.id, text, nlu.optionHint, ctx, say, replies);
-    case "BOOK_BARBER": return handleBarberChoice(tenantId, db, conv.id, text, nlu.optionHint, ctx, say, replies);
+    case "BOOK_BARBER": return handleBarberChoice(tenantId, db, conv.id, phone, client, text, nlu.optionHint, ctx, say, replies);
     case "BOOK_SLOT": return handleSlotChoice(tenantId, db, conv.id, phone, client, text, nlu.optionHint, ctx, say, replies);
     case "BOOK_NAME": return handleNameAndCreate(tenantId, db, conv.id, phone, text, ctx, say, replies);
+    case "BOOK_WAITLIST_NAME": return handleWaitlistName(tenantId, db, conv.id, phone, text, ctx, say, replies);
   }
 
   // 3) Desde IDLE
@@ -106,7 +122,7 @@ async function handleServiceChoice(tenantId: string, db: TenantDb, convId: strin
   return { replies };
 }
 
-async function handleBarberChoice(tenantId: string, db: TenantDb, convId: string, text: string, opt: number | undefined, ctx: BotContext, say: Say, replies: string[]) {
+async function handleBarberChoice(tenantId: string, db: TenantDb, convId: string, phone: string, client: { id: string; name: string } | null, text: string, opt: number | undefined, ctx: BotContext, say: Say, replies: string[]) {
   if (!ctx.serviceId || !ctx.durationMin) return startBooking(tenantId, db, convId, say, replies);
   const barbers = await db.barber.findMany({ where: { active: true, services: { some: { serviceId: ctx.serviceId } } }, orderBy: { sortOrder: "asc" } });
   let chosen: { id: string; name: string } | null = null;
@@ -127,7 +143,19 @@ async function handleBarberChoice(tenantId: string, db: TenantDb, convId: string
   }
   collected.sort((a, b) => new Date(a.iso).getTime() - new Date(b.iso).getTime());
   const slots = collected.slice(0, 6);
-  if (!slots.length) { await say("Ahora mismo no veo huecos libres próximos 😕 Escríbenos y te avisamos en cuanto se libere uno."); await setState(db, convId, "IDLE", {}); return { replies }; }
+  if (!slots.length) {
+    // Sin huecos: apuntar en la lista de espera en vez de solo decir "te avisamos"
+    // y no hacer nada (era la función estrella muerta — nada poblaba la cola).
+    if (client) {
+      await addToWaitlist(db, tenantId, { clientId: client.id, serviceId: ctx.serviceId, barberId: chosen?.id ?? null });
+      await setState(db, convId, "IDLE", {});
+      await say("Ahora mismo no veo huecos libres próximos 😕 Te apunto en la lista de espera y te aviso en cuanto se libere uno. 📋");
+    } else {
+      await setState(db, convId, "BOOK_WAITLIST_NAME", { ...ctx, barberId: chosen?.id ?? null });
+      await say("Ahora mismo no veo huecos libres próximos 😕 Te apunto en la lista de espera para avisarte en cuanto se libere uno. ¿A nombre de quién?");
+    }
+    return { replies };
+  }
 
   await setState(db, convId, "BOOK_SLOT", { ...ctx, barberId: chosen?.id ?? null, barberName: chosen?.name, slots });
   const list = slots.map((s, i) => { const d = new Date(s.iso); return `${i + 1}. *${WEEKDAYS[d.getDay()]} ${fmtDateShort(d)}* · ${s.label} · ${s.barberName.split(" ")[0]}`; }).join("\n");
@@ -151,6 +179,21 @@ async function handleNameAndCreate(tenantId: string, db: TenantDb, convId: strin
   const client = await db.client.create({ data: { tenantId, name, phone } });
   await db.waConversation.updateMany({ where: { id: convId }, data: { clientId: client.id } });
   return createBooking(tenantId, db, convId, client.id, ctx, say, replies);
+}
+
+async function handleWaitlistName(tenantId: string, db: TenantDb, convId: string, phone: string, text: string, ctx: BotContext, say: Say, replies: string[]) {
+  if (!ctx.serviceId) {
+    await setState(db, convId, "IDLE", {});
+    await say("Uy, se me ha liado algo. Escribe *cita* para volver a intentarlo.");
+    return { replies };
+  }
+  const name = text.trim().slice(0, 60);
+  const client = await db.client.create({ data: { tenantId, name, phone } });
+  await db.waConversation.updateMany({ where: { id: convId }, data: { clientId: client.id } });
+  await addToWaitlist(db, tenantId, { clientId: client.id, serviceId: ctx.serviceId, barberId: ctx.barberId ?? null });
+  await setState(db, convId, "IDLE", {});
+  await say(`¡Listo, ${name.split(" ")[0]}! Te he apuntado en la lista de espera y te aviso por aquí en cuanto se libere un hueco. 📋`);
+  return { replies };
 }
 
 async function createBooking(tenantId: string, db: TenantDb, convId: string, clientId: string, ctx: BotContext, say: Say, replies: string[]) {

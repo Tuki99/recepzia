@@ -1,69 +1,181 @@
 import "server-only";
-import { tenantDb } from "./tenant-db";
+import { tenantDb, type TenantDb } from "./tenant-db";
+import { isSlotFree, createBookingSafe } from "./booking/create";
 import { sendWa } from "./wa/send";
 import { logAudit } from "./audit";
 import { fmtTime, fmtDateShort, WEEKDAYS } from "./constants";
 
-/** Recuperación automática de huecos (por afinidad de barbero) dentro del tenant. */
-export async function recoverGapForBooking(tenantId: string, bookingId: string) {
-  const db = tenantDb(tenantId);
-  const booking = await db.booking.findFirst({ where: { id: bookingId }, include: { barber: true, service: true } });
-  if (!booking) return null;
+interface OfferResult {
+  waitlistId: string;
+  client: { id: string; name: string; phone: string };
+  barberId: string;
+  barberName: string;
+  serviceName: string;
+  slot: Date;
+  affinity: boolean;
+}
 
+/**
+ * Núcleo compartido: busca al mejor candidato de la cola para un hueco concreto
+ * (barberId, startAt) y le oferta. Un candidato es ELEGIBLE solo si:
+ *  1) el barbero del hueco ofrece su servicio deseado (join BarberService) — antes
+ *     no se comprobaba y podía ofertarse un servicio que ese barbero no presta;
+ *  2) la duración de su servicio CABE en el hueco sin chocar con la siguiente cita
+ *     de ese barbero (isSlotFree) — antes solo se miraba la ventana temporal.
+ * El barbero de la reserva SIEMPRE es el del hueco que se liberó (barberId aquí),
+ * nunca el `barberId` preferido del candidato (que es solo señal de afinidad para
+ * el orden) — usarlo al revés reservaría con el barbero equivocado.
+ * Usado tanto al cancelar una cita (recoverGapForBooking) como al re-ofertar tras
+ * caducar una oferta sin respuesta (expireStaleOffers).
+ */
+async function offerGap(tenantId: string, barberId: string, barberName: string, startAt: Date): Promise<OfferResult | null> {
+  const db = tenantDb(tenantId);
   const candidates = await db.waitlist.findMany({
     where: {
       status: "waiting",
-      desiredFrom: { lte: booking.startAt },
-      desiredTo: { gte: booking.startAt },
-      OR: [{ barberId: booking.barberId }, { barberId: null }, { flexible: true }],
+      desiredFrom: { lte: startAt },
+      desiredTo: { gte: startAt },
+      OR: [{ barberId }, { barberId: null }, { flexible: true }],
     },
-    include: { client: true, service: true, barber: true },
+    include: { client: true, service: true },
   });
   if (!candidates.length) return null;
 
-  candidates.sort((a, b) => {
-    const affA = a.barberId === booking.barberId ? 1 : 0;
-    const affB = b.barberId === booking.barberId ? 1 : 0;
+  const eligible: typeof candidates = [];
+  for (const c of candidates) {
+    const offers = await db.barberService.findFirst({ where: { barberId, serviceId: c.serviceId } });
+    if (!offers) continue;
+    if (!(await isSlotFree(db, barberId, startAt, c.service.durationMin))) continue;
+    eligible.push(c);
+  }
+  if (!eligible.length) return null;
+
+  eligible.sort((a, b) => {
+    const affA = a.barberId === barberId ? 1 : 0;
+    const affB = b.barberId === barberId ? 1 : 0;
     if (affA !== affB) return affB - affA;
     if (a.priority !== b.priority) return b.priority - a.priority;
     return a.createdAt.getTime() - b.createdAt.getTime();
   });
 
-  const best = candidates[0];
-  const when = `${WEEKDAYS[booking.startAt.getDay()]} ${fmtDateShort(booking.startAt)} a las ${fmtTime(booking.startAt)}`;
+  const best = eligible[0];
+  const when = `${WEEKDAYS[startAt.getDay()]} ${fmtDateShort(startAt)} a las ${fmtTime(startAt)}`;
 
-  await db.waitlist.updateMany({ where: { id: best.id }, data: { status: "offered", offeredAt: new Date(), offeredBookingSlot: booking.startAt } });
+  await db.waitlist.updateMany({
+    where: { id: best.id },
+    data: { status: "offered", offeredAt: new Date(), offeredBookingSlot: startAt, offeredBarberId: barberId },
+  });
 
   const msg =
     `¡Hola ${best.client.name.split(" ")[0]}! 💈 Se acaba de liberar un hueco para ` +
-    `*${booking.service.name}* con *${booking.barber.name.split(" ")[0]}* el ${when}. ` +
+    `*${best.service.name}* con *${barberName.split(" ")[0]}* el ${when}. ` +
     `¿Lo quieres? Responde *SÍ* y es tuyo.`;
-  await sendWa(tenantId, best.client.phone, msg, { kind: "system", clientId: best.clientId, meta: { waitlistId: best.id, offeredSlot: booking.startAt.toISOString() } });
+  await sendWa(tenantId, best.client.phone, msg, { kind: "system", clientId: best.clientId, meta: { waitlistId: best.id, offeredSlot: startAt.toISOString() } });
 
   await logAudit({
     tenantId, actor: "Ruby", action: "gap.recovered", entity: "waitlist", entityId: best.id,
-    summary: `Hueco de ${fmtTime(booking.startAt)} ofrecido a ${best.client.name} (afinidad con ${booking.barber.name.split(" ")[0]})`,
+    summary: `Hueco de ${fmtTime(startAt)} ofrecido a ${best.client.name} (con ${barberName.split(" ")[0]})`,
   });
 
-  return { waitlistId: best.id, client: best.client, barber: booking.barber, service: booking.service, slot: booking.startAt, affinity: best.barberId === booking.barberId };
+  return { waitlistId: best.id, client: best.client, barberId, barberName, serviceName: best.service.name, slot: startAt, affinity: best.barberId === barberId };
 }
 
+/** Recuperación automática de huecos: se llama al cancelar una cita. */
+export async function recoverGapForBooking(tenantId: string, bookingId: string): Promise<OfferResult | null> {
+  const db = tenantDb(tenantId);
+  const booking = await db.booking.findFirst({ where: { id: bookingId }, include: { barber: true } });
+  if (!booking) return null;
+  return offerGap(tenantId, booking.barberId, booking.barber.name, booking.startAt);
+}
+
+/**
+ * El cliente responde "SÍ" a una oferta. El barbero de la reserva es SIEMPRE el
+ * del hueco ofertado (offeredBarberId), nunca el `barberId` preferido de la fila
+ * (que solo sirvió para ordenar candidatos) — antes se abortaba si `barberId` era
+ * null aunque `offeredBarberId` existiera, dejando al bot mudo.
+ * Crea la cita vía createBookingSafe (atómico): si el hueco ya no está libre
+ * (alguien lo ocupó entre la oferta y el "SÍ"), la oferta pasa a 'expired' y
+ * devuelve null para que quien llame pueda avisar al cliente.
+ */
 export async function acceptWaitlistOffer(tenantId: string, waitlistId: string) {
   const db = tenantDb(tenantId);
-  const wl = await db.waitlist.findFirst({ where: { id: waitlistId }, include: { client: true, service: true, barber: true } });
-  if (!wl || wl.status !== "offered" || !wl.offeredBookingSlot || !wl.barberId) return null;
+  const wl = await db.waitlist.findFirst({ where: { id: waitlistId }, include: { client: true, service: true } });
+  if (!wl || wl.status !== "offered" || !wl.offeredBookingSlot) return null;
+  const barberId = wl.offeredBarberId ?? wl.barberId;
+  if (!barberId) {
+    await db.waitlist.updateMany({ where: { id: wl.id }, data: { status: "expired" } });
+    return null;
+  }
 
   const start = wl.offeredBookingSlot;
-  const end = new Date(start.getTime() + wl.service.durationMin * 60000);
-
-  const booking = await db.booking.create({
-    data: {
-      tenantId, clientId: wl.clientId, barberId: wl.barberId, serviceId: wl.serviceId, startAt: start, endAt: end,
-      status: "confirmed", priceCents: wl.service.priceCents, source: "whatsapp", fromWaitlist: true, confirmedAt: new Date(),
-    },
+  const res = await createBookingSafe(db, {
+    tenantId,
+    clientId: wl.clientId,
+    barberId,
+    serviceId: wl.serviceId,
+    startAt: start,
+    durationMin: wl.service.durationMin,
+    priceCents: wl.service.priceCents,
+    source: "whatsapp",
+    fromWaitlist: true,
   });
+  if (!res.ok) {
+    await db.waitlist.updateMany({ where: { id: wl.id }, data: { status: "expired" } });
+    return null;
+  }
+
   await db.waitlist.updateMany({ where: { id: wl.id }, data: { status: "filled" } });
   await sendWa(tenantId, wl.client.phone, `¡Hecho! ✅ Te esperamos el ${fmtDateShort(start)} a las ${fmtTime(start)}. ¡Hasta luego! 💈`, { clientId: wl.clientId });
-  await logAudit({ tenantId, actor: "Ruby", action: "gap.filled", entity: "booking", entityId: booking.id, summary: `Hueco recuperado y confirmado · ${wl.client.name} · ${fmtTime(start)}` });
-  return booking;
+  await logAudit({ tenantId, actor: "Ruby", action: "gap.filled", entity: "booking", entityId: res.booking.id, summary: `Hueco recuperado y confirmado · ${wl.client.name} · ${fmtTime(start)}` });
+  return res.booking;
+}
+
+/**
+ * Ofertas 'offered' que llevan demasiado sin respuesta (o cuyo hueco ya pasó)
+ * dejan de bloquear la cola: si el hueco ya pasó, se descarta sin reofertar
+ * (evita reofertar algo imposible de honrar); si solo caducó por tiempo y el
+ * hueco sigue en el futuro, se reoferta al siguiente candidato elegible.
+ * Invocación perezosa (no hay cron todavía — Fase C): al inicio de
+ * recoverGapForBooking, al cargar la página de waitlist, y en cualquier webhook
+ * entrante del tenant. Latencia de re-oferta best-effort hasta el cron.
+ */
+export async function expireStaleOffers(tenantId: string, staleAfterMin = 15): Promise<void> {
+  const db = tenantDb(tenantId);
+  const now = Date.now();
+  const cutoffMs = now - staleAfterMin * 60000;
+  const offered = await db.waitlist.findMany({ where: { status: "offered" } });
+  for (const wl of offered) {
+    if (!wl.offeredBookingSlot || !wl.offeredBarberId) continue;
+    const slotPassed = wl.offeredBookingSlot.getTime() <= now;
+    const stale = !!wl.offeredAt && wl.offeredAt.getTime() <= cutoffMs;
+    if (!slotPassed && !stale) continue;
+
+    await db.waitlist.updateMany({ where: { id: wl.id }, data: { status: "expired" } });
+    if (!slotPassed) {
+      const barber = await db.barber.findFirst({ where: { id: wl.offeredBarberId } });
+      if (barber) await offerGap(tenantId, wl.offeredBarberId, barber.name, wl.offeredBookingSlot).catch(() => null);
+    }
+  }
+}
+
+/** Alta manual/automática en la cola: crea la fila 'waiting'. */
+export async function addToWaitlist(
+  db: TenantDb,
+  tenantId: string,
+  input: { clientId: string; serviceId: string; barberId?: string | null; desiredDays?: number }
+) {
+  const desiredFrom = new Date();
+  const desiredTo = new Date(desiredFrom.getTime() + (input.desiredDays ?? 14) * 86400000);
+  return db.waitlist.create({
+    data: {
+      tenantId,
+      clientId: input.clientId,
+      serviceId: input.serviceId,
+      barberId: input.barberId ?? null,
+      flexible: !input.barberId,
+      desiredFrom,
+      desiredTo,
+      status: "waiting",
+    },
+  });
 }

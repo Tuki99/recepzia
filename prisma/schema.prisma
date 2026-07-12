@@ -278,6 +278,7 @@ model Waitlist {
   status      String   @default("waiting")
   offeredAt   DateTime?
   offeredBookingSlot DateTime?
+  offeredBarberId    String?  // barbero del hueco ofertado (fuente de verdad al aceptar)
   priority    Int      @default(0)
   createdAt   DateTime @default(now())
 
