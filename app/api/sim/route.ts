@@ -3,6 +3,7 @@ import { getValidSession, getActiveTenantId } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { tenantDb } from "@/lib/tenant-db";
 import { handleIncomingMessage } from "@/lib/bot/engine";
+import { normalizePhone } from "@/lib/phone";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   const db = tenantDb(tenantId);
 
   const { phone, text, reset } = await req.json();
-  const num = (phone as string) || "+34600111222";
+  const num = normalizePhone((phone as string) || "+34600111222");
 
   if (reset) {
     const conv = await db.waConversation.findFirst({ where: { phone: num } });
@@ -44,7 +45,7 @@ export async function GET(req: Request) {
   const db = tenantDb(tenantId);
 
   const { searchParams } = new URL(req.url);
-  const phone = searchParams.get("phone") || "+34600111222";
+  const phone = normalizePhone(searchParams.get("phone") || "+34600111222");
   const conv = await db.waConversation.findFirst({ where: { phone }, include: { messages: { orderBy: { createdAt: "asc" }, take: 100 } } });
   return NextResponse.json({ messages: conv?.messages.map((m) => ({ direction: m.direction, body: m.body, at: m.createdAt })) ?? [], state: conv?.state ?? "IDLE" });
 }

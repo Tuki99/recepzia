@@ -11,6 +11,7 @@ export type BookingSource = "whatsapp" | "dashboard" | "walkin";
 export type WaitlistStatus =
   | "waiting"
   | "offered"
+  | "accepting" // transición efímera: "SÍ" reclamado, creando la cita (CAS anti doble-aceptación)
   | "filled"
   | "expired"
   | "cancelled";

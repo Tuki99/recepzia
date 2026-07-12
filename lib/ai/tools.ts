@@ -150,7 +150,7 @@ export const READ_TOOLS: AiTool[] = [
     run: async (args, { db }) => {
       const limit = Math.min(Number(args.limit) || 10, 25);
       const q = args.query as string | undefined;
-      const where = q ? { OR: [{ name: { contains: q } }, { phone: { contains: q } }] } : {};
+      const where = q ? { OR: [{ name: { contains: q } }, { phone: { contains: normalizePhone(q) } }] } : {};
       let orderBy: Record<string, "asc" | "desc"> = { totalSpentCents: "desc" };
       if (args.sort === "mas_visitas") orderBy = { visits: "desc" };
       else if (args.sort === "mas_noshows") orderBy = { noShows: "desc" };

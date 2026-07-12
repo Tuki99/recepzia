@@ -2,6 +2,7 @@ import { requireTenantContext } from "@/lib/ctx";
 import { PageHead, Avatar, Icon } from "@/components/ui";
 import NewClientForm from "@/components/clients/NewClientForm";
 import { eur } from "@/lib/constants";
+import { normalizePhone } from "@/lib/phone";
 import Link from "next/link";
 
 export default async function ClientsPage({
@@ -11,8 +12,12 @@ export default async function ClientsPage({
 }) {
   const { db } = await requireTenantContext();
   const { q } = await searchParams;
+  // Client.phone se guarda en E.164 (normalizePhone, B4): buscar "600 11 12 22"
+  // debe encontrar "+34600111222". Si q no parece teléfono, normalizePhone lo
+  // devuelve tal cual (inofensivo para el contains de phone).
+  const qPhone = q ? normalizePhone(q) : undefined;
   const where = q
-    ? { OR: [{ name: { contains: q } }, { phone: { contains: q } }] }
+    ? { OR: [{ name: { contains: q } }, { phone: { contains: qPhone } }] }
     : {};
   const clients = await db.client.findMany({
     where,
