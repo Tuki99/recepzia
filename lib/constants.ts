@@ -137,6 +137,18 @@ export function fmtTime(d: Date): string {
   ).padStart(2, "0")}`;
 }
 
+// Zonas horarias soportadas de extremo a extremo HOY. `lib/booking/slots.ts` es
+// correcto para CUALQUIER zona (usa tenant.timezone), pero la vía IA
+// (`lib/ai/tools.ts`), el reporting (`lib/queries.ts`) y los formateadores de
+// arriba (fmtTime/fmtDateShort/WEEKDAYS) todavía asumen la TZ del proceso
+// (= Europe/Madrid en Docker). Hasta hilar tenant.timezone por esos sitios
+// (Fase C), NO dar de alta tenants fuera de esta lista (el onboarding self-serve
+// debe validar con isSupportedTimezone).
+export const SUPPORTED_TIMEZONES = ["Europe/Madrid"] as const;
+export function isSupportedTimezone(tz: string): boolean {
+  return (SUPPORTED_TIMEZONES as readonly string[]).includes(tz);
+}
+
 // ---------- Leads (prospección comercial de Recepzia) ----------
 export type LeadTier = "A" | "B" | "C";
 export type LeadStatus =

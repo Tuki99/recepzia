@@ -1,33 +1,50 @@
 import "server-only";
+import { TZDate } from "@date-fns/tz";
+import { prisma } from "../db";
 import { tenantDb } from "../tenant-db";
 
 export interface Slot {
-  start: Date;
-  label: string;
+  start: Date; // instante UTC exacto del comienzo del hueco
+  label: string; // "HH:mm" en la zona horaria del tenant
 }
 
-function startOfDay(d: Date): Date {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-function minutesOf(d: Date): number {
-  return d.getHours() * 60 + d.getMinutes();
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
 }
 
-/** Huecos libres de un barbero (de ESTE tenant) para un servicio en un día. */
+/**
+ * Huecos libres de un barbero (de ESTE tenant) para un servicio en un día.
+ *
+ * Toda hora de pared (schedule.startMin/endMin, medianoche del día) se
+ * interpreta en la zona horaria del tenant (tenant.timezone) vía TZDate, así que
+ * `slot.start` es el instante UTC correcto INDEPENDIENTEMENTE de la TZ del
+ * proceso/contenedor. Esto arregla el bug de horarios desfasados 1-2 h cuando el
+ * contenedor corría en UTC. La ocupación se compara por instantes absolutos.
+ *
+ * `nowOverride` existe para tests deterministas del corte "hueco ya pasado".
+ */
 export async function availableSlots(
   tenantId: string,
   barberId: string,
   serviceDurationMin: number,
   day: Date,
-  stepMin = 15
+  stepMin = 15,
+  nowOverride?: Date
 ): Promise<Slot[]> {
   const db = tenantDb(tenantId);
-  const weekday = day.getDay();
-  const dayStart = startOfDay(day);
-  const dayEnd = new Date(dayStart);
-  dayEnd.setDate(dayEnd.getDate() + 1);
+  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { timezone: true } });
+  const tz = tenant?.timezone || "Europe/Madrid";
+
+  // Día de calendario EN la zona del tenant.
+  const zDay = new TZDate(day.getTime(), tz);
+  const y = zDay.getFullYear();
+  const mo = zDay.getMonth();
+  const d = zDay.getDate();
+  const weekday = zDay.getDay();
+
+  // Límites del día como instantes UTC (medianoche local del tenant).
+  const dayStart = new Date(new TZDate(y, mo, d, 0, 0, 0, tz).getTime());
+  const dayEnd = new Date(new TZDate(y, mo, d + 1, 0, 0, 0, tz).getTime());
 
   const [schedules, exceptions, bookings] = await Promise.all([
     db.schedule.findMany({ where: { barberId, weekday } }),
@@ -41,21 +58,23 @@ export async function availableSlots(
   if (!schedules.length) return [];
   if (exceptions.some((e) => e.type === "off" && e.startMin == null)) return [];
 
-  const busy = bookings.map((b) => ({ start: minutesOf(b.startAt), end: minutesOf(b.endAt) }));
-  const now = new Date();
-  const isToday = startOfDay(now).getTime() === dayStart.getTime();
-  const nowMin = minutesOf(now);
+  // Ocupación por INSTANTES absolutos (no minutos de pared, que dependían de la TZ del proceso).
+  const busy = bookings.map((b) => ({ start: b.startAt.getTime(), end: b.endAt.getTime() }));
+  const nowMs = (nowOverride ?? new Date()).getTime();
 
   const slots: Slot[] = [];
   for (const sch of schedules) {
     for (let m = sch.startMin; m + serviceDurationMin <= sch.endMin; m += stepMin) {
-      const slotEnd = m + serviceDurationMin;
-      if (busy.some((b) => m < b.end && slotEnd > b.start)) continue;
-      if (exceptions.some((e) => e.startMin != null && e.endMin != null && m < e.endMin && slotEnd > e.startMin)) continue;
-      if (isToday && m <= nowMin) continue;
-      const h = Math.floor(m / 60);
-      const min = m % 60;
-      slots.push({ start: new Date(dayStart.getTime() + m * 60000), label: `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}` });
+      const slotEndMin = m + serviceDurationMin;
+      // Excepciones parciales: comparación en minutos de pared (DST-safe: no cruzan medianoche).
+      if (exceptions.some((e) => e.startMin != null && e.endMin != null && m < e.endMin && slotEndMin > e.startMin)) continue;
+      const hh = Math.floor(m / 60);
+      const mm = m % 60;
+      const startMs = new TZDate(y, mo, d, hh, mm, 0, tz).getTime();
+      const endMs = startMs + serviceDurationMin * 60000;
+      if (busy.some((b) => startMs < b.end && endMs > b.start)) continue;
+      if (startMs <= nowMs) continue; // hueco ya pasado
+      slots.push({ start: new Date(startMs), label: `${pad(hh)}:${pad(mm)}` });
     }
   }
   return slots;
