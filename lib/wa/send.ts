@@ -21,7 +21,10 @@ export async function getOrCreateConversation(tenantId: string, phone: string, c
 
 // Despacha el envío real según el driver del tenant (meta | baileys).
 async function dispatchSend(tenantId: string, phone: string, body: string): Promise<void> {
-  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { waDriver: true } });
+  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { waDriver: true, status: true } });
+  // Kill-switch por barbería: si está pausada o de baja, no se transmite nada a
+  // WhatsApp (defensa en profundidad: cubre bot, recordatorios y ofertas de hueco).
+  if (tenant?.status === "paused" || tenant?.status === "churned") return;
   if (tenant?.waDriver === "baileys") {
     const { sendViaBaileys } = await import("./baileys");
     await sendViaBaileys(tenantId, phone, body);

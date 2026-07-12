@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
+import { getValidSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { generateLeadCopy } from "@/lib/leads/copy";
@@ -15,7 +15,9 @@ import type { InteractionRow } from "@/components/leads/types";
 type Result = { ok: boolean; error?: string };
 
 async function assertAdmin() {
-  const s = await getSession();
+  // getValidSession revalida contra BD (usuario activo + rol admin vigente):
+  // un ex-admin no conserva el CRM/PII con su JWT de 30 d.
+  const s = await getValidSession();
   if (!s || s.role !== "admin") throw new Error("unauthorized");
   return s;
 }

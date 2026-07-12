@@ -61,6 +61,9 @@ export async function POST(req: Request) {
         if (!tenant) continue;
         // Firma con el secreto de ESA barbería
         if (!verifySignature(raw, req.headers.get("x-hub-signature-256"), tenant.waAppSecret)) continue;
+        // Kill-switch por barbería: pausada o de baja → el bot no procesa ni
+        // responde (corte de emergencia de una barbería entera, no chat a chat).
+        if (tenant.status === "paused" || tenant.status === "churned") continue;
         for (const m of value?.messages || []) {
           if (m.type === "text" && m.text?.body) {
             await handleIncomingMessage(tenant.id, m.from, m.text.body);

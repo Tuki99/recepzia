@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getValidSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 const COLS: { key: string; label: string }[] = [
@@ -48,7 +48,7 @@ const csvHeaders = {
 // POST con { ids?: string[] } en el cuerpo → exporta exactamente la selección/filtro
 // del cliente sin meter cientos de ids en la URL (que se rompería por longitud).
 export async function POST(req: NextRequest) {
-  const session = await getSession();
+  const session = await getValidSession();
   if (!session || session.role !== "admin") return new Response("No autorizado", { status: 401 });
 
   let ids: string[] | null = null;
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
 
 // GET sin parámetros = exportar todo (cómodo para enlace directo / copia de seguridad).
 export async function GET(req: NextRequest) {
-  const session = await getSession();
+  const session = await getValidSession();
   if (!session || session.role !== "admin") return new Response("No autorizado", { status: 401 });
   void req;
   const leads = await prisma.lead.findMany({ orderBy: [{ score: "desc" }, { businessName: "asc" }], take: 5000 });

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth";
+import { getValidSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { signatureSchema, firstError } from "@/lib/validation";
@@ -11,7 +11,7 @@ type Result = { ok: boolean; error?: string };
 
 /** Guarda la firma y datos de remitente del usuario logueado (Ajustes). */
 export async function updateUserSignature(input: unknown): Promise<Result> {
-  const s = await getSession();
+  const s = await getValidSession();
   if (!s) return { ok: false, error: "No autorizado" };
   const parsed = signatureSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstError(parsed.error) };

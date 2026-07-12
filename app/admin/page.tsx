@@ -2,7 +2,7 @@ import { requireAdmin } from "@/lib/ctx";
 import { prisma } from "@/lib/db";
 import { PageHead, StatTile, Icon } from "@/components/ui";
 import { eur } from "@/lib/constants";
-import { enterTenant } from "./actions";
+import { enterTenant, setTenantStatus } from "./actions";
 
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   active: { label: "Activa", cls: "ruby-badge-success" },
@@ -62,6 +62,11 @@ export default async function AdminPage() {
               <form action={enterTenant.bind(null, t.id)} style={{ marginTop: 12 }}>
                 <button type="submit" className="ruby-btn ruby-btn-secondary" style={{ width: "100%", justifyContent: "center" }}>
                   <Icon name="arrowRight" size={15} /> Entrar al panel
+                </button>
+              </form>
+              <form action={setTenantStatus.bind(null, t.id, t.status === "paused" ? "active" : "paused")} style={{ marginTop: 8 }}>
+                <button type="submit" className="ruby-btn ruby-btn-secondary" style={{ width: "100%", justifyContent: "center", opacity: 0.85 }}>
+                  {t.status === "paused" ? "▶ Reactivar bot" : "⏸ Pausar bot (kill-switch)"}
                 </button>
               </form>
             </div>

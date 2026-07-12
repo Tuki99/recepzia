@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth";
+import { getValidSession } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { parseLeadsText, importLeads, type ImportResult } from "@/lib/leads/import";
 
 async function assertAdmin() {
-  const s = await getSession();
+  const s = await getValidSession();
   if (!s || s.role !== "admin") throw new Error("unauthorized");
   return s;
 }
