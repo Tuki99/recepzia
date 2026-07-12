@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+*.log
+prisma/dev.db
+prisma/dev.db-journal
+prisma/*.db
+prisma/*.db-*
+.env
+.env*.local
+_seed*.txt
+_s.txt
+.claude
+README.md
+.wa-sessions

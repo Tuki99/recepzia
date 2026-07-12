@@ -1,0 +1,43 @@
+import { NextResponse } from "next/server";
+import { getSession, getActiveTenantId } from "@/lib/auth";
+import { tenantDb } from "@/lib/tenant-db";
+import { handleIncomingMessage } from "@/lib/bot/engine";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const tenantId = await getActiveTenantId(session);
+  if (!tenantId) return NextResponse.json({ error: "no-tenant" }, { status: 400 });
+  const db = tenantDb(tenantId);
+
+  const { phone, text, reset } = await req.json();
+  const num = (phone as string) || "+34600111222";
+
+  if (reset) {
+    const conv = await db.waConversation.findFirst({ where: { phone: num } });
+    if (conv) {
+      await db.waMessage.deleteMany({ where: { conversationId: conv.id } });
+      await db.waConversation.updateMany({ where: { id: conv.id }, data: { state: "IDLE", context: "{}", botPaused: false } });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
+  if (!text || !text.trim()) return NextResponse.json({ error: "empty" }, { status: 400 });
+  const { replies } = await handleIncomingMessage(tenantId, num, text.trim());
+  return NextResponse.json({ replies });
+}
+
+export async function GET(req: Request) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const tenantId = await getActiveTenantId(session);
+  if (!tenantId) return NextResponse.json({ messages: [], state: "IDLE" });
+  const db = tenantDb(tenantId);
+
+  const { searchParams } = new URL(req.url);
+  const phone = searchParams.get("phone") || "+34600111222";
+  const conv = await db.waConversation.findFirst({ where: { phone }, include: { messages: { orderBy: { createdAt: "asc" }, take: 100 } } });
+  return NextResponse.json({ messages: conv?.messages.map((m) => ({ direction: m.direction, body: m.body, at: m.createdAt })) ?? [], state: conv?.state ?? "IDLE" });
+}

@@ -1,0 +1,8 @@
+# Ruby — Caddy: HTTPS automático (Let's Encrypt) y proxy a la app.
+# Requiere que el DNS de ruby1.recepzia.com apunte a este servidor y que
+# los puertos 80 y 443 estén accesibles desde internet.
+
+ruby1.recepzia.com {
+	encode zstd gzip
+	reverse_proxy web:3030
+}

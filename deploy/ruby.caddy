@@ -1,0 +1,9 @@
+# Ruby — bloque para el Caddy compartido del host (Fase 2, exposición pública).
+# La web del contenedor se publica en 172.17.0.1:3032 (convención del host,
+# igual que demo-web en 172.17.0.1:3001). Añade este bloque al Caddyfile del
+# proxy edge y recarga Caddy. Ajusta el dominio si es ruby.recepzia.com.
+
+ruby.recepzia.com {
+	encode zstd gzip
+	reverse_proxy 172.17.0.1:3032
+}
