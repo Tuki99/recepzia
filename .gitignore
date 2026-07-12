@@ -33,3 +33,6 @@ prisma/dev.db-journal
 # --- os ---
 .DS_Store
 Thumbs.db
+
+# --- backups cifrados de BD (no versionar dumps) ---
+.backups/
