@@ -7,6 +7,7 @@ import { createBookingSafe } from "../booking/create";
 import { acceptWaitlistOffer, recoverGapForBooking, expireStaleOffers, addToWaitlist } from "../waitlist";
 import { logAudit } from "../audit";
 import { detectIntent } from "./nlu";
+import { normalizePhone } from "../phone";
 import { eur, fmtTime, fmtDateShort, WEEKDAYS } from "../constants";
 
 interface BotContext {
@@ -30,9 +31,13 @@ function parseCtx(s: string): BotContext {
   try { return JSON.parse(s) as BotContext; } catch { return {}; }
 }
 
-export async function handleIncomingMessage(tenantId: string, phone: string, text: string): Promise<{ replies: string[] }> {
+export async function handleIncomingMessage(tenantId: string, rawPhone: string, text: string): Promise<{ replies: string[] }> {
   const db = tenantDb(tenantId);
   const replies: string[] = [];
+  // Normalizado UNA vez aquí y propagado al resto: un cliente dado de alta en
+  // el panel (formato con espacios) y el mismo número escribiendo por WhatsApp
+  // (E.164 puro) deben resolver al MISMO cliente, no duplicarlo.
+  const phone = normalizePhone(rawPhone);
   // Caducidad perezosa de ofertas de lista de espera (sin cron todavía —
   // Fase C): se cuela en cualquier mensaje entrante del tenant.
   await expireStaleOffers(tenantId).catch(() => {});

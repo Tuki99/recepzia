@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit";
 import { recoverGapForBooking } from "@/lib/waitlist";
 import { availableSlots } from "@/lib/booking/slots";
 import { createBookingSafe } from "@/lib/booking/create";
+import { normalizePhone } from "@/lib/phone";
 import { fmtDateShort, fmtTime } from "@/lib/constants";
 
 export async function setBookingStatus(bookingId: string, status: string) {
@@ -70,8 +71,9 @@ export async function createBooking(input: {
   let clientId = input.clientId;
   if (!clientId) {
     if (!input.clientName || !input.clientPhone) return { ok: false, error: "Faltan datos del cliente" };
-    const existing = await db.client.findFirst({ where: { phone: input.clientPhone } });
-    clientId = existing ? existing.id : (await db.client.create({ data: { tenantId, name: input.clientName, phone: input.clientPhone } })).id;
+    const phone = normalizePhone(input.clientPhone);
+    const existing = await db.client.findFirst({ where: { phone } });
+    clientId = existing ? existing.id : (await db.client.create({ data: { tenantId, name: input.clientName, phone } })).id;
   }
 
   const start = new Date(input.startIso);

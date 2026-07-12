@@ -7,6 +7,7 @@ import { hasRole } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
 import { clientSchema, serviceSchema, firstError } from "@/lib/validation";
 import { addToWaitlist as addToWaitlistCore } from "@/lib/waitlist";
+import { normalizePhone } from "@/lib/phone";
 import type { Role } from "@/lib/constants";
 
 async function ownerCtx() {
@@ -20,7 +21,8 @@ export async function createClient(input: { name: string; phone: string; email?:
   const { db, tenantId, session } = await getTenantContextStrict();
   const parsed = clientSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
-  const { name, phone, email } = parsed.data;
+  const { name, email } = parsed.data;
+  const phone = normalizePhone(parsed.data.phone);
   const existing = await db.client.findFirst({ where: { phone } });
   if (existing) return { ok: false, error: "Ya existe un cliente con ese teléfono" };
   try {
@@ -136,8 +138,9 @@ export async function createWaitlistEntry(input: {
   let clientId = input.clientId;
   if (!clientId) {
     if (!input.clientName || !input.clientPhone) return { ok: false, error: "Faltan datos del cliente" };
-    const existing = await db.client.findFirst({ where: { phone: input.clientPhone } });
-    clientId = existing ? existing.id : (await db.client.create({ data: { tenantId, name: input.clientName, phone: input.clientPhone } })).id;
+    const phone = normalizePhone(input.clientPhone);
+    const existing = await db.client.findFirst({ where: { phone } });
+    clientId = existing ? existing.id : (await db.client.create({ data: { tenantId, name: input.clientName, phone } })).id;
   }
   const wl = await addToWaitlistCore(db, tenantId, { clientId, serviceId: input.serviceId, barberId: input.barberId ?? null });
   await logAudit({ tenantId, actor: session.email, action: "waitlist.added", entity: "waitlist", entityId: wl.id, summary: "Alta manual en lista de espera" });

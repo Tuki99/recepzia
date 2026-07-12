@@ -5,6 +5,7 @@ import type { TenantDb } from "../tenant-db";
 import { availableSlots } from "../booking/slots";
 import { isSlotFree, createBookingSafe, rescheduleSafe } from "../booking/create";
 import { recoverGapForBooking } from "../waitlist";
+import { normalizePhone } from "../phone";
 import { logAudit } from "../audit";
 import { sendWa } from "../wa/send";
 import { WEEKDAYS, fmtDateShort } from "../constants";
@@ -221,10 +222,11 @@ export const ACTION_TOOLS: AiTool[] = [
         for (const c of cands) { if (await isSlotFree(db, c.id, start, service.durationMin)) { barber = c; break; } }
         if (!barber) return { ok: false, error: "ningún barbero libre a esa hora" };
       }
-      let client = (args.clientPhone ? await db.client.findFirst({ where: { phone: String(args.clientPhone) } }) : null) || (args.clientName ? await db.client.findFirst({ where: { name: { contains: String(args.clientName) } } }) : null);
+      const argPhone = args.clientPhone ? normalizePhone(String(args.clientPhone)) : undefined;
+      let client = (argPhone ? await db.client.findFirst({ where: { phone: argPhone } }) : null) || (args.clientName ? await db.client.findFirst({ where: { name: { contains: String(args.clientName) } } }) : null);
       if (!client) {
-        if (!args.clientPhone || !args.clientName) return { ok: false, error: "cliente nuevo: necesito nombre Y teléfono" };
-        client = await db.client.create({ data: { tenantId, name: String(args.clientName), phone: String(args.clientPhone) } });
+        if (!argPhone || !args.clientName) return { ok: false, error: "cliente nuevo: necesito nombre Y teléfono" };
+        client = await db.client.create({ data: { tenantId, name: String(args.clientName), phone: argPhone } });
       }
       const res = await createBookingSafe(db, { tenantId, clientId: client.id, barberId: barber.id, serviceId: service.id, startAt: start, durationMin: service.durationMin, priceCents: service.priceCents, source: "dashboard" });
       if (!res.ok) return { ok: false, error: "esa hora acaba de ocuparse; prueba con otra" };
@@ -241,7 +243,7 @@ export const ACTION_TOOLS: AiTool[] = [
     input_schema: { type: "object", properties: { clientPhone: { type: "string" }, clientName: { type: "string" }, date: { type: "string" } }, required: [] },
     run: async (args, { db, tenantId, actor }) => {
       const where: Record<string, unknown> = { startAt: { gte: new Date() }, status: { in: ["pending", "confirmed"] } };
-      if (args.clientPhone) where.client = { phone: String(args.clientPhone) };
+      if (args.clientPhone) where.client = { phone: normalizePhone(String(args.clientPhone)) };
       else if (args.clientName) where.client = { name: { contains: String(args.clientName) } };
       else return { ok: false, error: "indica el cliente (teléfono o nombre)" };
       if (args.date) { const d = new Date(String(args.date) + "T00:00:00"); const n = new Date(d); n.setDate(n.getDate() + 1); where.startAt = { gte: d, lt: n }; }
@@ -262,7 +264,7 @@ export const ACTION_TOOLS: AiTool[] = [
     input_schema: { type: "object", properties: { clientPhone: { type: "string" }, clientName: { type: "string" }, newDate: { type: "string" }, newTime: { type: "string" }, newBarberName: { type: "string" } }, required: ["newDate", "newTime"] },
     run: async (args, { db, tenantId, actor }) => {
       const where: Record<string, unknown> = { startAt: { gte: new Date() }, status: { in: ["pending", "confirmed"] } };
-      if (args.clientPhone) where.client = { phone: String(args.clientPhone) };
+      if (args.clientPhone) where.client = { phone: normalizePhone(String(args.clientPhone)) };
       else if (args.clientName) where.client = { name: { contains: String(args.clientName) } };
       else return { ok: false, error: "indica el cliente (teléfono o nombre)" };
       const b = await db.booking.findFirst({ where, include: { client: true, barber: true, service: true }, orderBy: { startAt: "asc" } });
