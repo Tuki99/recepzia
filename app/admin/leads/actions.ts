@@ -16,7 +16,7 @@ type Result = { ok: boolean; error?: string };
 
 async function assertAdmin() {
   // getValidSession revalida contra BD (usuario activo + rol admin vigente):
-  // un ex-admin no conserva el CRM/PII con su JWT de 30 d.
+  // un ex-admin no conserva el CRM/PII con su JWT de 7 d.
   const s = await getValidSession();
   if (!s || s.role !== "admin") throw new Error("unauthorized");
   return s;

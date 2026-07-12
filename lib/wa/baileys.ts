@@ -97,6 +97,12 @@ export async function connectTenant(tenantId: string): Promise<{ status: Status;
       if (!jid.endsWith("@s.whatsapp.net")) continue; // ignora grupos/estados
       const text = msg.message.conversation || msg.message.extendedTextMessage?.text;
       if (!text) continue;
+      // Kill-switch por barbería: a diferencia del webhook de Meta, este socket
+      // vive en memoria y no se corta solo al pausar el tenant (setTenantStatus
+      // llama a logoutTenant, pero un mensaje puede llegar en la ventana antes
+      // de que el logout surta efecto) -> comprobar SIEMPRE antes de procesar.
+      const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { status: true } });
+      if (tenant?.status === "paused" || tenant?.status === "churned") continue;
       const phone = "+" + jid.split("@")[0];
       await handleIncomingMessage(tenantId, phone, text).catch((e) => console.error("baileys incoming", e));
     }

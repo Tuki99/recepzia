@@ -20,7 +20,8 @@ export async function getOrCreateConversation(tenantId: string, phone: string, c
 }
 
 // Despacha el envío real según el driver del tenant (meta | baileys).
-async function dispatchSend(tenantId: string, phone: string, body: string): Promise<void> {
+// Exportada para test (kill-switch por-tenant, ver test/wa-killswitch.test.ts).
+export async function dispatchSend(tenantId: string, phone: string, body: string): Promise<void> {
   const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { waDriver: true, status: true } });
   // Kill-switch por barbería: si está pausada o de baja, no se transmite nada a
   // WhatsApp (defensa en profundidad: cubre bot, recordatorios y ofertas de hueco).

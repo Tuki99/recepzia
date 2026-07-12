@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getValidSession, getActiveTenantId } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { tenantDb } from "@/lib/tenant-db";
 import { handleIncomingMessage } from "@/lib/bot/engine";
 
@@ -25,6 +26,12 @@ export async function POST(req: Request) {
   }
 
   if (!text || !text.trim()) return NextResponse.json({ error: "empty" }, { status: 400 });
+  // Mismo kill-switch que el webhook real: un tenant pausado/de baja no debe
+  // poder seguir creando/cancelando citas reales, ni siquiera desde el simulador.
+  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { status: true } });
+  if (tenant?.status === "paused" || tenant?.status === "churned") {
+    return NextResponse.json({ error: "tenant-paused" }, { status: 409 });
+  }
   const { replies } = await handleIncomingMessage(tenantId, num, text.trim());
   return NextResponse.json({ replies });
 }

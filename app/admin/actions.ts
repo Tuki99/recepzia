@@ -2,13 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getValidSession, setActiveTenant } from "@/lib/auth";
+import { getValidSession, setActiveTenant, revokeUserSessions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 
 export async function enterTenant(tenantId: string): Promise<void> {
   // getValidSession revalida contra BD: un admin desactivado/degradado no puede
-  // entrar en tenants (revocación real, no solo decode del JWT de 30 d).
+  // entrar en tenants (revocación real, no solo decode del JWT de 7 d).
   const session = await getValidSession();
   if (!session || session.role !== "admin") return;
   await setActiveTenant(tenantId);
@@ -16,11 +16,18 @@ export async function enterTenant(tenantId: string): Promise<void> {
 }
 
 /** Kill-switch por barbería desde el orquestador: pausa o reactiva el bot de un
- * tenant entero. `paused` corta inbound (webhook) y outbound (dispatchSend). */
+ * tenant entero. `paused` corta inbound (webhook, Baileys) y outbound (dispatchSend). */
 export async function setTenantStatus(tenantId: string, status: "active" | "paused"): Promise<void> {
   const session = await getValidSession();
   if (!session || session.role !== "admin") return;
   await prisma.tenant.update({ where: { id: tenantId }, data: { status } });
+  if (status === "paused") {
+    // Defensa en profundidad: si el tenant usa Baileys (sesión en memoria), la
+    // desconecta. El check de tenant.status en messages.upsert ya corta el
+    // procesamiento aunque el socket tarde en cerrarse.
+    const { logoutTenant } = await import("@/lib/wa/baileys");
+    await logoutTenant(tenantId).catch(() => {});
+  }
   await logAudit({
     tenantId,
     actor: session.email,
@@ -30,4 +37,24 @@ export async function setTenantStatus(tenantId: string, status: "active" | "paus
     summary: status === "paused" ? "Bot pausado (kill-switch)" : "Bot reactivado",
   }).catch(() => {});
   revalidatePath("/admin");
+}
+
+/** Cierra TODAS las sesiones activas de un usuario (sube tokenVersion): uso de
+ * incidente (credencial comprometida, empleado que se va) hasta que exista un
+ * editor de staff self-serve (Fase C) con este botón integrado. */
+export async function forceLogoutUser(userId: string): Promise<{ ok: boolean; error?: string }> {
+  const session = await getValidSession();
+  if (!session || session.role !== "admin") return { ok: false, error: "No autorizado" };
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) return { ok: false, error: "Usuario no encontrado" };
+  await revokeUserSessions(userId);
+  await logAudit({
+    tenantId: user.tenantId,
+    actor: session.email,
+    action: "user.sessions_revoked",
+    entity: "user",
+    entityId: userId,
+    summary: `Sesiones cerradas para ${user.email} (incidente / admin)`,
+  }).catch(() => {});
+  return { ok: true };
 }
