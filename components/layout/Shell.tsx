@@ -90,7 +90,8 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
   const initials = user.name.split(/\s+/).map((w) => w.replace(/[^\p{L}]/gu, "")).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "·";
   // Pantallas de tarea (nueva cita, nuevo cliente…): sin subpestañas que
   // marquen otra cosa como activa.
-  const taskScreen = /\/new$/.test(pathname);
+  const taskTitle = /\/new$/.test(pathname) ? "Nueva cita" : /^\/dashboard\/bookings\/[^/]+$/.test(pathname) ? "Cita" : null;
+  const taskScreen = !!taskTitle;
 
   // Fecha en la TZ del negocio: servidor (UTC) y cliente formatean el mismo
   // instante con la misma zona → sin mismatch de hidratación a medianoche.
@@ -187,7 +188,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
               <RubyMark size={22} />
             </div>
             <div className="ruby-mtopbar-copy">
-              <div className="ruby-mtopbar-title">{taskScreen ? "Nueva cita" : currentItem?.label || "Panel"}</div>
+              <div className="ruby-mtopbar-title">{taskTitle ?? (currentItem?.label || "Panel")}</div>
               <div className="ruby-mtopbar-context" title={shopName}>{!taskScreen && currentSub && currentSub.href !== currentItem?.href ? `${currentSub.label} · ${shopName}` : shopName}</div>
             </div>
           </div>

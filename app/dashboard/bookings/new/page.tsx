@@ -63,7 +63,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
   const initial = Object.keys(merged).length ? merged : undefined;
 
   return (
-    <div className="ruby-screen">
+    <div className="ruby-screen nb-page">
       <PageHead
         eyebrow="Agenda"
         title="Nueva cita"
@@ -74,7 +74,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
               ? `Dando cita a ${clientRow.name}`
               : slotPrefill.time
                 ? `Hueco libre del ${slotPrefill.date?.split("-").reverse().slice(0, 2).join("/")} a las ${slotPrefill.time}`
-                : "Crea una cita manualmente"
+                : undefined
         }
         actions={
           <Link href={slotPrefill.date ? `/dashboard/calendar?view=day&date=${slotPrefill.date}` : "/dashboard/calendar"} className="ruby-btn ruby-btn-ghost">
