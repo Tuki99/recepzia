@@ -1,5 +1,6 @@
 import "server-only";
 import { settingSync } from "../settings";
+import { isNewGenModel } from "../ai/llm";
 
 export type Intent =
   | "greet"
@@ -122,9 +123,12 @@ export async function detectIntentLLM(
     const { default: Anthropic } = await import("@anthropic-ai/sdk");
     const client = new Anthropic({ apiKey: key });
     const model = process.env.RUBY_BOT_MODEL || "claude-haiku-4-5-20251001";
+    // En modelos nuevos el razonamiento cuenta en max_tokens: 80 no bastaría.
+    const newGen = isNewGenModel(model);
     const res = await client.messages.create({
       model,
-      max_tokens: 80,
+      max_tokens: newGen ? 800 : 80,
+      ...(newGen ? { output_config: { effort: "low" } } : {}),
       system:
         "Eres el clasificador de intención de Ruby, recepcionista de una barbería por WhatsApp. " +
         "Clasifica el mensaje del cliente en UNA intención y devuelve SOLO JSON: " +

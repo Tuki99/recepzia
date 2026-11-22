@@ -110,6 +110,13 @@ async function runOpenAICompatible(provider: Provider, input: AgentInput): Promi
 }
 
 // -------- Anthropic (Claude) --------
+
+/** Modelos que aceptan `output_config.effort` y piensan por defecto. Haiku 4.5
+ * y anteriores, no. Con ellos el prompt caching baja de 4096 a 512 tokens
+ * mínimos: el prefijo fijo del bot (tools + system) por fin se cachea. */
+export function isNewGenModel(model: string): boolean {
+  return /claude-(haiku|sonnet|opus)-5|claude-fable|claude-mythos/.test(model);
+}
 async function runAnthropic(input: AgentInput): Promise<AgentResult> {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic({ apiKey: settingSync("ai.key.anthropic") });
@@ -140,9 +147,26 @@ async function runAnthropic(input: AgentInput): Promise<AgentResult> {
     usage.cacheCreationInputTokens += u.cache_creation_input_tokens ?? 0;
   };
 
+  // Modelos de nueva generación (Haiku 5.5, Sonnet/Opus 5.x, Fable): piensan
+  // por defecto y el razonamiento cuenta en max_tokens. Para un recepcionista
+  // basta esfuerzo "low", y se da margen para que el razonamiento no se coma
+  // la respuesta. Haiku 4.5 no admite `effort` (daría 400), por eso va aparte.
+  const newGen = isNewGenModel(model);
+  const maxTokens = newGen ? Math.max(input.maxTokens ?? 1200, 2000) : (input.maxTokens ?? 1200);
+
   for (let step = 0; step < maxSteps; step++) {
-    const res = await client.messages.create({ model, max_tokens: input.maxTokens ?? 1200, system: system as never, tools: defs as never, messages: messages as never });
+    const res = await client.messages.create({
+      model,
+      max_tokens: maxTokens,
+      system: system as never,
+      tools: defs as never,
+      messages: messages as never,
+      ...(newGen ? { output_config: { effort: "low" } } : {}),
+    } as never) as import("@anthropic-ai/sdk").default.Message;
     addUsage(res.usage);
+    // Negativa del modelo o respuesta cortada sin texto: error para que quien
+    // llama degrade (el bot pasa a reglas) en vez de mandar "no he sabido".
+    if ((res.stop_reason as string) === "refusal") throw new Error("anthropic: refusal");
     if (res.stop_reason === "tool_use") {
       messages.push({ role: "assistant", content: res.content });
       const results: unknown[] = [];
@@ -157,6 +181,7 @@ async function runAnthropic(input: AgentInput): Promise<AgentResult> {
       continue;
     }
     const text = res.content.filter((b) => b.type === "text").map((b) => ("text" in b ? b.text : "")).join("\n").trim();
+    if (!text && res.stop_reason === "max_tokens") throw new Error("anthropic: max_tokens sin respuesta");
     return { answer: text || "No he sabido responder. ¿Lo reformulas?", usedTools: [...new Set(usedTools)], provider: "anthropic", usage };
   }
   return { answer: "La consulta era demasiado compleja. Sé más concreto.", usedTools: [...new Set(usedTools)], provider: "anthropic", usage };
