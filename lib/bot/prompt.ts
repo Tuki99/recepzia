@@ -108,8 +108,33 @@ ${tenant.autoBlockAbuse ? `- FALTAS DE RESPETO: al primer insulto mantén la cal
     }
   }
 
+  // Citas próximas REALES del cliente. El historial que ve el modelo es solo
+  // texto (sin resultados de herramientas): en la prueba del 22-nov, un turno
+  // después de reservar, vio su hueco ocupado (por su propia cita) y le dijo
+  // al cliente que «no quedó registrada». Con esto la agenda manda.
+  let bookingsLine = "";
+  if (client) {
+    const upcoming = await db.booking.findMany({
+      where: { clientId: client.id, startAt: { gte: now }, status: { in: ["pending", "confirmed"] } },
+      include: { service: true, barber: true },
+      orderBy: { startAt: "asc" },
+      take: 5,
+    });
+    const fmt = new Intl.DateTimeFormat("es-ES", { timeZone: tenant.timezone, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    bookingsLine = upcoming.length
+      ? `
+Citas próximas de este cliente (dato REAL de la agenda; existen aunque el hueco salga ocupado — lo ocupa él):
+${upcoming
+          .map((b) => `- ${fmt.format(b.startAt)} · ${b.service.name} con ${b.barber.name.split(" ")[0]}`)
+          .join(`
+`)}
+Nunca digas que una de estas citas no existe o no quedó registrada.`
+      : `
+Citas próximas de este cliente: ninguna en la agenda.`;
+  }
+
   const volatileSystem = `Ahora mismo es ${dateStr}, ${timeStr} (${tenant.timezone}).
-${clientLine}${loyaltyLine}`;
+${clientLine}${loyaltyLine}${bookingsLine}`;
 
   return { system, volatileSystem };
 }
