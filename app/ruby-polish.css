@@ -1020,3 +1020,101 @@ body::before {
 @media (max-width: 720px) {
   .ruby-screen > .ruby-now, .ruby-screen > .ruby-rubytoday { order: -2; }
 }
+
+/* =========================================================
+   Agenda · vista Día (columnas por profesional)
+   ========================================================= */
+.ruby-day-card { padding: 14px; }
+.ruby-day { --ppm: 1.35px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.ruby-day-grid {
+  display: grid;
+  grid-template-columns: 50px repeat(var(--cols), minmax(190px, 1fr));
+  grid-template-rows: auto auto;
+  min-width: 100%;
+}
+.ruby-day-corner { position: sticky; left: 0; z-index: 3; background: var(--bg-1); }
+.ruby-day-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px 10px; border-bottom: 1px solid var(--border);
+  scroll-snap-align: start; min-width: 0;
+}
+.ruby-day-head-dot { width: 10px; height: 10px; border-radius: 999px; flex: none; }
+.ruby-day-head-name { font-weight: 600; color: var(--fg-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ruby-day-head-count { margin-left: auto; font-size: var(--fs-xs, 12px); color: var(--fg-2); white-space: nowrap; }
+.ruby-day-hours { position: sticky; left: 0; z-index: 2; background: var(--bg-1); border-right: 1px solid var(--border); }
+.ruby-day-hours span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 11px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.ruby-day-hours span:first-child { transform: none; }
+.ruby-day-col { position: relative; border-right: 1px solid var(--border); min-width: 0; }
+.ruby-day-col:last-child { border-right: 0; }
+.ruby-day-hline { position: absolute; left: 0; right: 0; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.ruby-day-off {
+  position: absolute; left: 0; right: 0;
+  background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--fg-2) 9%, transparent) 7px 9px);
+}
+.ruby-day-free {
+  position: absolute; left: 5px; right: 5px;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
+  padding: 5px 8px; border-radius: 9px;
+  border: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--border));
+  color: var(--fg-2); text-decoration: none; font-size: 11.5px; overflow: hidden;
+  transition: background .15s ease, border-color .15s ease;
+}
+a.ruby-day-free:hover, a.ruby-day-free:focus-visible { background: color-mix(in srgb, var(--gold) 12%, transparent); border-color: var(--gold); color: var(--fg-0); outline: none; }
+.ruby-day-free-cta { font-weight: 600; color: var(--gold-text); opacity: 0; transition: opacity .15s ease; }
+a.ruby-day-free:hover .ruby-day-free-cta, a.ruby-day-free:focus-visible .ruby-day-free-cta { opacity: 1; }
+.ruby-day-free.is-offer {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--gold) 10%, transparent) 0 7px, color-mix(in srgb, var(--gold) 22%, transparent) 7px 9px);
+  border-style: solid; border-color: var(--gold); color: var(--gold-text); font-weight: 600;
+}
+.ruby-day-evt {
+  position: absolute; left: 5px; right: 5px; z-index: 1;
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 5px 8px; border-radius: 9px; overflow: hidden;
+  background: color-mix(in srgb, var(--evtc, var(--ruby)) 13%, var(--bg-1));
+  border-left: 3px solid var(--evtc, var(--ruby));
+  color: var(--fg-0); text-decoration: none; font-size: 12px; line-height: 1.3;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--fg-0) 6%, transparent);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.ruby-day-evt:hover, .ruby-day-evt:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(0,0,0,.35); outline: none; }
+.ruby-day-evt-l1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ruby-day-evt-l1 b { font-variant-numeric: tabular-nums; }
+.ruby-day-evt-l2 { color: var(--fg-2); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ruby-day-evt.is-pending { border-left-style: dashed; background: color-mix(in srgb, var(--warning, #c8893a) 12%, var(--bg-1)); }
+.ruby-day-evt.is-completed { opacity: .62; }
+.ruby-day-evt.is-no_show { opacity: .7; background: color-mix(in srgb, var(--danger, #b84a4a) 12%, var(--bg-1)); }
+.ruby-day-evt.is-no_show .ruby-day-evt-l1 { text-decoration: line-through; }
+.ruby-day-evt.is-recovered { border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 16%, var(--bg-1)); }
+.ruby-day-now { position: absolute; left: 0; right: 0; z-index: 2; border-top: 2px solid var(--danger, #b84a4a); pointer-events: none; }
+.ruby-day-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 999px; background: var(--danger, #b84a4a); }
+.ruby-day-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--fg-2); }
+.ruby-day-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ruby-day-legend i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.ruby-day-legend i.is-confirmed { background: color-mix(in srgb, var(--ruby) 20%, var(--bg-1)); border-left: 3px solid var(--ruby); }
+.ruby-day-legend i.is-pending { background: color-mix(in srgb, var(--warning, #c8893a) 18%, var(--bg-1)); border-left: 3px dashed var(--ruby); }
+.ruby-day-legend i.is-recovered { background: color-mix(in srgb, var(--gold) 25%, var(--bg-1)); border-left: 3px solid var(--gold); }
+.ruby-day-legend i.is-free { border: 1px dashed var(--gold); }
+.ruby-day-legend i.is-off { background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--fg-2) 25%, transparent) 3px 4px); border: 1px solid var(--border); }
+@media (max-width: 720px) {
+  .ruby-day-card { padding: 8px 0 10px; }
+  .ruby-day { --ppm: 1.2px; }
+  .ruby-day-grid { grid-template-columns: 42px repeat(var(--cols), minmax(calc(100vw - 92px), 1fr)); }
+  .ruby-day-legend { padding: 0 12px; }
+}
+
+/* --- Agenda semana/mes: barra de ocupación relativa en cada día --- */
+.ruby-cal-cell { position: relative; }
+.ruby-cal-occ { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 14%, transparent); overflow: hidden; }
+.ruby-cal-occ span { display: block; height: 100%; width: calc(var(--occ, 0) * 100%); background: var(--gold); border-radius: inherit; }
+@media (max-width: 720px) { .ruby-cal-occ { left: 4px; right: 4px; bottom: 4px; height: 3px; } }
+
+/* --- Lista de citas: filtros extra en línea (ordenador) o plegados (móvil) --- */
+@media (min-width: 721px) {
+  .ruby-filters > .ruby-filters-extra.ruby-desktop-only { display: contents; }
+}
+.ruby-filters-more { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-1); }
+.ruby-filters-more > summary { cursor: pointer; padding: 11px 14px; font-weight: 600; font-size: 14px; color: var(--fg-1); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.ruby-filters-more > summary::-webkit-details-marker { display: none; }
+.ruby-filters-more > summary::after { content: "▾"; color: var(--fg-2); transition: transform .15s ease; }
+.ruby-filters-more[open] > summary::after { transform: rotate(180deg); }
+.ruby-filters-more > .ruby-filters { padding: 0 12px 12px; border: 0; background: transparent; }

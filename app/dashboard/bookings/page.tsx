@@ -84,6 +84,7 @@ export default async function BookingsPage({
     db.service.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
   ]);
 
+  const activeFilters = (status !== "all" ? 1 : 0) + (barber !== "all" ? 1 : 0);
   const cnt = (s: string) => counts.find((c) => c.status === s)?._count || 0;
   const revenue = bookings.filter((b) => b.status !== "cancelled").reduce((s, b) => s + b.priceCents, 0);
 
@@ -91,7 +92,7 @@ export default async function BookingsPage({
     <div className="ruby-screen">
       <PageHead
         eyebrow="Agenda"
-        title="Reservas"
+        title="Lista de citas"
         sub={seesMoney ? `${bookings.length} citas · €${eur(revenue)} en juego` : `${bookings.length} citas`}
         actions={
           <span style={{ display: "inline-flex", gap: 8, flexWrap: "wrap" }}>
@@ -101,7 +102,7 @@ export default async function BookingsPage({
               staffLabel={v.staffSingular}
             />
             <Link href="/dashboard/bookings/new" className="ruby-btn ruby-btn-primary">
-              <Icon name="plus" size={16} /> Nueva reserva
+              <Icon name="plus" size={16} /> Nueva cita
             </Link>
           </span>
         }
@@ -127,6 +128,7 @@ export default async function BookingsPage({
             ))}
           </div>
         </div>
+        <div className="ruby-desktop-only ruby-filters-extra">
         <div className="ruby-filter-group">
           <span className="ruby-filter-label">Estado</span>
           <div className="ruby-pills">
@@ -150,7 +152,37 @@ export default async function BookingsPage({
             </div>
           </div>
         )}
+        </div>
       </div>
+      {/* Móvil: estado y profesional plegados; la lista aparece antes */}
+      <details className="ruby-mobile-only ruby-filters-more">
+        <summary>Filtros{activeFilters > 0 ? ` · ${activeFilters} activos` : ""}</summary>
+        <div className="ruby-filters">
+        <div className="ruby-filter-group">
+          <span className="ruby-filter-label">Estado</span>
+          <div className="ruby-pills">
+            {STATUSES.map((s) => (
+              <Link key={s.key} href={`/dashboard/bookings${qs(cur, { status: s.key })}`} className={`ruby-pill ${status === s.key ? "is-active" : ""}`}>
+                {s.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+        {role !== "barber" && (
+          <div className="ruby-filter-group ruby-filter-group-end">
+            <span className="ruby-filter-label">{v.staffSingular}</span>
+            <div className="ruby-pills">
+              <Link href={`/dashboard/bookings${qs(cur, { barber: "all" })}`} className={`ruby-pill ${barber === "all" ? "is-active" : ""}`}>Todos</Link>
+              {barbers.map((b) => (
+                <Link key={b.id} href={`/dashboard/bookings${qs(cur, { barber: b.id })}`} className={`ruby-pill ${barber === b.id ? "is-active" : ""}`}>
+                  {b.name.split(" ")[0]}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+        </div>
+      </details>
 
       {/* Tabla (desktop) */}
       <div className="ruby-card ruby-table-wrap ruby-desktop-only">

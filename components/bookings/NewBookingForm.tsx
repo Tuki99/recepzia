@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
 import { getSlots, createBooking } from "@/app/actions/bookings";
@@ -9,7 +9,9 @@ import { eur } from "@/lib/constants";
 interface Svc { id: string; name: string; durationMin: number; priceCents: number }
 interface Bar { id: string; name: string; color: string; serviceIds: string[] }
 
-interface Initial { serviceId?: string; barberId?: string; clientId?: string; clientName?: string }
+/** `date` (YYYY-MM-DD) y `time` (HH:mm) llegan al tocar un hueco libre en la
+ * agenda: el formulario busca los huecos de ese día y deja marcado ese. */
+interface Initial { serviceId?: string; barberId?: string; clientId?: string; clientName?: string; date?: string; time?: string }
 
 export default function NewBookingForm({ services, barbers, initial, staffLabel = "Barbero" }: { services: Svc[]; barbers: Bar[]; initial?: Initial; staffLabel?: string }) {
   const router = useRouter();
@@ -18,7 +20,7 @@ export default function NewBookingForm({ services, barbers, initial, staffLabel 
 
   const [serviceId, setServiceId] = useState(initial?.serviceId || services[0]?.id || "");
   const [barberId, setBarberId] = useState(initial?.barberId || "");
-  const [date, setDate] = useState(todayStr);
+  const [date, setDate] = useState(initial?.date && initial.date >= todayStr ? initial.date : todayStr);
   const [slots, setSlots] = useState<{ iso: string; label: string }[]>([]);
   const [chosen, setChosen] = useState<string | null>(null);
   const clientId = initial?.clientId;
@@ -46,7 +48,21 @@ export default function NewBookingForm({ services, barbers, initial, staffLabel 
       if (!bId) { setSlots([]); return; }
       const res = await getSlots(bId, serviceId, new Date(date + "T12:00:00").toISOString());
       setSlots(res);
+      // Desde un hueco de la agenda: dejar marcada esa hora si sigue libre
+      const wanted = prefill.current;
+      prefill.current = null;
+      if (wanted) {
+        const hit = res.find((s) => s.label === wanted);
+        if (hit) setChosen(hit.iso);
+      }
     });
+
+  // Llegada desde un hueco libre de la agenda: buscar ya los huecos de ese día.
+  const prefill = useRef<string | null>(initial?.date && initial?.time ? initial.time : null);
+  useEffect(() => {
+    if (prefill.current && serviceId) search();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const submit = () =>
     startSave(async () => {

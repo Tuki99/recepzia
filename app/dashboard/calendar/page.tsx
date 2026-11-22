@@ -1,16 +1,20 @@
-// Calendario grande: mes / quincena / semana. Server component puro, toda la
-// navegación por Links. Clic en un día → agenda de ese día (/dashboard?date=).
+// Agenda: día (columnas por profesional) / semana / quincena / mes.
+// Server component puro, toda la navegación por Links. Clic en un día del
+// mes o la semana → vista Día de esa fecha.
 import Link from "next/link";
 import { requireTenantContext } from "@/lib/ctx";
 import { PageHead, Icon, EmptyState } from "@/components/ui";
-import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd, mondayOfYmd, monthGridYmd } from "@/lib/dates";
-import { WEEKDAYS_ABBR, type Role } from "@/lib/constants";
+import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd, mondayOfYmd, monthGridYmd, hourInTz } from "@/lib/dates";
+import { WEEKDAYS_ABBR, WEEKDAYS, type Role } from "@/lib/constants";
 import { operationalColor } from "@/lib/brand";
+import { tenantPerms } from "@/lib/rbac";
+import DayView, { type DayColumn } from "@/components/calendar/DayView";
 
 const VIEWS = [
-  { key: "month", label: "Mes" },
-  { key: "fortnight", label: "Quincena" },
+  { key: "day", label: "Día" },
   { key: "week", label: "Semana" },
+  { key: "fortnight", label: "Quincena" },
+  { key: "month", label: "Mes" },
 ] as const;
 type ViewKey = (typeof VIEWS)[number]["key"];
 
@@ -24,9 +28,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const tz = tenant.timezone;
   const sp = await searchParams;
 
-  const view: ViewKey = (VIEWS.some((v) => v.key === sp.view) ? sp.view : "month") as ViewKey;
+  const view: ViewKey = (VIEWS.some((v) => v.key === sp.view) ? sp.view : "day") as ViewKey;
   const todayYmd = ymdInTz(new Date(), tz);
   const anchor = parseYmd(sp.date) ?? todayYmd;
+  const href = (v: ViewKey, d: string) => `/dashboard/calendar?view=${v}&date=${d}`;
+
+  if (view === "day") {
+    return <DayPage anchor={anchor} todayYmd={todayYmd} href={href} />;
+  }
 
   // Rango de días visibles según la vista
   let days: string[] = [];
@@ -71,9 +80,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const nextDate = view === "month"
     ? addDaysYmd(anchor.slice(0, 7) + "-28", 5).slice(0, 7) + "-01"
     : addDaysYmd(anchor, view === "week" ? 7 : 14);
-  const href = (v: ViewKey, d: string) => `/dashboard/calendar?view=${v}&date=${d}`;
 
   const weekLabels = [1, 2, 3, 4, 5, 6, 0].map((d) => WEEKDAYS_ABBR[d]);
+  // Mapa de ocupación: cada día respecto al más cargado del periodo visible.
+  const dayTotal = (ymd: string) => [...(byDay.get(ymd)?.values() ?? [])].reduce((a, b) => a + b, 0);
+  const maxTotal = Math.max(1, ...days.map(dayTotal));
 
   return (
     <div className="ruby-screen">
@@ -132,8 +143,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             return (
               <Link
                 key={ymd}
-                href={`/dashboard?date=${ymd}`}
+                href={href("day", ymd)}
                 className={`ruby-cal-cell ${isOut ? "is-out" : ""} ${isTodayD ? "is-today" : ""}`}
+                style={{ ["--occ" as string]: total / maxTotal } as React.CSSProperties}
+                aria-label={`${Number(ymd.slice(8, 10))}: ${total} ${total === 1 ? "cita" : "citas"}`}
               >
                 <div className="ruby-cal-cell-top">
                   <span className="ruby-cal-daynum">{Number(ymd.slice(8, 10))}</span>
@@ -148,6 +161,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   ))}
                   {pills.length > 3 && <span className="ruby-cal-more">+{pills.length - 3}</span>}
                 </div>
+                {total > 0 && <span className="ruby-cal-occ" aria-hidden="true"><span /></span>}
               </Link>
             );
           })}
@@ -158,6 +172,129 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             Cuando Ruby agende por WhatsApp, las verás aquí por día y barbero.
           </EmptyState>
         )}
+      </section>
+    </div>
+  );
+}
+
+/** Vista Día: columnas por profesional con citas, huecos libres y ofertas de Ruby. */
+async function DayPage({ anchor, todayYmd, href }: { anchor: string; todayYmd: string; href: (v: ViewKey, d: string) => string }) {
+  const { session, db, tenant } = await requireTenantContext();
+  const role = session.role as Role;
+  const perms = tenantPerms(tenant, role);
+  const isBarber = role === "barber";
+  const ownOnly = isBarber && !perms.seesAllCalendars;
+  const tz = tenant.timezone;
+  const { start, end } = dayBoundsTz(anchor, tz);
+  const dow = new Date(anchor + "T12:00:00Z").getUTCDay();
+
+  const [barbers, bookings, exceptions, offers] = await Promise.all([
+    db.barber.findMany({
+      where: { active: true, ...(ownOnly ? { id: session.barberId || "__sin_vincular__" } : {}) },
+      orderBy: { sortOrder: "asc" },
+      include: { schedules: { where: { weekday: dow } } },
+    }),
+    db.booking.findMany({
+      where: { startAt: { gte: start, lt: end }, status: { not: "cancelled" }, ...(ownOnly ? { barberId: session.barberId || "__sin_vincular__" } : {}) },
+      include: { client: { select: { id: true, name: true, vip: true } }, service: { select: { name: true } } },
+      orderBy: { startAt: "asc" },
+    }),
+    db.scheduleException.findMany({ where: { date: { gte: start, lt: end }, type: "off" } }),
+    isBarber
+      ? Promise.resolve([])
+      : db.waitlist.findMany({
+          where: { status: "offered", offeredBookingSlot: { gte: start, lt: end } },
+          include: { client: { select: { name: true } } },
+        }),
+  ]);
+
+  const minOf = (d: Date) => Math.round(hourInTz(d, tz) * 60);
+  const columns: DayColumn[] = barbers.map((b) => {
+    let work: [number, number][] = b.schedules.map((s) => [s.startMin, s.endMin] as [number, number]);
+    let offNote: string | undefined;
+    for (const ex of exceptions.filter((x) => x.barberId === b.id || x.barberId === null)) {
+      if (ex.startMin == null || ex.endMin == null) { work = []; offNote = ex.note || "Libra"; continue; }
+      // Restar el tramo libre de los tramos de trabajo
+      work = work.flatMap(([ws, we]) => {
+        if (ex.endMin! <= ws || ex.startMin! >= we) return [[ws, we] as [number, number]];
+        const parts: [number, number][] = [];
+        if (ex.startMin! > ws) parts.push([ws, ex.startMin!]);
+        if (ex.endMin! < we) parts.push([ex.endMin!, we]);
+        return parts;
+      });
+    }
+    if (!offNote && work.length === 0) offNote = "No trabaja";
+    return {
+      barber: { id: b.id, name: b.name, color: b.color },
+      work,
+      offNote,
+      events: bookings
+        .filter((k) => k.barberId === b.id)
+        .map((k) => ({
+          id: k.id, clientId: k.client.id, clientName: k.client.name, vip: k.client.vip, service: k.service.name,
+          startMin: minOf(k.startAt), endMin: minOf(k.endAt) || 24 * 60, status: k.status, fromWaitlist: k.fromWaitlist, priceCents: k.priceCents,
+        })),
+      offers: offers
+        .filter((o) => o.offeredBarberId === b.id && o.offeredBookingSlot)
+        .map((o) => ({ startMin: minOf(o.offeredBookingSlot!), clientName: o.client.name })),
+    };
+  });
+
+  // Rango visible: del primer al último tramo de trabajo o cita (9-21 si no hay nada)
+  const allMins = columns.flatMap((c) => [...c.work.flat(), ...c.events.flatMap((e) => [e.startMin, e.endMin])]);
+  const startMin = allMins.length ? Math.floor(Math.min(...allMins) / 60) * 60 : 9 * 60;
+  const endMin = allMins.length ? Math.ceil(Math.max(...allMins) / 60) * 60 : 21 * 60;
+
+  const nowMin = anchor === todayYmd ? minOf(new Date()) : anchor < todayYmd ? -1 : null;
+  const d = new Date(anchor + "T12:00:00Z");
+  const months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const title = `${WEEKDAYS[dow]} ${d.getUTCDate()} de ${months[d.getUTCMonth()]}`;
+  const total = bookings.length;
+  const recovered = bookings.filter((b) => b.fromWaitlist).length;
+  const seesMoney = !isBarber || tenant.barberSeesRevenue;
+
+  return (
+    <div className="ruby-screen">
+      <PageHead
+        eyebrow={anchor === todayYmd ? "Agenda · hoy" : "Agenda"}
+        title={title.charAt(0).toUpperCase() + title.slice(1)}
+        sub={total === 0 ? "Sin citas este día" : `${total} ${total === 1 ? "cita" : "citas"}${recovered ? ` · ${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por Ruby` : ""}`}
+      />
+
+      <div className="ruby-filters">
+        <div className="ruby-filter-group">
+          <div className="ruby-segmented ruby-segmented-sm">
+            {VIEWS.map((v) => (
+              <Link key={v.key} href={href(v.key, anchor)} className={v.key === "day" ? "is-active" : ""}>
+                {v.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="ruby-filter-group ruby-filter-group-end">
+          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <Link href={href("day", addDaysYmd(anchor, -1))} className="ruby-btn ruby-btn-ghost ruby-btn-sm" aria-label="Día anterior">◀</Link>
+            {anchor !== todayYmd && <Link href={href("day", todayYmd)} className="ruby-btn ruby-btn-ghost ruby-btn-sm">Hoy</Link>}
+            <Link href={href("day", addDaysYmd(anchor, 1))} className="ruby-btn ruby-btn-ghost ruby-btn-sm" aria-label="Día siguiente">▶</Link>
+          </div>
+        </div>
+      </div>
+
+      <section className="ruby-card ruby-day-card">
+        {columns.length === 0 ? (
+          <EmptyState compact image={null} icon="team" title="Sin profesionales activos">
+            Da de alta a tu equipo en Negocio → Barberos para ver su agenda.
+          </EmptyState>
+        ) : (
+          <DayView ymd={anchor} startMin={startMin} endMin={endMin} nowMin={nowMin} columns={columns} canCreate={perms.canCreateBookings} seesMoney={seesMoney} />
+        )}
+        <div className="ruby-day-legend">
+          <span><i className="is-confirmed" /> Confirmada</span>
+          <span><i className="is-pending" /> Sin confirmar</span>
+          <span><i className="is-recovered" /> Recuperada por Ruby</span>
+          <span><i className="is-free" /> Libre: toca para dar cita</span>
+          <span><i className="is-off" /> Fuera de horario</span>
+        </div>
       </section>
     </div>
   );
