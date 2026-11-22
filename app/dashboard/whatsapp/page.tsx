@@ -18,6 +18,21 @@ export default async function WhatsAppPage() {
     take: 20,
   });
 
+  // El simulador puede hablar como quien espera hueco: así se ve en vivo cómo
+  // le llega la oferta cuando otro cliente cancela. SOLO sin WhatsApp
+  // conectado (la demo): con un número real, las respuestas del bot le
+  // llegarían de verdad a ese cliente.
+  const waiting = tenant.waConnected ? [] : await db.waitlist.findMany({
+    where: { status: { in: ["waiting", "offered"] } },
+    include: { client: { select: { name: true, phone: true } } },
+    orderBy: [{ priority: "desc" }, { createdAt: "asc" }],
+    take: 5,
+  });
+  const personas = [
+    { label: "Cliente nuevo (prueba)", phone: "+34600111222" },
+    ...waiting.map((w) => ({ label: `${w.client.name} · en lista de espera`, phone: w.client.phone })),
+  ];
+
   const h = await headers();
   const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3030";
   const proto = h.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
@@ -88,7 +103,7 @@ export default async function WhatsAppPage() {
         </section>
 
         <section className="ruby-col-7" style={{ display: "flex", flexDirection: "column" }}>
-          <Simulator shopName={tenant.name} />
+          <Simulator shopName={tenant.name} personas={personas} />
         </section>
       </div>
     </div>

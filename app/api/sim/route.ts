@@ -10,6 +10,8 @@ import { normalizePhone } from "@/lib/phone";
 
 export const dynamic = "force-dynamic";
 
+const SIM_PHONE = "+34600111222";
+
 export async function POST(req: Request) {
   const session = await getValidSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -22,7 +24,15 @@ export async function POST(req: Request) {
   const db = tenantDb(tenantId);
 
   const { phone, text, reset } = await req.json();
-  const num = normalizePhone((phone as string) || "+34600111222");
+  const num = normalizePhone((phone as string) || SIM_PHONE);
+
+  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { status: true, waConnected: true } });
+  // Con WhatsApp real conectado, hablar "como" otro teléfono haría que el bot
+  // le enviara mensajes de verdad, y reiniciar borraría su conversación real:
+  // solo se permite el teléfono de prueba.
+  if (tenant?.waConnected && num !== normalizePhone(SIM_PHONE)) {
+    return NextResponse.json({ error: "sim-phone-only" }, { status: 403 });
+  }
 
   if (reset) {
     const conv = await db.waConversation.findFirst({ where: { phone: num } });
@@ -36,7 +46,6 @@ export async function POST(req: Request) {
   if (!text || !text.trim()) return NextResponse.json({ error: "empty" }, { status: 400 });
   // Mismo kill-switch que el webhook real: un tenant pausado/de baja no debe
   // poder seguir creando/cancelando citas reales, ni siquiera desde el simulador.
-  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { status: true } });
   if (tenant?.status === "paused" || tenant?.status === "churned") {
     return NextResponse.json({ error: "tenant-paused" }, { status: 409 });
   }

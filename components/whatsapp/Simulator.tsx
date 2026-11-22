@@ -25,9 +25,16 @@ const CHIPS = [
   "Cancelar mi cita",
 ];
 
-const PHONE = "+34600111222";
+const DEFAULT_PHONE = "+34600111222";
 
-export default function Simulator({ shopName }: { shopName: string }) {
+export interface SimPersona { label: string; phone: string }
+
+/** `personas`: a quién puede "hacerse pasar" el simulador. Por defecto, un
+ * cliente nuevo; la página añade a quien está en lista de espera, para enseñar
+ * en una demo cómo le llega la oferta cuando otro cliente cancela. */
+export default function Simulator({ shopName, personas = [] }: { shopName: string; personas?: SimPersona[] }) {
+  const options = personas.length ? personas : [{ label: "Cliente nuevo (prueba)", phone: DEFAULT_PHONE }];
+  const [PHONE, setPhone] = useState(options[0].phone);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -41,6 +48,8 @@ export default function Simulator({ shopName }: { shopName: string }) {
   };
 
   useEffect(() => {
+    setLoaded(false);
+    setMsgs([]);
     fetch(`/api/sim?phone=${encodeURIComponent(PHONE)}`)
       .then((r) => r.json())
       .then((d) => {
@@ -49,7 +58,7 @@ export default function Simulator({ shopName }: { shopName: string }) {
         scroll();
       })
       .catch(() => setLoaded(true));
-  }, []);
+  }, [PHONE]);
 
   async function send(text: string) {
     const t = text.trim();
@@ -99,6 +108,15 @@ export default function Simulator({ shopName }: { shopName: string }) {
 
   return (
     <div className="ruby-sim-grid">
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {options.length > 1 && (
+        <div className="ruby-field" style={{ margin: 0 }}>
+          <label htmlFor="sim-persona">Hablar como…</label>
+          <select id="sim-persona" className="ruby-input" value={PHONE} disabled={typing} onChange={(e) => setPhone(e.target.value)}>
+            {options.map((o) => <option key={o.phone} value={o.phone}>{o.label}</option>)}
+          </select>
+        </div>
+      )}
       <div className="ruby-phone">
         <div className="ruby-phone-notch" />
         <div className="ruby-phone-screen">
@@ -145,6 +163,7 @@ export default function Simulator({ shopName }: { shopName: string }) {
           </div>
         </div>
       </div>
+      </div>
 
       <div className="ruby-sim-side">
         <div className="ruby-card">
@@ -177,9 +196,9 @@ export default function Simulator({ shopName }: { shopName: string }) {
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {[
-              ["chat", "Entiende lenguaje natural", "Reglas + IA (Claude). Si no hay clave, funciona igual con el motor de reglas."],
+              ["chat", "Entiende lenguaje natural", "Tus clientes escriben como siempre; nada de menús de botones."],
               ["calendar", "Agenda sola", "Comprueba huecos reales del barbero y crea la cita confirmada."],
-              ["sparkle", "Recupera cancelaciones", "Cuando se cae una cita, ofrece el hueco al de la lista de espera."],
+              ["sparkle", "Recupera cancelaciones", "Cuando se cae una cita, ofrece el hueco al de la lista de espera. Pruébalo: cancela como un cliente y luego habla como el primero de la lista."],
             ].map(([ic, t, d]) => (
               <div key={t} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                 <div style={{ width: 34, height: 34, borderRadius: 9, background: "var(--ruby-soft)", color: "var(--ruby)", display: "grid", placeItems: "center", flexShrink: 0 }}>
