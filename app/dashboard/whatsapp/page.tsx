@@ -49,6 +49,7 @@ export default async function WhatsAppPage() {
       {canConnect && (
         <div className="ruby-wa-connect">
         <WhatsAppConnect
+          technical={session.role === "admin"}
           webhookUrl={webhookUrl}
           initial={{
             waDisplayPhone: tenant.waDisplayPhone,

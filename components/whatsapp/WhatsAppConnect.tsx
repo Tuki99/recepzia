@@ -24,7 +24,40 @@ function Copy({ value }: { value: string }) {
   );
 }
 
-export default function WhatsAppConnect({ initial, webhookUrl }: { initial: Initial; webhookUrl: string }) {
+/** `technical`: solo el administrador de Recepzia ve y edita las credenciales
+ * de Meta (webhook, tokens). El dueño ve el estado y a quién avisar: la
+ * conexión se la dejamos montada en la puesta en marcha. */
+export default function WhatsAppConnect({ initial, webhookUrl, technical }: { initial: Initial; webhookUrl: string; technical: boolean }) {
+  if (!technical) return <WhatsAppStatus connected={initial.waConnected} phone={initial.waDisplayPhone} />;
+  return <WhatsAppConnectAdmin initial={initial} webhookUrl={webhookUrl} />;
+}
+
+function WhatsAppStatus({ connected, phone }: { connected: boolean; phone: string }) {
+  return (
+    <section className="ruby-card">
+      <div className="ruby-card-head" style={{ marginBottom: connected ? 0 : undefined }}>
+        <div className="ruby-card-head-side">
+          <div style={{ width: 40, height: 40, borderRadius: 11, background: connected ? "var(--success-soft)" : "var(--bg-2)", color: connected ? "var(--success)" : "var(--fg-2)", display: "grid", placeItems: "center" }}>
+            <Icon name="whatsapp" size={20} />
+          </div>
+          <div>
+            <h2 className="ruby-card-title">WhatsApp de tu negocio</h2>
+            <p className="ruby-card-sub">{connected ? `Conectado · ${phone || "tu número"} · Ruby está atendiendo` : "Aún sin conectar — Ruby todavía no recibe mensajes reales"}</p>
+          </div>
+        </div>
+        <span className={`ruby-badge ${connected ? "ruby-badge-success" : "ruby-badge-muted"} ruby-badge-sm`}>{connected ? "Conectado" : "Pendiente"}</span>
+      </div>
+      {!connected && (
+        <div className="ruby-quick-tip" style={{ margin: 0 }}>
+          <Icon name="gem" size={14} />
+          <span>Te lo dejamos conectado nosotros en la puesta en marcha, con la API oficial de WhatsApp. ¿Ya tienes número para tu negocio? Escríbenos a <strong>hola@recepzia.com</strong> o al <strong>611 43 91 61</strong>.</span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function WhatsAppConnectAdmin({ initial, webhookUrl }: { initial: Initial; webhookUrl: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(!initial.waConnected);
   const [pending, start] = useTransition();
