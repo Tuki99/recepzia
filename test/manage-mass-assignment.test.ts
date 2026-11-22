@@ -101,7 +101,7 @@ describe("updateTenantSettings: frontera runtime estricta", () => {
       phone: "+34 600 000 000",
       address: "Calle Prueba 1",
       city: "Zaragoza",
-      primaryColor: "#123456",
+      primaryColor: "#2C547E",
       accentColor: "#abcdef",
       waitlistEnabled: true,
       depositEnabled: false,
@@ -134,7 +134,7 @@ describe("updateTenantSettings: frontera runtime estricta", () => {
     expect(result).toEqual({ ok: true });
     const stored = await prisma.tenant.findUniqueOrThrow({ where: { id: tenant.id } });
     expect(stored.name).toBe("Nombre válido");
-    expect(stored.primaryColor).toBe("#123456");
+    expect(stored.primaryColor).toBe("#2C547E");
     expect(stored.barberSeesClientPhones).toBe(false);
     expect(stored.reminderHours).toBe("[24,2]");
     expect(stored.botSchedule).toBe('[{"d":1,"de":"09:00","a":"18:00"}]');

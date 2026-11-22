@@ -53,7 +53,7 @@ describe("createBarberCore: alta CON login — puntos corregidos tras la crític
   it("normaliza el email a minúsculas (si no, el barbero nunca podría loguearse)", async () => {
     const t = await mkTenant("s-" + Math.random().toString(36).slice(2));
     const db = tenantDb(t.id);
-    const res = await createBarberCore(db, t.id, { barber: { name: "Bea López" }, login: { email: "  Bea@EXAMPLE.com  ", password: "clave1234-larga" } });
+    const res = await createBarberCore(db, t.id, { barber: { name: "Bea López" }, login: { username: "  Bea@EXAMPLE.com  ", password: "clave1234-larga" } });
     expect(res.ok).toBe(true);
     const user = await prisma.user.findUnique({ where: { email: "bea@example.com" } });
     expect(user).not.toBeNull(); // se guardó normalizado, el login (que busca en minúsculas) SÍ lo encontrará
@@ -65,7 +65,7 @@ describe("createBarberCore: alta CON login — puntos corregidos tras la crític
   it("crea Barber + User vinculados en la MISMA transacción (barberId correcto)", async () => {
     const t = await mkTenant("s-" + Math.random().toString(36).slice(2));
     const db = tenantDb(t.id);
-    const res = await createBarberCore(db, t.id, { barber: { name: "Carlos Ruiz" }, login: { email: "carlos@example.com", password: "clave1234-larga" } });
+    const res = await createBarberCore(db, t.id, { barber: { name: "Carlos Ruiz" }, login: { username: "carlos@example.com", password: "clave1234-larga" } });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.hadLogin).toBe(true);
@@ -80,12 +80,12 @@ describe("createBarberCore: alta CON login — puntos corregidos tras la crític
     const t2 = await mkTenant("s2-" + Math.random().toString(36).slice(2));
     const db1 = tenantDb(t1.id);
     const db2 = tenantDb(t2.id);
-    const first = await createBarberCore(db1, t1.id, { barber: { name: "Dueño T1" }, login: { email: "mismo@example.com", password: "clave1234-larga" } });
+    const first = await createBarberCore(db1, t1.id, { barber: { name: "Dueño T1" }, login: { username: "mismo@example.com", password: "clave1234-larga" } });
     expect(first.ok).toBe(true);
 
     // el pre-check usa el cliente BASE (no tenantDb) -> debe detectar la colisión
     // aunque el email pertenezca a un tenant DISTINTO al que está creando ahora.
-    const second = await createBarberCore(db2, t2.id, { barber: { name: "Dueño T2" }, login: { email: "mismo@example.com", password: "otraClave1-larga" } });
+    const second = await createBarberCore(db2, t2.id, { barber: { name: "Dueño T2" }, login: { username: "mismo@example.com", password: "otraClave1-larga" } });
     expect(second.ok).toBe(false);
     if (!second.ok) expect(second.error).toMatch(/ya existe/i);
 
@@ -98,7 +98,7 @@ describe("createBarberCore: alta CON login — puntos corregidos tras la crític
   it("contraseña demasiado corta -> rechaza sin crear nada", async () => {
     const t = await mkTenant("s-" + Math.random().toString(36).slice(2));
     const db = tenantDb(t.id);
-    const res = await createBarberCore(db, t.id, { barber: { name: "Eva Sanz" }, login: { email: "eva@example.com", password: "1234" } });
+    const res = await createBarberCore(db, t.id, { barber: { name: "Eva Sanz" }, login: { username: "eva@example.com", password: "1234" } });
     expect(res.ok).toBe(false);
     expect(await prisma.barber.count()).toBe(0); // ni siquiera el Barber se crea (falla antes de la tx)
   });
