@@ -423,3 +423,58 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .cl-filters .cl-pill:last-child { margin-right: 24px; }
   .cl-sort { align-self: flex-start; }
 }
+
+/* =========================================================
+   v4 · funciones del día a día y accesibilidad
+   ========================================================= */
+/* Contenido al instante: las animaciones de entrada ya no retrasan nada */
+.ruby-stagger > *, .ruby-conv, .ruby-wl-row, .ruby-perf-row, .ruby-cita, [class*="ruby-"][style*="animationDelay"] {
+  animation-duration: .16s !important; animation-delay: 0s !important;
+}
+/* Foco visible y claro en todo lo que se toca con teclado */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--brass-600); outline-offset: 2px; border-radius: 10px;
+}
+/* Guardar en Ajustes: barra fija a lo ancho, encima de la navegación */
+.ruby-settings-savebar { position: sticky; bottom: 0; z-index: 6; padding: 12px 0; background: linear-gradient(180deg, transparent, var(--bg-0) 16px); }
+.ruby-settings-savebar .ruby-btn { width: 100%; justify-content: center; min-height: 52px; font-size: 16px; }
+@media (max-width: 767px) { .ruby-settings-savebar { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } }
+@media (min-width: 768px) { .ruby-settings-savebar .ruby-btn { width: auto; padding: 0 28px; } }
+
+/* Mover de hora */
+.rs { grid-column: 1 / -1; background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.rs-head { display: flex; justify-content: space-between; align-items: center; }
+.rs-days { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.rs-days::-webkit-scrollbar { display: none; }
+.rs-days .nb-day { flex: none; width: 58px; }
+.rs-notify { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.rs-notify input { width: 22px; height: 22px; accent-color: var(--ink-800); }
+
+/* Voy con retraso */
+.dl-btn { min-height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; margin-top: 4px; }
+.dl-btn.is-dark { border: 1px solid #4A6B8E; color: #E7CF94; background: transparent; }
+.dl-btn.is-light { border: 1px solid var(--border); color: var(--fg-0); background: var(--bg-2); }
+.dl-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding: 12px; border-radius: 16px; }
+.dl-panel.is-dark { background: #1E436A; color: #FBF6EC; }
+.dl-panel.is-light { background: var(--bg-2); }
+.dl-q { font-weight: 800; }
+.dl-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dl-opt { min-height: 44px; border-radius: 12px; font-weight: 700; border: 1px solid currentColor; opacity: .85; }
+.dl-opt.is-on { opacity: 1; background: var(--brass-500); color: var(--ink-900); border-color: var(--brass-500); }
+.dl-who { font-size: 14px; line-height: 1.4; }
+.dl-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.dl-send { min-height: 48px; border-radius: 12px; background: var(--brass-500); color: var(--ink-900); font-weight: 800; }
+.dl-send:disabled { opacity: .5; }
+.dl-cancel { min-height: 48px; border-radius: 12px; border: 1px solid currentColor; font-weight: 700; }
+
+/* Mi horario */
+.mh { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.mh-week, .mh-off { display: flex; flex-direction: column; gap: 12px; }
+.mh-days { display: flex; flex-direction: column; }
+.mh-day { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--bg-3); font-size: 15px; }
+.mh-day:last-child { border-bottom: 0; }
+.mh-day-n { font-weight: 700; text-transform: capitalize; }
+.mh-day-h { color: var(--fg-1); font-variant-numeric: tabular-nums; }
+.mh-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mh-item { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; background: var(--bg-2); }
+.mh-empty { margin: 0; color: var(--fg-2); }

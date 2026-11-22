@@ -48,10 +48,12 @@ interface ShellProps {
   showNotifications?: boolean;
   tz?: string;
   primaryAction?: PrimaryAction;
+  /** Sin permiso para crear citas no se ofrece «Nueva cita». */
+  hidePrimaryAction?: boolean;
   children: React.ReactNode;
 }
 
-export default function Shell({ shopName, user, nav, mobileTabs, accountItems = [], notifications, showNotifications = true, tz = "Europe/Madrid", primaryAction, children }: ShellProps) {
+export default function Shell({ shopName, user, nav, mobileTabs, accountItems = [], notifications, showNotifications = true, tz = "Europe/Madrid", primaryAction, hidePrimaryAction = false, children }: ShellProps) {
   const pathname = usePathname();
   const [mOpen, setMOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -90,7 +92,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
   const initials = user.name.split(/\s+/).map((w) => w.replace(/[^\p{L}]/gu, "")).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "·";
   // Pantallas de tarea (nueva cita, nuevo cliente…): sin subpestañas que
   // marquen otra cosa como activa.
-  const taskTitle = /\/new$/.test(pathname) ? "Nueva cita" : /^\/dashboard\/bookings\/[^/]+$/.test(pathname) ? "Cita" : null;
+  const taskTitle = /\/new$/.test(pathname) ? "Nueva cita" : /^\/dashboard\/bookings\/[^/]+$/.test(pathname) ? "Cita" : pathname === "/dashboard/mi-horario" ? "Mi horario" : null;
   const taskScreen = !!taskTitle;
 
   // Fecha en la TZ del negocio: servidor (UTC) y cliente formatean el mismo
@@ -174,10 +176,12 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
           <div className="ruby-topbar-actions">
             <div className="ruby-topbar-date">{dateStr}</div>
             {showNotifications && <NotificationsBell items={notifications?.items ?? []} unseenCount={notifications?.unseenCount ?? 0} />}
-            <Link href={action.href} className="ruby-btn ruby-btn-primary">
-              <Icon name={action.icon} size={16} />
-              {action.label}
-            </Link>
+            {!hidePrimaryAction && (
+              <Link href={action.href} className="ruby-btn ruby-btn-primary">
+                <Icon name={action.icon} size={16} />
+                {action.label}
+              </Link>
+            )}
           </div>
         </header>
 

@@ -1,5 +1,6 @@
 import { requireTenantContext } from "@/lib/ctx";
 import QuickStatus from "@/components/bookings/QuickStatus";
+import DelayButton from "@/components/bookings/DelayButton";
 import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd } from "@/lib/dates";
 import { loyaltyConfig, nextVisitIsReward, stamps } from "@/lib/loyalty";
 import { operationalColor } from "@/lib/brand";
@@ -141,6 +142,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
               <Link href={`/dashboard/bookings/${inChair.id}`} className="hoy-now-name">{inChair.client.name}{inChair.client.vip ? " ★" : ""}</Link>
               <span className="hoy-now-meta">{visitLine(inChair)} · con {inChair.barber.name.split(" ")[0]}</span>
               <QuickStatus bookingId={inChair.id} clientName={inChair.client.name.split(" ")[0]} status={inChair.status} size="lg" doneLabel="Terminada" />
+              <DelayButton barberId={inChair.barberId} />
             </section>
           )}
 
@@ -153,6 +155,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
               <Link href={`/dashboard/bookings/${nextUp.id}`} className="hoy-next-name">{nextUp.client.name}{nextUp.client.vip ? " ★" : ""}</Link>
               <span className="hoy-next-meta">{visitLine(nextUp)} · con {nextUp.barber.name.split(" ")[0]}</span>
               {minsTo <= 15 && <QuickStatus bookingId={nextUp.id} clientName={nextUp.client.name.split(" ")[0]} status={nextUp.status} size="lg" doneLabel="Ha venido" />}
+              {!inChair && minsTo <= 30 && <DelayButton barberId={nextUp.barberId} variant="light" />}
             </section>
           )}
 

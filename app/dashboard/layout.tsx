@@ -6,6 +6,7 @@ import Shell from "@/components/layout/Shell";
 import { FeedbackProvider } from "@/components/ui/feedback";
 import type { Role } from "@/lib/constants";
 import { trialBanner } from "@/lib/trial";
+import { tenantPerms } from "@/lib/rbac";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { session, tenant, db } = await requireTenantContext();
@@ -21,9 +22,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         db.waitlist.count({ where: { status: { in: ["waiting", "offered"] } } }),
       ])
     : [null, { items: [], unseenCount: 0 }, 0];
+  const canCreate = tenantPerms(tenant, session.role as Role).canCreateBookings;
   const { nav, mobileTabs, accountItems } = buildNav(
     session.role as Role,
-    { waUnread: waUnread?._sum.unread || 0, waiting },
+    { waUnread: waUnread?._sum.unread || 0, waiting, canCreate },
     tenant.vertical
   );
 
@@ -36,6 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       nav={nav}
       mobileTabs={mobileTabs}
       accountItems={accountItems}
+      hidePrimaryAction={!canCreate}
       notifications={notifications}
       showNotifications={seesBusinessNotifications}
       tz={tenant.timezone}

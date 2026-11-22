@@ -7,6 +7,7 @@ import { Badge, Icon } from "@/components/ui";
 import { fmtTime, eur, WEEKDAYS, type Role, type BookingStatus } from "@/lib/constants";
 import { ymdInTz } from "@/lib/dates";
 import BookingActions from "@/components/bookings/BookingActions";
+import RescheduleForm from "@/components/bookings/RescheduleForm";
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -44,6 +45,18 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const digits = b.client.phone.replace(/[^\d]/g, "");
   const canAct = !isBarber || perms.canCreateBookings || b.barberId === session.barberId;
   const backYmd = ymdInTz(b.startAt, tz);
+  const isOpen = b.status === "pending" || b.status === "confirmed";
+  const moveBarbers = isOpen && canAct
+    ? await db.barber.findMany({
+        where: {
+          active: true,
+          services: { some: { serviceId: b.serviceId } },
+          ...(isBarber && !(perms.seesAllCalendars && perms.canCreateBookings) ? { id: b.barberId } : {}),
+        },
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, name: true },
+      })
+    : [];
 
   return (
     <div className="ruby-screen bk">
@@ -99,6 +112,9 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         <Link href={`/dashboard/clients/${b.clientId}`} className="bk-link">Ver ficha completa del cliente <Icon name="chevronR" size={14} /></Link>
       </section>
 
+      {isOpen && canAct && moveBarbers.length > 0 && (
+        <RescheduleForm bookingId={b.id} serviceId={b.serviceId} barberId={b.barberId} barbers={moveBarbers} currentYmd={backYmd} clientName={b.client.name.split(" ")[0]} />
+      )}
       {canAct && <BookingActions bookingId={b.id} status={b.status} clientName={b.client.name.split(" ")[0]} backHref={`/dashboard/calendar?view=day&date=${backYmd}`} />}
     </div>
   );

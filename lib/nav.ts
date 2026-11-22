@@ -12,7 +12,7 @@ import { VERTICALS } from "./vertical";
  */
 export function buildNav(
   role: Role,
-  opts: { waUnread?: number; waiting?: number } = {},
+  opts: { waUnread?: number; waiting?: number; canCreate?: boolean } = {},
   vertical = "barberia"
 ): {
   nav: NavGroup[];
@@ -80,7 +80,7 @@ export function buildNav(
 
   const equipo: NavItem = {
     href: "/dashboard/staff",
-    label: `${v.staffPlural} y servicios`,
+    label: "Equipo",
     icon: "scissors",
     match: ["/dashboard/staff", "/dashboard/services"],
     sub: [
@@ -93,9 +93,10 @@ export function buildNav(
 
   // El barbero no gestiona el negocio: sus números están en «Mis números».
   const misNumeros: NavItem = { href: "/dashboard/metrics", label: "Mis números", icon: "chart" };
+  const miHorario: NavItem = { href: "/dashboard/mi-horario", label: "Mi horario", icon: "clock" };
 
   const main: NavItem[] = [hoy, agenda, clientes, ruby];
-  const gestion: NavItem[] = isOwnerPlus ? [negocio, equipo, ajustes] : [misNumeros];
+  const gestion: NavItem[] = isOwnerPlus ? [negocio, equipo, ajustes] : [miHorario, misNumeros];
   const groups: NavGroup[] = [
     { label: null, items: main },
     { label: isOwnerPlus ? "Gestión" : "Lo tuyo", items: gestion },
@@ -106,7 +107,8 @@ export function buildNav(
   // Móvil: las cuatro secciones del día a día y, en el centro, nueva cita.
   // La gestión vive en el menú de la cuenta (botón con tus iniciales).
   const newBooking: NavItem = { href: "/dashboard/bookings/new", label: "Cita", icon: "plus", primary: true };
-  const mobileTabs: NavItem[] = [hoy, agenda, newBooking, clientes, ruby];
+  // Sin permiso para crear citas, el botón central no aparece (antes llevaba a otra pantalla sin explicar nada).
+  const mobileTabs: NavItem[] = opts.canCreate === false ? [hoy, agenda, clientes, ruby] : [hoy, agenda, newBooking, clientes, ruby];
 
   return { nav: groups, mobileTabs, accountItems: [...gestion, ...admin] };
 }
