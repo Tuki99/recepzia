@@ -81,6 +81,8 @@ export async function runReminders(db: TenantDb, tenant: Tenant, now: Date): Pro
 /** Margen tras la HORA DE FIN de la cita antes de darla por completada: deja
  * al barbero tiempo de marcar un "no vino" él mismo. */
 export const AUTO_COMPLETE_GRACE_MIN = 180;
+/** Antigüedad máxima (por hora de fin) de una cita que el cron cierra solo. */
+export const AUTO_COMPLETE_MAX_AGE_DAYS = 7;
 
 /** Cierra solas las citas CONFIRMADAS cuya hora de fin pasó hace más de
  * AUTO_COMPLETE_GRACE_MIN: pasan a "completed" y acumulan visita/fidelidad,
@@ -89,8 +91,17 @@ export const AUTO_COMPLETE_GRACE_MIN = 180;
  * Las "pending" pasadas NO se tocan: no sabemos si el cliente vino.
  * El barbero puede corregir después a "no vino" (setBookingStatus revierte). */
 export async function closePastBookings(db: TenantDb, tenant: Tenant, now: Date): Promise<number> {
+  // Solo citas RECIENTES: las confirmadas antiguas son histórico que nadie
+  // cerró. Darlas por completadas de golpe sumaba cientos de visitas a la
+  // fidelidad (y el bot podía anunciar premios que no tocaban).
   const candidates = await db.booking.findMany({
-    where: { status: "confirmed", endAt: { lt: new Date(now.getTime() - AUTO_COMPLETE_GRACE_MIN * 60000) } },
+    where: {
+      status: "confirmed",
+      endAt: {
+        lt: new Date(now.getTime() - AUTO_COMPLETE_GRACE_MIN * 60000),
+        gte: new Date(now.getTime() - AUTO_COMPLETE_MAX_AGE_DAYS * 86400000),
+      },
+    },
     select: { id: true, clientId: true, priceCents: true },
     take: 500,
   });

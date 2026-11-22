@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { prisma } from "@/lib/db";
 import { tenantDb } from "@/lib/tenant-db";
-import { closePastBookings, AUTO_COMPLETE_GRACE_MIN } from "@/lib/cron";
+import { closePastBookings, AUTO_COMPLETE_GRACE_MIN, AUTO_COMPLETE_MAX_AGE_DAYS } from "@/lib/cron";
 
 // La BD de test es compartida entre ficheros: dejar citas vivas rompe los
 // deleteMany() de servicios/barberos de otros tests (clave foránea).
@@ -57,6 +57,14 @@ describe("closePastBookings", () => {
     const c = await prisma.client.findUniqueOrThrow({ where: { id: s.client.id } });
     expect(c.visits).toBe(1);
     expect(c.totalSpentCents).toBe(1500);
+  });
+
+  it("no toca confirmadas antiguas (histórico): no infla la fidelidad", async () => {
+    const s = await setup();
+    const ancient = await mk(s, new Date(now.getTime() - (AUTO_COMPLETE_MAX_AGE_DAYS + 1) * 86400000), "confirmed");
+    expect(await closePastBookings(tenantDb(s.t.id), s.t, now)).toBe(0);
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: ancient.id } })).status).toBe("confirmed");
+    expect((await prisma.client.findUniqueOrThrow({ where: { id: s.client.id } })).visits).toBe(0);
   });
 
   it("es idempotente: una segunda pasada no vuelve a sumar visitas", async () => {
