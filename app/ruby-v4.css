@@ -156,3 +156,87 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .ruby-badge-danger { background: var(--danger-soft); color: var(--danger); }
 .ruby-badge-success { background: var(--success-soft); color: var(--success); }
 .ruby-badge-warning { background: var(--warning-soft); color: var(--warning); }
+
+/* =========================================================
+   Hoy (v4)
+   ========================================================= */
+.hoy { display: flex; flex-direction: column; gap: 16px; }
+.hoy-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.hoy-date { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); }
+.hoy-summary { margin: 6px 0 0; color: var(--fg-2); font-size: 15px; }
+.hoy-daynav { display: flex; gap: 6px; }
+.hoy-daynav .ruby-btn { min-width: 44px; justify-content: center; }
+.hoy-alert, .hoy-ruby, .hoy-wait {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+  color: var(--fg-0); text-decoration: none; font-size: 15px; line-height: 1.4;
+}
+.hoy-alert { background: var(--warning-soft); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); }
+.hoy-ruby { background: #F1E2BE; }
+.hoy-ruby .ruby-icon, .hoy-ruby svg:first-child { color: var(--gold-text); }
+.hoy-ruby-eur { color: var(--gold-text); }
+.hoy-wait { background: var(--bg-1); border: 1px solid var(--border); }
+.hoy-alert > span, .hoy-ruby > span, .hoy-wait > span { flex: 1; min-width: 0; }
+
+.hoy-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 1024px) { .hoy-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.hoy-main, .hoy-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.hoy-k { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); }
+.hoy-now-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+.hoy-now {
+  background: var(--ink-800); color: #FBF6EC; border-radius: 22px; padding: 18px;
+  display: flex; flex-direction: column; gap: 6px;
+  box-shadow: inset 0 3px 0 var(--brass-600), 0 14px 30px -18px rgba(15, 34, 51, 0.7);
+}
+.hoy-now .hoy-k { color: #E7CF94; }
+.hoy-now-left { font-size: 13px; color: #C6D4E2; }
+.hoy-now-name { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.1; color: #FBF6EC; text-decoration: none; margin-top: 4px; }
+.hoy-now-meta { font-size: 15px; color: #C6D4E2; margin-bottom: 8px; }
+
+.hoy-next {
+  background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px; padding: 16px;
+  display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-card);
+}
+.hoy-next-name { font-family: var(--font-display); font-weight: 600; font-size: 23px; line-height: 1.15; color: var(--fg-0); text-decoration: none; margin-top: 4px; }
+.hoy-next.is-first .hoy-next-name { font-size: 27px; }
+.hoy-next-meta { font-size: 15px; color: var(--fg-2); margin-bottom: 6px; }
+.hoy-next.is-empty .ruby-btn { align-self: flex-start; margin-top: 6px; }
+
+.hoy-list { display: flex; flex-direction: column; gap: 8px; }
+.hoy-list-head { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 2px; }
+.hoy-link { font-size: 14px; font-weight: 700; color: var(--ruby); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.hoy-rows { background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+.hoy-row { min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--bg-3); }
+.hoy-row:last-child { border-bottom: 0; }
+.hoy-row.is-faded { opacity: .62; }
+.hoy-row-time { width: 46px; flex: none; font-size: 16px; font-weight: 700; }
+.hoy-row-bar { width: 4px; align-self: stretch; border-radius: 4px; flex: none; }
+.hoy-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+.hoy-row-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hoy-row-meta { font-size: 13px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hoy-row-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.hoy-rows-sep { padding: 8px 14px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); background: var(--bg-2); }
+
+.hoy-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hoy-stat { background: var(--bg-1); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.hoy-stat-v { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.1; }
+.hoy-stat-l { font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.hoy-stat.is-gold { background: #F1E2BE; border-color: #E7CF94; }
+.hoy-stat.is-gold .hoy-stat-v { color: var(--gold-text); }
+@media (min-width: 1024px) { .hoy-stats { grid-template-columns: minmax(0, 1fr); } .hoy-stat { flex-direction: row; align-items: baseline; justify-content: space-between; } }
+
+.hoy-team { background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.hoy-team-row { display: flex; align-items: center; gap: 10px; }
+.hoy-team-name { font-weight: 700; }
+.hoy-team-dot { width: 9px; height: 9px; border-radius: 999px; }
+.hoy-team-n { margin-left: auto; font-size: 13px; color: var(--fg-2); }
+@media (max-width: 1023px) { .hoy-team { display: none; } .hoy-side { order: -1; } .hoy-main { order: 0; } .hoy-grid > .hoy-side { order: 1; } }
+
+/* Botones grandes de la cita en curso / siguiente */
+.ruby-qs-lg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.ruby-qs-lg .ruby-qs-btn { min-height: 52px; width: auto; justify-content: center; font-size: 16px; border-radius: 14px; padding: 0 12px; }
+.ruby-qs-lg .ruby-qs-btn span { display: inline; }
+.ruby-qs-lg .ruby-qs-btn.is-ok { background: var(--ink-800); color: #FBF6EC; border-color: var(--ink-800); }
+.hoy-now .ruby-qs-lg .ruby-qs-btn.is-ok { background: var(--brass-500); color: var(--ink-900); border-color: var(--brass-500); }
+.hoy-now .ruby-qs-lg .ruby-qs-btn.is-no { background: transparent; color: #FBF6EC; border-color: #4A6B8E; }

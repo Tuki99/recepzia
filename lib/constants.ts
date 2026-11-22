@@ -29,11 +29,11 @@ export const STATUS_META: Record<
   BookingStatus,
   { label: string; color: "success" | "warning" | "danger" | "muted" | "gold"; icon: string }
 > = {
-  pending: { label: "Pendiente", color: "warning", icon: "clock" },
+  pending: { label: "Sin confirmar", color: "warning", icon: "clock" },
   confirmed: { label: "Confirmada", color: "success", icon: "check" },
-  completed: { label: "Completada", color: "gold", icon: "check" },
-  cancelled: { label: "Cancelada", color: "danger", icon: "x" },
-  no_show: { label: "No vino", color: "muted", icon: "x" },
+  completed: { label: "Terminada", color: "muted", icon: "check" },
+  cancelled: { label: "Cancelada", color: "muted", icon: "x" },
+  no_show: { label: "No vino", color: "danger", icon: "x" },
 };
 
 export const SOURCE_LABEL: Record<BookingSource, string> = {

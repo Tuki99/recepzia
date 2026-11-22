@@ -87,7 +87,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
     document.querySelector(".ruby-subtab.is-active")?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [pathname]);
 
-  const initials = user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "·";
+  const initials = user.name.split(/\s+/).map((w) => w.replace(/[^\p{L}]/gu, "")).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "·";
   // Pantallas de tarea (nueva cita, nuevo cliente…): sin subpestañas que
   // marquen otra cosa como activa.
   const taskScreen = /\/new$/.test(pathname);

@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui";
 import { useToast, useConfirm } from "@/components/ui/feedback";
 import { setBookingStatus, undoBookingStatus } from "@/app/actions/bookings";
 
-export default function QuickStatus({ bookingId, clientName, status: currentStatus = "confirmed" }: { bookingId: string; clientName: string; status?: string }) {
+export default function QuickStatus({ bookingId, clientName, status: currentStatus = "confirmed", size = "sm", doneLabel = "Vino" }: { bookingId: string; clientName: string; status?: string; size?: "sm" | "lg"; doneLabel?: string }) {
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -31,7 +31,7 @@ export default function QuickStatus({ bookingId, clientName, status: currentStat
     });
 
   return (
-    <span className="ruby-qs">
+    <span className={size === "lg" ? "ruby-qs ruby-qs-lg" : "ruby-qs"}>
       <button
         className="ruby-qs-btn is-ok"
         title="Vino — completar y sumar visita"
@@ -39,7 +39,7 @@ export default function QuickStatus({ bookingId, clientName, status: currentStat
         disabled={pending}
         onClick={() => mark("completed")}
       >
-        <Icon name="check" size={16} /><span>Vino</span>
+        <Icon name="check" size={16} /><span>{doneLabel}</span>
       </button>
       <button
         className="ruby-qs-btn is-no"
