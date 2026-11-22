@@ -26,6 +26,8 @@ export interface AgentInput {
   maxTokens?: number; // default 1200
   maxSteps?: number;
   promptCache?: boolean; // anthropic: cache_control en system estable + última tool
+  /** Esfuerzo en modelos de nueva generación (Haiku 5.5…). Por defecto «low». */
+  effort?: "low" | "medium" | "high";
 }
 export interface AgentResult {
   answer: string;
@@ -161,7 +163,7 @@ async function runAnthropic(input: AgentInput): Promise<AgentResult> {
       system: system as never,
       tools: defs as never,
       messages: messages as never,
-      ...(newGen ? { output_config: { effort: "low" } } : {}),
+      ...(newGen ? { output_config: { effort: input.effort ?? "low" } } : {}),
     } as never) as import("@anthropic-ai/sdk").default.Message;
     addUsage(res.usage);
     // Negativa del modelo o respuesta cortada sin texto: error para que quien

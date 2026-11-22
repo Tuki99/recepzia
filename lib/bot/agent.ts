@@ -16,6 +16,11 @@ import { checkBudget, recordUsage } from "./spend";
 /** Modelo del bot para un negocio: el «en prueba» si el negocio está en la
  * lista de prueba (Ajustes del administrador); si no, el general. Así un
  * modelo nuevo se valida en la demo sin tocar a los clientes reales. */
+export function botEffort(): "low" | "medium" | "high" {
+  const v = settingSync("ai.bot.effort");
+  return v === "low" || v === "high" ? v : "medium";
+}
+
 export function botModelFor(slug: string): string {
   const testModel = settingSync("ai.bot.testModel");
   const testSlugs = (settingSync("ai.bot.testTenants") || "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -88,6 +93,8 @@ export async function tryAgentTurn(args: {
       ctx,
       provider,
       model: botModelFor(tenant.slug),
+      // Haiku 5.5 con «low» se saltaba pasos (no reservaba con «con quien esté libre»).
+      effort: botEffort(),
       maxTokens: 500,
       maxSteps: 5,
       promptCache: provider === "anthropic",

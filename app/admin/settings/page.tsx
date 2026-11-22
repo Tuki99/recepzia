@@ -17,6 +17,7 @@ async function buildSettings(): Promise<SettingView[]> {
     { key: "ai.bot.provider", label: "Proveedor del bot WhatsApp", options: PROVIDER_OPTS },
     { key: "ai.bot.model", label: "Modelo del bot", placeholder: "claude-haiku-4-5-20251001" },
     { key: "ai.bot.testModel", label: "Modelo del bot en prueba", placeholder: "claude-haiku-5-5" },
+    { key: "ai.bot.effort", label: "Esfuerzo del bot en modelos nuevos (low / medium / high)", placeholder: "medium" },
     { key: "ai.bot.testTenants", label: "Negocios que prueban ese modelo (slugs, separados por comas)", placeholder: "barberia-demo" },
     { key: "ai.assistant.provider", label: "Proveedor del asistente", options: PROVIDER_OPTS },
     { key: "ai.assistant.model", label: "Modelo del asistente", placeholder: "claude-haiku-4-5" },

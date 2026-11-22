@@ -10,6 +10,7 @@ export const SETTING_ENV: Record<string, string> = {
   "ai.bot.model": "RUBY_BOT_MODEL",
   // Probar un modelo nuevo solo en algunos negocios (slugs separados por comas)
   "ai.bot.testModel": "RUBY_BOT_TEST_MODEL",
+  "ai.bot.effort": "RUBY_BOT_EFFORT",
   "ai.bot.testTenants": "RUBY_BOT_TEST_TENANTS",
   "ai.assistant.provider": "LLM_PROVIDER",
   "ai.assistant.model": "RUBY_ASSISTANT_MODEL",
