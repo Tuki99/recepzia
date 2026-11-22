@@ -44,7 +44,9 @@ export default async function AsistentePage() {
         anyReady={anyReady}
         mode={isBarber ? "barber" : "owner"}
         barberName={barber?.name}
-        allowProviderSelection={!isBarber}
+        // Elegir proveedor de IA es una herramienta interna de Recepzia: el
+        // dueño de la barbería no tiene por qué ver "Claude/OpenAI/Ollama".
+        allowProviderSelection={session.role === "admin"}
       />
     </div>
   );

@@ -75,9 +75,9 @@ export async function POST(req: Request) {
         canSeeRevenue: perms.seesRevenue,
         canEditClients: perms.canEditClients,
       },
-      // El barbero no puede seleccionar ni forzar proveedor; la política se
-      // decide por configuración del negocio/servidor, igual que su alcance.
-      { provider: role === "barber" ? undefined : body.provider }
+      // Solo el administrador de Recepzia puede forzar proveedor; dueños y
+      // barberos usan el que decide la configuración del servidor.
+      { provider: role === "admin" ? body.provider : undefined }
     );
     return NextResponse.json(result);
   } catch (e) {

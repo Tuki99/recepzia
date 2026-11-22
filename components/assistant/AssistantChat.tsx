@@ -157,7 +157,7 @@ export default function AssistantChat({
                 <div className="ruby-ai-tools">
                   <Icon name="eye" size={11} />
                   {m.usedTools.map((t, k) => <span key={k} className="ruby-ai-tool">{TOOL_LABEL[t] || t}</span>)}
-                  {m.provider && <span className="ruby-ai-tool" style={{ marginLeft: "auto" }}>{m.provider}</span>}
+                  {allowProviderSelection && m.provider && <span className="ruby-ai-tool" style={{ marginLeft: "auto" }}>{m.provider}</span>}
                 </div>
               )}
             </div>
