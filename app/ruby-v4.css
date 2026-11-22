@@ -481,3 +481,11 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 
 /* Con «Mover de hora» abierto, las acciones dejan de ir fijas y no lo tapan */
 .bk:has(.rs) .bk-actions { position: static; }
+
+/* Las reglas antiguas que reordenaban la pantalla en el móvil ponían los
+   gráficos antes que el título y las cifras (p. ej. Mis números). En v4 cada
+   pantalla va en su orden natural. */
+@media (max-width: 1023px) {
+  .ruby-screen > .ruby-hero, .ruby-screen > .ruby-qa-row, .ruby-screen > .ruby-grid-12,
+  .ruby-screen > .ruby-now, .ruby-screen > .ruby-rubytoday { order: 0; }
+}

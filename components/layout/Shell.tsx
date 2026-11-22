@@ -211,7 +211,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
             <button
               className="ruby-account-btn"
               onClick={() => setMOpen(!mOpen)}
-              aria-label={mOpen ? "Cerrar el menú de tu cuenta" : "Tu cuenta, negocio y ajustes"}
+              aria-label={mOpen ? "Cerrar el menú de tu cuenta" : user.role === "barber" ? "Tu cuenta y tu horario" : "Tu cuenta, negocio y ajustes"}
               aria-expanded={mOpen}
             >
               {mOpen ? <Icon name="x" size={18} /> : initials}
