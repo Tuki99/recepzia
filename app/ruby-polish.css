@@ -1025,14 +1025,14 @@ body::before {
    Agenda · vista Día (columnas por profesional)
    ========================================================= */
 .ruby-day-card { padding: 14px; }
-.ruby-day { --ppm: 1.35px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.ruby-day { --ppm: 1.35px; --hours-w: 50px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--hours-w); -webkit-overflow-scrolling: touch; }
 .ruby-day-grid {
   display: grid;
-  grid-template-columns: 50px repeat(var(--cols), minmax(190px, 1fr));
+  grid-template-columns: var(--hours-w) repeat(var(--cols), minmax(190px, 1fr));
   grid-template-rows: auto auto;
   min-width: 100%;
 }
-.ruby-day-corner { position: sticky; left: 0; z-index: 3; background: var(--bg-1); }
+.ruby-day-corner { position: sticky; left: 0; z-index: 3; background: var(--bg-1); border-bottom: 1px solid var(--border); }
 .ruby-day-head {
   display: flex; align-items: center; gap: 8px;
   padding: 8px 10px 10px; border-bottom: 1px solid var(--border);
@@ -1097,8 +1097,9 @@ a.ruby-day-free:hover .ruby-day-free-cta, a.ruby-day-free:focus-visible .ruby-da
 .ruby-day-legend i.is-off { background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--fg-2) 25%, transparent) 3px 4px); border: 1px solid var(--border); }
 @media (max-width: 720px) {
   .ruby-day-card { padding: 8px 0 10px; }
-  .ruby-day { --ppm: 1.2px; }
-  .ruby-day-grid { grid-template-columns: 42px repeat(var(--cols), minmax(calc(100vw - 92px), 1fr)); }
+  /* Una columna por pantalla; al deslizar, la columna de horas (fija) no tapa el inicio */
+  .ruby-day { --ppm: 1.2px; --hours-w: 42px; }
+  .ruby-day-grid { grid-template-columns: var(--hours-w) repeat(var(--cols), minmax(calc(100vw - 92px), 1fr)); }
   .ruby-day-legend { padding: 0 12px; }
 }
 
