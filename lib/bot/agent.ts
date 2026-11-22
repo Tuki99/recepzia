@@ -108,7 +108,9 @@ export async function tryAgentTurn(args: {
     // 2) Promesa sin acción: "Déjame buscar huecos…" SIN llamar a buscar_huecos
     //    → el bot se queda "pensando" para siempre y el cliente tiene que
     //    insistir ("y bien?"). Ambos fuerzan UNA rectificación.
-    const CONFIRMED_RX = /confirmad[ao]|reservad[ao]|agendad[ao]|apuntad[ao]\b|¡listo|queda hecha|cita está (?:lista|hecha)|ya tienes tu cita/i;
+    // «cancelada»/«movida» también: Haiku 4.5 dijo «✅ Cita cancelada» sin llamar
+    // a cancelar_mi_cita (prueba del 22-nov) y la cita seguía en la agenda.
+    const CONFIRMED_RX = /confirmad[ao]|cancelad[ao]|anulad[ao]|movid[ao]|cambiad[ao] de hora|reservad[ao]|agendad[ao]|apuntad[ao]\b|¡listo|queda hecha|cita está (?:lista|hecha)|ya tienes tu cita/i;
     const PROMISE_RX = /d[eé]jame (?:buscar|mirar|comprobar|ver)|voy a (?:buscar|mirar|comprobar|revisar)|un momento|un segundo|ahora te (?:busco|miro|digo|confirmo)|d[eé]jame que/i;
     const WRITE_TOOLS = ["crear_cita", "reprogramar_mi_cita", "cancelar_mi_cita", "apuntar_lista_espera", "registrar_cliente", "bloquear_por_abuso"];
     let correction: string | null = null;
