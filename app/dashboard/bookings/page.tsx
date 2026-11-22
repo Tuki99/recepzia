@@ -71,7 +71,16 @@ export default async function BookingsPage({
       take: 60,
     }),
     db.barber.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-    db.booking.groupBy({ by: ["status"], _count: true, where: role === "barber" ? { barberId: session.barberId || "__sin_vincular__" } : {} }),
+    // "Confirmadas" y "pendientes" cuentan solo las que están por venir: una
+    // pendiente de hace semanas no es trabajo pendiente y descuadraba con la lista.
+    db.booking.groupBy({
+      by: ["status"],
+      _count: true,
+      where: {
+        ...(role === "barber" ? { barberId: session.barberId || "__sin_vincular__" } : {}),
+        OR: [{ status: { notIn: ["pending", "confirmed"] } }, { startAt: { gte: now } }],
+      },
+    }),
     db.service.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
   ]);
 

@@ -41,6 +41,15 @@ export async function setBookingStatus(bookingId: string, status: string) {
   });
   if (changed.count !== 1) return { ok: true };
 
+  // Deshacer lo que sumó el estado ANTERIOR: el cron da por completadas las
+  // citas pasadas, y el barbero puede corregir después a "no vino" (o al revés).
+  if (booking.status === "completed" && status !== "completed") {
+    await revertVisit(db, booking.clientId, booking.priceCents);
+  }
+  if (booking.status === "no_show" && status !== "no_show") {
+    await db.client.updateMany({ where: { id: booking.clientId, noShows: { gt: 0 } }, data: { noShows: { decrement: 1 } } });
+  }
+
   if (status === "completed") {
     // Acumula visita/gasto/puntos → también avanza los sellos de fidelidad
     await accrueVisit(db, booking.clientId, booking.priceCents);

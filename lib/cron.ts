@@ -6,6 +6,7 @@ import { tenantDb, type TenantDb } from "./tenant-db";
 import { sendWa } from "./wa/send";
 import { logAudit } from "./audit";
 import { expireStaleOffers } from "./waitlist";
+import { accrueVisit } from "./loyalty";
 import { runDailyDigest } from "./digest";
 import { parseReminderHours } from "./tenant";
 import { fmtTime, fmtDateShort, WEEKDAYS } from "./constants";
@@ -77,11 +78,42 @@ export async function runReminders(db: TenantDb, tenant: Tenant, now: Date): Pro
   return { sent };
 }
 
+/** Margen tras la HORA DE FIN de la cita antes de darla por completada: deja
+ * al barbero tiempo de marcar un "no vino" él mismo. */
+export const AUTO_COMPLETE_GRACE_MIN = 180;
+
+/** Cierra solas las citas CONFIRMADAS cuya hora de fin pasó hace más de
+ * AUTO_COMPLETE_GRACE_MIN: pasan a "completed" y acumulan visita/fidelidad,
+ * igual que si el barbero pulsara "Completada". Sin esto, las citas pasadas se
+ * quedaban "confirmadas" para siempre y los contadores del panel no cuadraban.
+ * Las "pending" pasadas NO se tocan: no sabemos si el cliente vino.
+ * El barbero puede corregir después a "no vino" (setBookingStatus revierte). */
+export async function closePastBookings(db: TenantDb, tenant: Tenant, now: Date): Promise<number> {
+  const candidates = await db.booking.findMany({
+    where: { status: "confirmed", endAt: { lt: new Date(now.getTime() - AUTO_COMPLETE_GRACE_MIN * 60000) } },
+    select: { id: true, clientId: true, priceCents: true },
+    take: 500,
+  });
+  let closed = 0;
+  for (const b of candidates) {
+    // CAS: solo si sigue "confirmed" (el barbero pudo marcarla mientras tanto).
+    const claimed = await db.booking.updateMany({ where: { id: b.id, status: "confirmed" }, data: { status: "completed" } });
+    if (claimed.count !== 1) continue;
+    await accrueVisit(db, b.clientId, b.priceCents);
+    closed++;
+  }
+  if (closed) {
+    await logAudit({ tenantId: tenant.id, actor: "cron", action: "booking.autocompleted", entity: "booking", summary: `${closed} cita(s) pasada(s) marcadas como completadas` });
+  }
+  return closed;
+}
+
 export interface CronRunSummary {
   tenantsProcessed: number;
   remindersSent: number;
   offersExpired: number;
   offersReoffered: number;
+  bookingsClosed: number;
 }
 
 /** Orquestador de todo el cron: recorre los tenants ACTIVOS (respeta el
@@ -107,6 +139,7 @@ export async function runCronOnce(now: Date = new Date()): Promise<CronRunSummar
   let remindersSent = 0;
   let offersExpired = 0;
   let offersReoffered = 0;
+  let bookingsClosed = 0;
 
   for (const tenant of tenants) {
     const db = tenantDb(tenant.id);
@@ -126,12 +159,17 @@ export async function runCronOnce(now: Date = new Date()): Promise<CronRunSummar
       return { sent: 0 };
     });
     remindersSent += reminderStats.sent;
+
+    bookingsClosed += await closePastBookings(db, tenant, now).catch((e) => {
+      console.error(`cron: fallo en closePastBookings para tenant ${tenant.id}`, e);
+      return 0;
+    });
   }
 
   await logAudit({
     tenantId: null, actor: "cron", action: "cron.run",
     summary: `${tenants.length} tenant(s) · ${remindersSent} recordatorio(s) · ${offersExpired} oferta(s) caducada(s)`,
-    meta: { tenantsProcessed: tenants.length, remindersSent, offersExpired, offersReoffered },
+    meta: { tenantsProcessed: tenants.length, remindersSent, offersExpired, offersReoffered, bookingsClosed },
     createdAt: now,
   });
 
@@ -148,5 +186,5 @@ export async function runCronOnce(now: Date = new Date()): Promise<CronRunSummar
     await prisma.auditLog.deleteMany({ where: { action: { in: ["backup.done", "login.failed"] }, createdAt: { lt: d365 } } }).catch(() => {});
   }
 
-  return { tenantsProcessed: tenants.length, remindersSent, offersExpired, offersReoffered };
+  return { tenantsProcessed: tenants.length, remindersSent, offersExpired, offersReoffered, bookingsClosed };
 }
