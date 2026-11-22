@@ -166,7 +166,8 @@ function at(dayOffset, minuteOfDay, now) {
               reminded24: startAt.getTime() < now.getTime() + DAY, reminded2: startAt.getTime() < now.getTime() + 2 * 3600000,
               confirmedAt: status === "confirmed" || status === "completed" ? new Date(startAt.getTime() - 2 * DAY) : null,
               cancelledAt: status === "cancelled" ? new Date(startAt.getTime() - 5 * 3600000) : null,
-              createdAt: new Date(startAt.getTime() - (2 + Math.floor(rnd() * 8)) * DAY),
+              // Reservada unos días antes, pero nunca "en el futuro"
+              createdAt: new Date(Math.min(startAt.getTime() - (2 + Math.floor(rnd() * 8)) * DAY, now.getTime() - Math.floor(rnd() * 72) * 3600000)),
             });
             // Un hueco cancelado, recuperado desde la lista de espera (6 de cada 10)
             if (status === "cancelled" && rnd() < 0.6) {
@@ -175,7 +176,7 @@ function at(dayOffset, minuteOfDay, now) {
                 tenantId: tid, clientId: other.id, barberId: b.id, serviceId: svc.id, startAt, endAt,
                 status: closed ? "completed" : "confirmed", priceCents: svc.priceCents, source: "whatsapp", fromWaitlist: true,
                 reminded24: true, reminded2: true, confirmedAt: new Date(startAt.getTime() - 4 * 3600000),
-                createdAt: new Date(startAt.getTime() - 4 * 3600000),
+                createdAt: new Date(Math.min(startAt.getTime() - 4 * 3600000, now.getTime() - 3600000)),
               });
             }
           }
