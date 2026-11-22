@@ -13,6 +13,14 @@ export interface NavItem {
   icon: string;
   gold?: boolean;
   badge?: number;
+  /** Activa solo con la ruta exacta (p. ej. «Hoy» = /dashboard). */
+  exact?: boolean;
+  /** Rutas que pertenecen a esta sección (por defecto, el propio href). */
+  match?: string[];
+  /** Subpestañas de la sección, pintadas encima del contenido. */
+  sub?: { href: string; label: string }[];
+  /** Botón central destacado de la barra móvil (nueva cita). */
+  primary?: boolean;
 }
 export interface NavGroup {
   label: string | null;
@@ -46,13 +54,19 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
   const [mOpen, setMOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const isActive = (href: string) =>
-    href === "/dashboard" || href === "/admin" ? pathname === href : pathname.startsWith(href);
-  const currentItem = nav
-    .flatMap((group) => group.items)
-    .filter((item) => isActive(item.href))
+  const under = (p: string) => pathname === p || pathname.startsWith(p + "/");
+  const isActive = (item: NavItem) => {
+    if (item.primary) return false;
+    if (item.exact || item.href === "/admin") return pathname === item.href;
+    return (item.match ?? [item.href]).some(under);
+  };
+  const currentItem = nav.flatMap((group) => group.items).find((item) => isActive(item));
+  // Subpestaña activa: la de ruta más larga que contenga la actual
+  // (/dashboard/bookings/new sigue marcando «Lista de citas»).
+  const currentSub = currentItem?.sub
+    ?.filter((s) => under(s.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
-  const action = primaryAction ?? { href: "/dashboard/bookings/new", label: "Nueva reserva", icon: "plus" };
+  const action = primaryAction ?? { href: "/dashboard/bookings/new", label: "Nueva cita", icon: "plus" };
 
   // El menú móvil se cierra con Escape (mismo criterio que drawer/modal).
   useEffect(() => {
@@ -95,7 +109,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
                 </div>
               )}
               {g.items.map((item) => {
-                const active = isActive(item.href);
+                const active = isActive(item);
                 return (
                   <Link
                     key={item.href}
@@ -162,7 +176,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
             </div>
             <div className="ruby-mtopbar-copy">
               <div className="ruby-mtopbar-title" title={shopName}>{shopName}</div>
-              <div className="ruby-mtopbar-context">{currentItem?.label || "Panel"}</div>
+              <div className="ruby-mtopbar-context">{currentSub && currentSub.href !== currentItem?.href ? `${currentItem?.label} · ${currentSub.label}` : currentItem?.label || "Panel"}</div>
             </div>
           </div>
           <div className="ruby-mtopbar-r">
@@ -175,9 +189,8 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
               <Icon name="search" size={18} />
             </button>
             {showNotifications && <NotificationsBell items={notifications?.items ?? []} unseenCount={notifications?.unseenCount ?? 0} />}
-            <Link href={action.href} className="ruby-icon-btn" aria-label={action.label} title={action.label}>
-              <Icon name={action.icon} size={18} />
-            </Link>
+            {/* «Nueva cita» vive en el botón central de la barra inferior;
+                «···» abre el menú completo (Negocio, cerrar sesión…). */}
             <button
               className="ruby-icon-btn"
               onClick={() => setMOpen(!mOpen)}
@@ -198,7 +211,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
                   {g.label && <div className="ruby-msheet-label">{g.label}</div>}
                   <div className="ruby-msheet-grid">
                     {g.items.map((item) => {
-                      const active = isActive(item.href);
+                      const active = isActive(item);
                       return (
                         <Link
                           key={item.href}
@@ -226,12 +239,34 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
         )}
 
         <CommandPalette />
-        <main className="ruby-content">{children}</main>
+        <main className="ruby-content">
+          {currentItem?.sub && currentItem.sub.length > 1 && (
+            <nav className="ruby-subtabs" aria-label={`Secciones de ${currentItem.label}`}>
+              {currentItem.sub.map((s) => {
+                const on = s.href === currentSub?.href;
+                return (
+                  <Link key={s.href} href={s.href} className={`ruby-subtab ${on ? "is-active" : ""}`} aria-current={on ? "page" : undefined}>
+                    {s.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+          {children}
+        </main>
 
         {/* ---------- Mobile bottom tab ---------- */}
         <nav className="ruby-mtab" aria-label="Navegación">
           {mobileTabs.map((t) => {
-            const active = isActive(t.href);
+            if (t.primary) {
+              return (
+                <Link key={t.href} href={t.href} className="ruby-mtab-item ruby-mtab-primary" aria-label="Nueva cita">
+                  <span className="ruby-mtab-primary-btn"><Icon name={t.icon} size={24} stroke={2} /></span>
+                  <span className="ruby-mtab-label">{t.label}</span>
+                </Link>
+              );
+            }
+            const active = isActive(t);
             return (
               <Link key={t.href} href={t.href} className={`ruby-mtab-item ${active ? "is-active" : ""}`} aria-current={active ? "page" : undefined}>
                 <div className="ruby-mtab-icon-wrap">
@@ -243,18 +278,6 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
               </Link>
             );
           })}
-          <button
-            type="button"
-            className="ruby-mtab-item"
-            onClick={() => setMOpen(true)}
-            aria-label="Abrir menú completo"
-            aria-expanded={mOpen}
-          >
-            <div className="ruby-mtab-icon-wrap">
-              <Icon name="grid" size={22} stroke={1.5} />
-            </div>
-            <span className="ruby-mtab-label">Más</span>
-          </button>
         </nav>
       </div>
     </div>

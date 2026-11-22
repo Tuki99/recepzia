@@ -926,3 +926,91 @@ body::before {
     justify-content: center;
   }
 }
+
+/* =========================================================
+   Navegación v3: subpestañas de sección y botón central «+ Cita»
+   ========================================================= */
+.ruby-subtabs {
+  display: flex; gap: 4px; align-items: center;
+  margin: -6px 0 18px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.ruby-subtabs::-webkit-scrollbar { display: none; }
+.ruby-subtab {
+  flex: none;
+  padding: 9px 12px 10px;
+  font-size: var(--fs-md, 14px); font-weight: 500;
+  color: var(--fg-2); text-decoration: none;
+  border-bottom: 2px solid transparent; margin-bottom: -3px;
+  white-space: nowrap;
+  transition: color .15s ease, border-color .15s ease;
+}
+.ruby-subtab:hover { color: var(--fg-0); }
+.ruby-subtab.is-active { color: var(--fg-0); font-weight: 600; border-bottom-color: var(--gold); }
+.ruby-subtab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+.ruby-mtab-primary { color: var(--fg-0); font-weight: 600; }
+.ruby-mtab-primary-btn {
+  width: 46px; height: 46px; margin-top: -22px;
+  border-radius: 16px;
+  display: grid; place-items: center;
+  background: var(--ruby); color: #fff;
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--ruby) 70%, transparent);
+  border: 3px solid var(--bg-1);
+}
+.ruby-mtab-primary:active .ruby-mtab-primary-btn { transform: scale(.96); }
+@media (max-width: 720px) {
+  .ruby-subtabs { margin: -4px -14px 14px; padding: 0 10px 2px; }
+}
+
+/* --- Negocio: puertas a las pantallas de gestión --- */
+.ruby-negocio-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.ruby-negocio-door { display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-decoration: none; color: inherit; transition: border-color .15s ease, transform .15s ease; }
+.ruby-negocio-door:hover { border-color: var(--gold); transform: translateY(-1px); }
+.ruby-negocio-door:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ruby-negocio-door-icon { width: 38px; height: 38px; border-radius: 11px; flex: none; display: grid; place-items: center; background: var(--ruby-soft); color: var(--ruby); }
+.ruby-negocio-door-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ruby-negocio-door-title { font-weight: 600; color: var(--fg-0); }
+.ruby-negocio-door-text { font-size: var(--fs-sm, 13px); color: var(--fg-2); }
+
+/* --- Hoy: cabecera compacta, «Ahora» y «Ruby hoy» --- */
+.ruby-hero.ruby-hero-compact { padding: 18px 22px; min-height: 0; }
+.ruby-hero-compact .ruby-hero-title { font-size: clamp(26px, 3.2vw, 36px); }
+.ruby-hero-compact .ruby-hero-sub { margin-top: 4px; }
+
+.ruby-now {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 18px 20px; border-radius: 18px;
+  background: var(--ruby); color: #fff;
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--ruby) 80%, transparent);
+}
+.ruby-now-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 260px; }
+.ruby-now-k { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.ruby-now-name { font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; line-height: 1.15; }
+.ruby-now-meta { font-size: 13.5px; color: rgba(255,255,255,.82); }
+.ruby-now-actions { display: flex; align-items: center; gap: 12px; flex: none; }
+.ruby-now-price { font-family: var(--font-display); font-size: 22px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.ruby-now .ruby-icon-btn { width: 46px; height: 46px; border-radius: 13px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.22); }
+.ruby-now .ruby-icon-btn:first-of-type { background: var(--gold); color: var(--ruby); border-color: var(--gold); }
+.ruby-now .ruby-icon-btn:hover { filter: brightness(1.08); }
+.ruby-now .ruby-icon-btn svg { width: 20px; height: 20px; }
+.ruby-now.is-empty { background: var(--bg-1); color: var(--fg-0); border: 1px solid var(--border); box-shadow: none; }
+.ruby-now.is-empty .ruby-now-meta { color: var(--fg-2); }
+
+.ruby-rubytoday {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 18px; text-decoration: none; color: inherit;
+  background: color-mix(in srgb, var(--gold) 12%, var(--bg-1));
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+}
+.ruby-rubytoday:hover { border-color: var(--gold); }
+.ruby-rubytoday-k { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-text); flex: none; }
+.ruby-rubytoday-row { display: flex; flex-wrap: wrap; gap: 6px 22px; flex: 1; min-width: 0; font-size: 14px; color: var(--fg-1); }
+.ruby-rubytoday-row strong { color: var(--fg-0); }
+@media (max-width: 720px) {
+  .ruby-now { padding: 16px; }
+  .ruby-now-actions { width: 100%; justify-content: space-between; }
+  .ruby-rubytoday-row { flex-direction: column; gap: 2px; }
+}

@@ -1,6 +1,5 @@
 import { requireTenantContext } from "@/lib/ctx";
 import QuickStatus from "@/components/bookings/QuickStatus";
-import QuickActions from "@/components/dashboard/QuickActions";
 import { recentBookingCounts } from "@/lib/queries";
 import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd, mondayOfYmd, hourInTz } from "@/lib/dates";
 import { loyaltyConfig, nextVisitIsReward } from "@/lib/loyalty";
@@ -50,7 +49,8 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
 
   const barberFilter = isBarber ? { barberId: session.barberId || "__sin_vincular__" } : {};
 
-  const [todays, upcomingNext, barbers, clientCount, spark, pendingCount, humanWaiting, recovered] = await Promise.all([
+  const { start: todayStart } = dayBoundsTz(todayYmd, tz);
+  const [todays, upcomingNext, barbers, clientCount, spark, pendingCount, humanWaiting, recovered, waitingCount, rubyChats, rubyBooked, rubyRecovered] = await Promise.all([
     db.booking.findMany({
       where: { startAt: { gte: start, lt: end }, ...barberFilter },
       include: { client: true, barber: true, service: true },
@@ -86,6 +86,13 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       _sum: { priceCents: true },
       where: { fromWaitlist: true, status: { not: "cancelled" }, startAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) }, ...barberFilter },
     }),
+    // «Ruby hoy» y lista de espera: datos del negocio, no de un profesional.
+    isBarber ? Promise.resolve(0) : db.waitlist.count({ where: { status: { in: ["waiting", "offered"] } } }),
+    isBarber ? Promise.resolve(0) : db.waConversation.count({ where: { messages: { some: { direction: "in", createdAt: { gte: todayStart } } } } }),
+    isBarber ? Promise.resolve(0) : db.booking.count({ where: { source: "whatsapp", fromWaitlist: false, createdAt: { gte: todayStart } } }),
+    isBarber
+      ? Promise.resolve({ _count: 0, _sum: { priceCents: 0 } })
+      : db.booking.aggregate({ _count: true, _sum: { priceCents: true }, where: { fromWaitlist: true, status: { not: "cancelled" }, createdAt: { gte: todayStart } } }),
   ]);
 
   const active = todays.filter((b) => b.status !== "cancelled");
@@ -103,8 +110,17 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const occupancy = Math.min(100, Math.round((bookedMin / Math.max(capacityMin, 1)) * 100));
 
   const agendaTitle = isToday
-    ? (isBarber ? "Mi agenda de hoy" : "Agenda de hoy")
+    ? (isBarber ? "Mi día" : "Hoy")
     : `Agenda del ${WEEKDAYS_ABBR[selDow]} ${selDayNum}`;
+
+  // «Ahora»: la cita en curso o, si no hay, la siguiente de hoy.
+  const open = (s: string) => s === "pending" || s === "confirmed";
+  const inCourse = isToday ? todays.find((b) => open(b.status) && b.startAt <= now && b.endAt > now) : undefined;
+  // (upcoming puede traer citas de mañana: «Ahora» solo mira las de hoy)
+  const nowAppt = inCourse ?? (isToday ? upcoming.find((b) => b.startAt < end) : undefined);
+  const minsTo = nowAppt ? Math.round((nowAppt.startAt.getTime() - now.getTime()) / 60000) : 0;
+  const nowLabel = !nowAppt ? "" : inCourse ? `Ahora · ${fmtTime(nowAppt.startAt)}` : minsTo <= 60 ? `En ${Math.max(minsTo, 1)} min · ${fmtTime(nowAppt.startAt)}` : `Siguiente · ${fmtTime(nowAppt.startAt)}`;
+  const rubyRecoveredEur = Math.round((rubyRecovered._sum.priceCents ?? 0) / 100);
 
   // Timeline: eventos del día (no cancelados). Posiciones en la TZ del tenant.
   const rows = Array.from({ length: TL_END - TL_START }, (_, i) => TL_START + i);
@@ -122,8 +138,8 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="ruby-screen">
-      {/* Hero */}
-      <div className="ruby-hero">
+      {/* Cabecera compacta: lo importante es «Ahora», justo debajo */}
+      <div className="ruby-hero ruby-hero-compact">
         <div className="ruby-hero-l">
           <div className="ruby-hero-eyebrow">
             <WaveDivider className="ruby-hero-wave" />
@@ -152,31 +168,46 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                     {" "}y <strong className="ruby-num">€{eur(revenue)}</strong> previstos
                   </>
                 )}
-                . El estado de la agenda está actualizado.
+                {active.length > 0 && <> · <strong className="ruby-num">{occupancy}%</strong> de ocupación</>}
+                {seesMoney && doneToday.length > 0 && <> · hecho: <strong className="ruby-num">€{eur(doneRevenue)}</strong></>}
+                .
               </>
             )}
           </p>
         </div>
-        <div className="ruby-hero-r">
-          <div className="ruby-hero-stat">
-            <div className="ruby-hero-stat-label">{isToday ? "Ocupación de hoy" : "Ocupación del día"}</div>
-            <div className="ruby-hero-stat-value">
-              <span className="ruby-hero-stat-num">{occupancy}</span>
-              <span className="ruby-hero-stat-suffix">%</span>
-            </div>
-            <div className="ruby-hero-stat-bar">
-              <div className="ruby-hero-stat-bar-fill" style={{ width: `${occupancy}%` }} />
-            </div>
-            {seesMoney && (
-              <div className="ruby-hero-done">
-                Hecho hoy: <strong className="ruby-num">€{eur(doneRevenue)}</strong> · {doneToday.length} {doneToday.length === 1 ? "servicio" : "servicios"}
-              </div>
-            )}
-          </div>
-        </div>
       </div>
 
-      <QuickActions />
+      {/* Ahora: el cliente que tienes delante (o el siguiente), con sus botones */}
+      {isToday && (
+        nowAppt ? (
+          <section className="ruby-now" aria-label="Cita actual">
+            <div className="ruby-now-main">
+              <span className="ruby-now-k">{nowLabel}</span>
+              <span className="ruby-now-name">{nowAppt.client.name}{nowAppt.client.vip ? " ★" : ""}</span>
+              <span className="ruby-now-meta">
+                {nowAppt.service.name} · con {nowAppt.barber.name.split(" ")[0]} · {nowAppt.service.durationMin} min
+                {nowAppt.client.visits > 0 ? ` · ${nowAppt.client.visits + 1}.ª visita` : " · primera visita"}
+                {loyalty.enabled && nextVisitIsReward(nowAppt.client.visits, loyalty.target) ? ` · 🎁 ${loyalty.reward || "premio de fidelidad"}` : ""}
+              </span>
+            </div>
+            <div className="ruby-now-actions">
+              {seesMoney && <span className="ruby-now-price">€{eur(nowAppt.priceCents)}</span>}
+              <QuickStatus bookingId={nowAppt.id} clientName={nowAppt.client.name.split(" ")[0]} status={nowAppt.status} />
+            </div>
+          </section>
+        ) : (
+          <section className="ruby-now is-empty" aria-label="Cita actual">
+            <div className="ruby-now-main">
+              <span className="ruby-now-k">Hoy</span>
+              <span className="ruby-now-name">No quedan citas hoy</span>
+              <span className="ruby-now-meta">{doneToday.length > 0 ? `${doneToday.length} ${doneToday.length === 1 ? "servicio hecho" : "servicios hechos"}${seesMoney ? ` · €${eur(doneRevenue)}` : ""}` : "Día sin citas"}</span>
+            </div>
+            <div className="ruby-now-actions">
+              <Link href="/dashboard/bookings/new" className="ruby-btn ruby-btn-primary ruby-btn-sm"><Icon name="plus" size={14} /> Nueva cita</Link>
+            </div>
+          </section>
+        )
+      )}
 
       {humanWaiting > 0 && (
         <Link href="/dashboard/whatsapp" className="ruby-quick-tip" style={{ borderColor: "var(--warning)", textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 8 }}>
@@ -204,8 +235,27 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
           accent="gold"
           deltaLabel={recovered._count > 0 ? `${recovered._count} ${recovered._count === 1 ? "hueco rescatado" : "huecos rescatados"} este mes` : "aún sin rescates este mes"}
         />
-        <StatTile label="Clientes" value={clientCount} icon="heart" accent="violet" deltaLabel="en tu base" />
+        {isBarber ? (
+          <StatTile label="Clientes" value={clientCount} icon="heart" accent="violet" deltaLabel="en tu base" />
+        ) : (
+          <Link href="/dashboard/waitlist" style={{ textDecoration: "none", color: "inherit" }}>
+            <StatTile label="Esperan hueco" value={waitingCount} icon="bell" accent="violet" deltaLabel="en la lista de espera" />
+          </Link>
+        )}
       </div>
+
+      {/* Ruby hoy: lo que ha hecho la recepcionista desde las 00:00 */}
+      {!isBarber && isToday && (
+        <Link href="/dashboard/whatsapp" className="ruby-card ruby-rubytoday">
+          <span className="ruby-rubytoday-k"><Icon name="sparkle" size={14} /> Ruby hoy</span>
+          <span className="ruby-rubytoday-row">
+            <span><strong className="ruby-num">{rubyChats}</strong> {rubyChats === 1 ? "conversación atendida" : "conversaciones atendidas"}</span>
+            <span><strong className="ruby-num">{rubyBooked}</strong> {rubyBooked === 1 ? "cita cerrada" : "citas cerradas"} por WhatsApp</span>
+            <span><strong className="ruby-num">{rubyRecovered._count}</strong> {rubyRecovered._count === 1 ? "hueco recuperado" : "huecos recuperados"}{rubyRecovered._count > 0 && seesMoney ? ` (€${rubyRecoveredEur})` : ""}</span>
+          </span>
+          <Icon name="chevronR" size={16} />
+        </Link>
+      )}
 
       {/* Próximas citas + Vista semanal */}
       <div className="ruby-grid ruby-grid-12 ruby-stagger">
@@ -352,10 +402,10 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
         </section>
       </div>
 
-      {/* Equipo hoy + Atajos */}
+      {/* Equipo hoy (los atajos ya están en el menú y en «+ Cita») */}
       <div className="ruby-grid ruby-grid-12 ruby-stagger">
         {!isBarber && (
-          <section className="ruby-card ruby-col-7">
+          <section className="ruby-card ruby-col-12">
             <div className="ruby-card-head">
               <div>
                 <h2 className="ruby-card-title">Equipo hoy</h2>
@@ -389,54 +439,6 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
             </div>
           </section>
         )}
-
-        <section className={`ruby-card ruby-card-gold ${isBarber ? "ruby-col-12" : "ruby-col-5"}`}>
-          <div className="ruby-card-head">
-            <div>
-              <h2 className="ruby-card-title">Atajos</h2>
-              <p className="ruby-card-sub">Acciones rápidas</p>
-            </div>
-          </div>
-          <div className="ruby-quick-grid">
-            <Link href="/dashboard/bookings/new" className="ruby-quick">
-              <Icon name="plus" size={18} />
-              <span>Nueva reserva</span>
-            </Link>
-            <Link href="/dashboard/bookings" className="ruby-quick">
-              <Icon name="book" size={18} />
-              <span>Reservas</span>
-            </Link>
-            <Link href="/dashboard/clients" className="ruby-quick">
-              <Icon name="user" size={18} />
-              <span>Clientes</span>
-            </Link>
-            {isBarber ? (
-              <Link href="/dashboard/metrics" className="ruby-quick">
-                <Icon name="chart" size={18} />
-                <span>Mi actividad</span>
-              </Link>
-            ) : (
-              <Link href="/dashboard/whatsapp" className="ruby-quick">
-                <Icon name="whatsapp" size={18} />
-                <span>WhatsApp</span>
-              </Link>
-            )}
-            {!isBarber && (
-              <Link href="/dashboard/waitlist" className="ruby-quick">
-                <Icon name="bell" size={18} />
-                <span>Lista de espera</span>
-              </Link>
-            )}
-          </div>
-          {pendingCount > 0 && (
-            <div className="ruby-quick-tip">
-              <Icon name="gem" size={14} />
-              <span>
-                Tienes <strong>{pendingCount} {pendingCount === 1 ? "cita pendiente" : "citas pendientes"}</strong> de confirmar.
-              </span>
-            </div>
-          )}
-        </section>
       </div>
     </div>
   );
