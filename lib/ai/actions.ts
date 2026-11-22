@@ -12,13 +12,17 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { signActionProposal, verifyActionProposal } from "../jwt";
-import { getTools, type AiTool, type ToolCtx } from "./tools";
+import type { TenantDb } from "../tenant-db";
+import { normalizePhone } from "../phone";
+import { getTools, findBarber, findService, findClientStrict, type AiTool, type ToolCtx } from "./tools";
 
 /** Acciones que aún no se ofrecen desde el chat (pendiente de decisión). */
 export const EXCLUDED_ACTIONS = new Set(["send_whatsapp"]);
 /** Máximo de propuestas por respuesta: evita tarjetas en cascada. */
 const MAX_PROPOSALS = 5;
 const TTL_SEC = 600;
+/** Clave interna con la «huella» firmada de lo resuelto (no llega a la herramienta). */
+const FP = "__fp";
 
 const TITLES: Record<string, string> = {
   create_booking: "Crear cita",
@@ -96,6 +100,62 @@ export function describeAction(tool: string, args: Record<string, unknown>): { t
   return { title: TITLES[tool] ?? tool, lines };
 }
 
+/**
+ * Resuelve contra la base de datos a QUIÉN o QUÉ afecta el cambio (servicio,
+ * profesional, cliente), igual que lo hará la herramienta al ejecutarse. La
+ * tarjeta enseña lo resuelto, no lo que escribió el modelo; si es ambiguo no
+ * hay propuesta. La «huella» (ids) se firma y se recomprueba al confirmar.
+ */
+export async function resolveRefs(
+  db: TenantDb,
+  tool: string,
+  args: Record<string, unknown>
+): Promise<{ error: string; options?: unknown } | { lines: [string, string][]; fingerprint: string }> {
+  const lines: [string, string][] = [];
+  const ids: string[] = [];
+  if (typeof args.serviceName === "string" && args.serviceName) {
+    const s = await findService(db, args.serviceName, { includeInactive: tool === "update_service" });
+    if (!s) {
+      const all = await db.service.findMany({ select: { name: true } });
+      return { error: `no está claro qué servicio es «${args.serviceName}» (no existe o hay varios parecidos): pregunta cuál`, options: all.map((x) => x.name) };
+    }
+    lines.push(["Servicio", s.name]);
+    ids.push(`s:${s.id}`);
+  }
+  for (const key of ["barberName", "newBarberName", "preferredBarberName"] as const) {
+    const v = args[key];
+    if (typeof v !== "string" || !v) continue;
+    const b = await findBarber(db, v);
+    if (!b) {
+      const all = await db.barber.findMany({ where: { active: true }, select: { name: true } });
+      return { error: `no está claro qué profesional es «${v}»: pregunta cuál`, options: all.map((x) => x.name) };
+    }
+    lines.push([FIELDS[key], b.name]);
+    ids.push(`${key}:${b.id}`);
+  }
+  const needsClient = typeof args.clientPhone === "string" || typeof args.clientName === "string";
+  // create_booking puede crear un cliente nuevo: solo se resuelve si ya existe.
+  if (needsClient) {
+    const found = await findClientStrict(db, args);
+    if ("client" in found && found.client) {
+      lines.push(["Cliente", `${found.client.name} · ${found.client.phone}`]);
+      ids.push(`c:${found.client.id}`);
+    } else if (tool === "create_booking" && args.clientPhone && !(await db.client.findFirst({ where: { phone: normalizePhone(String(args.clientPhone)) } }))) {
+      lines.push(["Cliente", `Nuevo: ${String(args.clientName ?? "")} · ${String(args.clientPhone)}`]);
+    } else {
+      return { error: ("error" in found ? found.error : "no encuentro al cliente") + ": pregunta cuál", options: "candidatos" in found ? found.candidatos : undefined };
+    }
+  }
+  return { lines, fingerprint: ids.join("|") };
+}
+
+/** Une lo resuelto con el resto de datos: lo resuelto sustituye al texto del modelo. */
+function cardLines(tool: string, args: Record<string, unknown>, resolved: [string, string][]): [string, string][] {
+  const skip = new Set(["serviceName", "barberName", "newBarberName", "preferredBarberName", "clientName", "clientPhone"]);
+  const rest = describeAction(tool, Object.fromEntries(Object.entries(args).filter(([k]) => !skip.has(k)))).lines;
+  return [...resolved, ...rest];
+}
+
 export interface ActionProposal {
   token: string;
   tool: string;
@@ -104,7 +164,7 @@ export interface ActionProposal {
   expiresAt: string;
 }
 
-export type PendingAction = { tool: string; args: Record<string, unknown> };
+export type PendingAction = { tool: string; args: Record<string, unknown>; lines?: [string, string][]; fingerprint?: string };
 
 /** Herramientas del dueño: las de lectura tal cual; las que modifican, como proponedoras. */
 export function proposingTools(collect: PendingAction[]): AiTool[] {
@@ -114,15 +174,18 @@ export function proposingTools(collect: PendingAction[]): AiTool[] {
       t.mutates
         ? {
             ...t,
-            run: async (args: Record<string, unknown>) => {
+            run: async (args: Record<string, unknown>, ctx: ToolCtx) => {
               if (collect.length >= MAX_PROPOSALS) {
                 return { estado: "rechazada", motivo: `máximo ${MAX_PROPOSALS} cambios por mensaje; pide al usuario que confirme estos primero` };
               }
-              collect.push({ tool: t.name, args });
+              const r = await resolveRefs(ctx.db, t.name, args);
+              if ("error" in r) return { estado: "sin_propuesta", error: r.error, opciones: r.options };
+              const lines = cardLines(t.name, args, r.lines);
+              collect.push({ tool: t.name, args, lines, fingerprint: r.fingerprint });
               return {
                 estado: "propuesta_pendiente_de_confirmacion",
                 nota: "NO está hecho. El usuario ve una tarjeta con este cambio y decide con «Confirmar». No digas que se ha hecho.",
-                propuesta: describeAction(t.name, args),
+                propuesta: { titulo: TITLES[t.name] ?? t.name, datos: Object.fromEntries(lines) },
               };
             },
           }
@@ -134,9 +197,10 @@ export async function signProposals(collect: PendingAction[], who: { tenantId: s
   const expiresAt = new Date(Date.now() + TTL_SEC * 1000).toISOString();
   return Promise.all(
     collect.slice(0, MAX_PROPOSALS).map(async (p) => ({
-      token: await signActionProposal({ t: who.tenantId, u: who.userId, tool: p.tool, args: p.args, n: randomUUID() }, TTL_SEC),
+      token: await signActionProposal({ t: who.tenantId, u: who.userId, tool: p.tool, args: { ...p.args, [FP]: p.fingerprint ?? "" }, n: randomUUID() }, TTL_SEC),
       tool: p.tool,
-      ...describeAction(p.tool, p.args),
+      title: TITLES[p.tool] ?? p.tool,
+      lines: p.lines ?? describeAction(p.tool, p.args).lines,
       expiresAt,
     }))
   );
@@ -158,7 +222,14 @@ export async function executeProposal(token: string, who: { tenantId: string; us
   if (EXCLUDED_ACTIONS.has(claims.tool)) return { ok: false, error: "Esta acción no está disponible desde el chat." };
   const tool = getTools({ allowActions: true }).find((t) => t.name === claims.tool && t.mutates);
   if (!tool) return { ok: false, error: "Acción desconocida." };
-  const { title } = describeAction(claims.tool, claims.args);
+  const { [FP]: signedFp, ...args } = claims.args;
+  const title = TITLES[claims.tool] ?? claims.tool;
+
+  // Lo que se va a tocar tiene que ser lo mismo que vio el usuario en la tarjeta.
+  const now = await resolveRefs(ctx.db, claims.tool, args);
+  if ("error" in now || now.fingerprint !== String(signedFp ?? "")) {
+    return { ok: false, error: "Los datos han cambiado desde la propuesta (o ya no está claro a quién afecta). Pídeselo de nuevo a Ruby." };
+  }
 
   // Un solo uso: el id del registro de auditoría es el nonce; un segundo clic
   // (o una repetición del token) choca con la clave primaria y no ejecuta nada.
@@ -172,7 +243,7 @@ export async function executeProposal(token: string, who: { tenantId: string; us
         entity: "assistant",
         entityId: claims.tool,
         summary: `Ruby (confirmado por ${ctx.actor}) · ${title}`.slice(0, 180),
-        meta: JSON.stringify({ args: claims.args }),
+        meta: JSON.stringify({ args }),
       },
     });
   } catch (e) {
@@ -184,7 +255,7 @@ export async function executeProposal(token: string, who: { tenantId: string; us
 
   let result: unknown;
   try {
-    result = await tool.run(claims.args, ctx);
+    result = await tool.run(args, ctx);
   } catch (e) {
     console.error(`assistant action ${claims.tool} failed`, e);
     await prisma.auditLog.update({ where: { id: `aiact_${claims.n}` }, data: { action: "ai.action.failed" } }).catch(() => {});

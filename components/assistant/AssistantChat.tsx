@@ -35,6 +35,13 @@ const TOOL_LABEL: Record<string, string> = {
   get_my_day: "mi agenda", get_my_next_client: "próxima cita", get_my_free_slots: "mis huecos",
   get_my_services: "mis servicios", get_my_schedule: "mi horario", get_my_activity: "mi actividad",
   find_my_clients: "mis clientes", get_my_client_context: "ficha de cita",
+  list_services: "servicios", get_schedules: "horarios", get_free_slots: "huecos", get_loyalty_overview: "fidelidad",
+  create_booking: "propuesta: cita", cancel_booking: "propuesta: cancelar", reschedule_booking: "propuesta: mover cita",
+  update_client: "propuesta: ficha", set_client_vip: "propuesta: VIP", set_client_block: "propuesta: bloqueo",
+  create_service: "propuesta: servicio", update_service: "propuesta: servicio", set_barber_schedule: "propuesta: horario",
+  add_schedule_exception: "propuesta: día libre", remove_schedule_exception: "propuesta: día libre",
+  update_loyalty_settings: "propuesta: fidelidad", add_to_waitlist: "propuesta: lista de espera",
+  remove_from_waitlist: "propuesta: lista de espera", set_booking_status: "propuesta: estado de cita", pause_bot: "propuesta: pausar a Ruby",
 };
 
 export default function AssistantChat({

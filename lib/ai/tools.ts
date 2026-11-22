@@ -51,17 +51,39 @@ function periodRange(period: string) {
   if (period === "year") return { start: r.year0, end: r.now, label: "este año" };
   return { start: r.today0, end: r.tomorrow0, label: "hoy" };
 }
-async function findBarber(db: TenantDb, name?: string) {
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/**
+ * Elige UNO por nombre, por niveles: igual > empieza por > alguna palabra
+ * igual > contiene (sin tildes ni mayúsculas). Si en el mejor nivel con
+ * coincidencias hay varios, devuelve null (ambiguo) en vez de coger el primero:
+ * antes «Barba» acababa en «Corte + Barba» por ir antes en la lista.
+ */
+export function pickByName<T extends { name: string }>(items: T[], name?: string): T | null {
   if (!name) return null;
-  const n = name.toLowerCase();
-  const barbers = await db.barber.findMany({ where: { active: true } });
-  return barbers.find((b) => b.name.toLowerCase().includes(n) || n.includes(b.name.toLowerCase().split(" ")[0])) || null;
+  const n = fold(name);
+  if (!n) return null;
+  const words = (s: string) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+  const tiers: ((x: T) => boolean)[] = [
+    (x) => fold(x.name) === n,
+    (x) => fold(x.name).startsWith(n),
+    (x) => words(x.name).includes(n),
+    (x) => fold(x.name).includes(n),
+  ];
+  for (const t of tiers) {
+    const hits = items.filter(t);
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) return null;
+  }
+  return null;
 }
-async function findService(db: TenantDb, name?: string) {
+export async function findBarber(db: TenantDb, name?: string) {
   if (!name) return null;
-  const n = name.toLowerCase();
-  const services = await db.service.findMany({ where: { active: true } });
-  return services.find((s) => s.name.toLowerCase().includes(n) || n.includes(s.name.toLowerCase().split(" ")[0])) || null;
+  return pickByName(await db.barber.findMany({ where: { active: true } }), name);
+}
+export async function findService(db: TenantDb, name?: string, opts: { includeInactive?: boolean } = {}) {
+  if (!name) return null;
+  return pickByName(await db.service.findMany(opts.includeInactive ? {} : { where: { active: true } }), name);
 }
 
 /** Devuelve el profesional de la sesión o nada. El id nunca viene del modelo. */
@@ -555,7 +577,7 @@ export const ACTION_TOOLS: AiTool[] = [
 type NotFound = { error: string; candidatos?: { nombre: string; telefono: string }[] };
 
 /** Resuelve UN cliente por teléfono o nombre; con ambigüedad devuelve candidatos. */
-async function findClientStrict(db: TenantDb, args: Record<string, unknown>) {
+export async function findClientStrict(db: TenantDb, args: Record<string, unknown>) {
   if (args.clientPhone) {
     const c = await db.client.findFirst({ where: { phone: normalizePhone(String(args.clientPhone)) } });
     return c ? { client: c } : ({ error: "ningún cliente con ese teléfono" } as NotFound);
@@ -725,10 +747,8 @@ export const MANAGEMENT_TOOLS: AiTool[] = [
     mutates: true,
     input_schema: { type: "object", properties: { serviceName: { type: "string" }, newPriceEur: { type: "number" }, newDurationMin: { type: "number" }, newName: { type: "string" }, active: { type: "boolean" } }, required: ["serviceName"] },
     run: async (a, { db, tenantId, actor }) => {
-      const list = await db.service.findMany();
-      const n = String(a.serviceName).toLowerCase();
-      const s = list.find((x) => x.name.toLowerCase().includes(n));
-      if (!s) return { error: "servicio no encontrado" };
+      const s = await findService(db, String(a.serviceName), { includeInactive: true });
+      if (!s) { const all = await db.service.findMany({ select: { name: true } }); return { error: "no sé a qué servicio te refieres (no existe o hay varios parecidos)", servicios: all.map((x) => x.name) }; }
       const data: Record<string, unknown> = {};
       if (a.newPriceEur !== undefined) data.priceCents = Math.max(0, Math.round(Number(a.newPriceEur) * 100));
       if (a.newDurationMin !== undefined) data.durationMin = Math.max(5, Math.min(240, Math.trunc(Number(a.newDurationMin))));
