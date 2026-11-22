@@ -620,9 +620,9 @@ a.ruby-miniweek-day:hover { border-color: var(--gold); }
 .ruby-miniweek-day.is-selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
 
 /* --- Calendario grande (mes / quincena / semana) --- */
-.ruby-cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 6px; }
+.ruby-cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 8px 0 6px; }
 .ruby-cal-week span { font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); text-align: center; }
-.ruby-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.ruby-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .ruby-cal-cell { display: flex; flex-direction: column; gap: 6px; min-height: 92px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: inherit; background: transparent; transition: border-color .15s ease, transform .15s ease; }
 .ruby-cal-grid.is-wide .ruby-cal-cell { min-height: 120px; }
 .ruby-cal-cell:hover { border-color: var(--gold); transform: translateY(-1px); }
@@ -638,7 +638,12 @@ a.ruby-miniweek-day:hover { border-color: var(--gold); }
 .ruby-cal-pill-dot { width: 7px; height: 7px; border-radius: 999px; flex: none; }
 .ruby-cal-more { font-size: var(--fs-xs); color: var(--fg-2); }
 @media (max-width: 720px) {
-  .ruby-cal-cell { min-height: 56px; padding: 6px; }
+  /* 7 columnas en 343px: sin minmax(0,1fr) las celdas no encogen y sábado/domingo se salían */
+  .ruby-cal-week, .ruby-cal-grid { gap: 3px; }
+  .ruby-cal-cell { min-height: 56px; min-width: 0; padding: 5px 4px; gap: 4px; }
+  .ruby-cal-cell-top { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .ruby-cal-count { padding: 0 5px; font-size: 10px; }
+  .ruby-cal-week span { font-size: 10px; letter-spacing: .02em; }
   .ruby-cal-pills { display: none; }
 }
 
