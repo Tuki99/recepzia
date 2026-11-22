@@ -1,12 +1,12 @@
 # Recepzia
 
-> Recepcionista virtual con IA para negocios de citas en España. Atiende WhatsApp, teléfono y chat web 24/7, agenda citas y recupera los huecos cancelados ofreciéndolos a la lista de espera por afinidad. Producto de Soluciones Internet S.L. (Zaragoza, España).
+> Recepcionista virtual con IA para negocios de citas en España. Atiende WhatsApp y chat web 24/7, agenda citas y recupera los huecos cancelados ofreciéndolos a la lista de espera por afinidad. Producto de Soluciones Internet S.L. (Zaragoza, España).
 
 Datos clave (verificados por el propio sitio):
 
 - Qué es: una recepción automatizada con IA que contesta, agenda, confirma y recuerda citas, y deriva a una persona los casos delicados.
 - Función diferencial: cuando un cliente cancela, reofrece el hueco a la lista de espera según servicio, profesional y disponibilidad de cada cliente ("rescate por afinidad").
-- Precios (públicos, +IVA, sin permanencia): plan Ruby 49 €/mes (WhatsApp y chat web, agenda incluida) · plan Ruby Pro 79 €/mes (añade llamadas 24/7 y métricas) · puesta en marcha única desde 199 € (249 € con migración de datos).
+- Precios (públicos, +IVA, sin permanencia): plan Ruby 49 €/mes (WhatsApp y chat web, agenda incluida) · plan Ruby Pro 79 €/mes (llamadas 24/7, próximamente) · puesta en marcha única desde 199 € (249 € con migración de datos).
 - Sectores: en producción para barberías; clínicas dentales y fisioterapia anunciadas como "muy pronto". No afirmar otros sectores como operativos.
 - Contacto: hola@recepzia.com · +34 611 43 91 61 · https://recepzia.com/contacto
 - Empresa: Soluciones Internet S.L. (Solunet), CIF B50736222, La Puebla de Alfindén (Zaragoza), España.
