@@ -478,3 +478,6 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .mh-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .mh-item { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; background: var(--bg-2); }
 .mh-empty { margin: 0; color: var(--fg-2); }
+
+/* Con «Mover de hora» abierto, las acciones dejan de ir fijas y no lo tapan */
+.bk:has(.rs) .bk-actions { position: static; }

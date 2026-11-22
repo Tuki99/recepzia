@@ -54,7 +54,7 @@ export default function RescheduleForm({
       const res = await rescheduleBooking({ bookingId, barberId: who, startIso: chosen, notify });
       if (!res.ok) { toast(res.error, { kind: "error" }); return; }
       const extra = res.notified === "sent" ? ` Se lo hemos dicho a ${clientName} por WhatsApp.` : res.notified === "failed" ? ` No se pudo avisar a ${clientName} por WhatsApp: díselo tú.` : "";
-      toast(`Cita movida a ${res.label}.${extra}`, { kind: res.notified === "failed" ? "warning" : "success" });
+      toast(`Cita movida: ${res.label}.${extra}`, { kind: res.notified === "failed" ? "warning" : "success" });
       setOpen(false);
       router.refresh();
     });

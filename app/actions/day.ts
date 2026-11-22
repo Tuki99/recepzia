@@ -45,7 +45,7 @@ export async function rescheduleBooking(input: { bookingId: string; barberId: st
   const newBarber = input.barberId === b.barberId ? b.barber : await db.barber.findFirst({ where: { id: input.barberId } });
   const tz = tenant.timezone;
   const label = `${whenLabel(newStart, tz)}${newBarber ? ` con ${newBarber.name.split(" ")[0]}` : ""}`;
-  await logAudit({ tenantId, actor: session.email, action: "booking.rescheduled", entity: "booking", entityId: b.id, summary: `${b.client.name}: movida a ${label}` });
+  await logAudit({ tenantId, actor: session.email, action: "booking.rescheduled", entity: "booking", entityId: b.id, summary: `${b.client.name}: movida → ${label}` });
 
   let notified: "sent" | "failed" | "skipped" = "skipped";
   if (input.notify) {
