@@ -1014,3 +1014,9 @@ body::before {
   .ruby-now-actions { width: 100%; justify-content: space-between; }
   .ruby-rubytoday-row { flex-direction: column; gap: 2px; }
 }
+
+/* Móvil: «Ahora» y «Ruby hoy» justo tras la cabecera, antes de la lista
+   (la cabecera tiene order -3 y la lista de citas -1 en ruby.css). */
+@media (max-width: 720px) {
+  .ruby-screen > .ruby-now, .ruby-screen > .ruby-rubytoday { order: -2; }
+}

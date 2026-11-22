@@ -263,7 +263,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
           <div className="ruby-card-head">
             <div>
               <h2 className="ruby-card-title">Próximas citas</h2>
-              <p className="ruby-card-sub">{isToday ? "Hoy · a partir de ahora" : `${WEEKDAYS_ABBR[selDow]} ${selDayNum} · todas las del día`}</p>
+              <p className="ruby-card-sub">{isToday ? "A partir de ahora" : `${WEEKDAYS_ABBR[selDow]} ${selDayNum} · todas las del día`}</p>
             </div>
             <Link href="/dashboard/bookings" className="ruby-btn ruby-btn-ghost ruby-btn-sm">
               Ver todas <Icon name="chevronR" size={14} />
