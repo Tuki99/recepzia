@@ -115,13 +115,17 @@ function at(dayOffset, minuteOfDay, now) {
     }
   }
 
-  // --- Clientes (teléfonos ficticios +34 600 900 0xx) ---
+  // --- Clientes (teléfonos ficticios +34 600 900 xxx) ---
+  // 240: una barbería de 3 sillas ve a cada cliente cada 3-5 semanas.
   const clients = [];
-  for (let i = 0; i < 40; i++) {
-    const name = `${FIRST[i % FIRST.length]} ${pick(LAST)}`;
+  const used = new Set();
+  for (let i = 0; i < 240; i++) {
+    let name;
+    do { name = `${pick(FIRST)} ${pick(LAST)}`; } while (used.has(name));
+    used.add(name);
     const phone = `+34600900${String(i).padStart(3, "0")}`;
     clients.push(await p.client.create({
-      data: { tenantId: tid, name, phone, preferredBarberId: rnd() < 0.6 ? pick(barbers).id : null, vip: i % 13 === 0, createdAt: new Date(now.getTime() - (40 + i) * DAY) },
+      data: { tenantId: tid, name, phone, preferredBarberId: rnd() < 0.6 ? pick(barbers).id : null, vip: i % 29 === 0, createdAt: new Date(now.getTime() - (40 + (i % 300)) * DAY) },
     }));
   }
 
@@ -186,12 +190,14 @@ function at(dayOffset, minuteOfDay, now) {
   const done = bookings.filter((b) => b.status === "completed");
   for (const c of clients) {
     const mine = done.filter((b) => b.clientId === c.id);
-    const spent = mine.reduce((s, b) => s + b.priceCents, 0);
+    // Historial anterior a la ventana de 4 semanas (clientes de toda la vida)
+    const before = Math.floor(rnd() * 9);
+    const spent = mine.reduce((s, b) => s + b.priceCents, 0) + before * 1600;
     const last = mine.reduce((mx, b) => (b.startAt > mx ? b.startAt : mx), new Date(0));
     await p.client.update({
       where: { id: c.id },
       data: {
-        visits: mine.length, totalSpentCents: spent, points: mine.reduce((s, b) => s + Math.round(b.priceCents / 100), 0),
+        visits: mine.length + before, totalSpentCents: spent, points: Math.round(spent / 100),
         noShows: bookings.filter((b) => b.clientId === c.id && b.status === "no_show").length,
         lastVisitAt: mine.length ? last : null,
       },
@@ -210,7 +216,7 @@ function at(dayOffset, minuteOfDay, now) {
     await p.waitlist.create({
       data: {
         tenantId: tid, clientId: clients[w.c].id, serviceId: services[w.s].id, barberId: w.b === null ? null : barbers[w.b].id,
-        desiredFrom: at(w.from, 570, now), desiredTo: at(w.to, 1230, now), flexible: w.flexible, status: "waiting", priority: i,
+        desiredFrom: at(w.from, 570, now), desiredTo: at(w.to, 1230, now), flexible: w.flexible, status: "waiting", priority: i === 0 ? 1 : 0,
         createdAt: new Date(now.getTime() - (i + 1) * 5 * 3600000),
       },
     });
