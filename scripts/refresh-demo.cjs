@@ -179,7 +179,8 @@ function at(dayOffset, minuteOfDay, now) {
               });
             }
           }
-          m += svc.durationMin + (rnd() < 0.3 ? 15 : 0);
+          // Siguiente cita en la próxima franja de 15 min (como una agenda real)
+          m = Math.ceil((m + svc.durationMin) / 15) * 15 + (rnd() < 0.3 ? 15 : 0);
         }
       }
     }
