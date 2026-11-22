@@ -4,11 +4,11 @@ import type { NavGroup, NavItem } from "@/components/layout/Shell";
 import { VERTICALS } from "./vertical";
 
 /**
- * Navegación del panel (v3): cinco secciones en vez de trece entradas.
- *  Hoy · Agenda · Clientes · Ruby · Negocio  (+ Orquestador para el admin)
- * Cada sección agrupa sus pantallas en `match` (rutas que la marcan como
- * activa) y `sub` (subpestañas que el Shell pinta encima del contenido), así
- * ninguna pantalla existente pierde su ruta.
+ * Navegación del panel (v4).
+ *  Día a día: Hoy · Agenda · Clientes · Ruby
+ *  Gestión:   Negocio · Equipo y servicios · Ajustes   (en el móvil, en el menú de la cuenta)
+ * `match` marca qué rutas activan cada sección y `sub` las subpestañas que el
+ * Shell pinta encima del contenido (como mucho cuatro, para que no se corten).
  */
 export function buildNav(
   role: Role,
@@ -17,6 +17,7 @@ export function buildNav(
 ): {
   nav: NavGroup[];
   mobileTabs: NavItem[];
+  accountItems: NavItem[];
 } {
   const isOwnerPlus = role === "owner" || role === "admin";
   const isBarber = role === "barber";
@@ -68,31 +69,44 @@ export function buildNav(
     href: "/dashboard/negocio",
     label: "Negocio",
     icon: "chart",
-    match: ["/dashboard/negocio", "/dashboard/metrics", "/dashboard/revenue", "/dashboard/services", "/dashboard/staff", "/dashboard/audit", "/dashboard/settings"],
+    match: ["/dashboard/negocio", "/dashboard/metrics", "/dashboard/revenue", "/dashboard/audit"],
     sub: [
       { href: "/dashboard/negocio", label: "Resumen" },
       { href: "/dashboard/metrics", label: "Métricas" },
       { href: "/dashboard/revenue", label: "Ingresos" },
-      { href: "/dashboard/services", label: "Servicios" },
-      { href: "/dashboard/staff", label: v.staffPlural },
       { href: "/dashboard/audit", label: "Actividad" },
-      { href: "/dashboard/settings", label: "Ajustes" },
     ],
   };
+
+  const equipo: NavItem = {
+    href: "/dashboard/staff",
+    label: `${v.staffPlural} y servicios`,
+    icon: "scissors",
+    match: ["/dashboard/staff", "/dashboard/services"],
+    sub: [
+      { href: "/dashboard/staff", label: v.staffPlural },
+      { href: "/dashboard/services", label: "Servicios" },
+    ],
+  };
+
+  const ajustes: NavItem = { href: "/dashboard/settings", label: "Ajustes", icon: "cog" };
 
   // El barbero no gestiona el negocio: sus números están en «Mis números».
   const misNumeros: NavItem = { href: "/dashboard/metrics", label: "Mis números", icon: "chart" };
 
-  const main: NavItem[] = isOwnerPlus ? [hoy, agenda, clientes, ruby, negocio] : [hoy, agenda, clientes, ruby, misNumeros];
-  const groups: NavGroup[] = [{ label: null, items: main }];
-  if (role === "admin") {
-    groups.push({ label: "Recepzia", items: [{ href: "/admin", label: "Orquestador", icon: "server", gold: true }] });
-  }
+  const main: NavItem[] = [hoy, agenda, clientes, ruby];
+  const gestion: NavItem[] = isOwnerPlus ? [negocio, equipo, ajustes] : [misNumeros];
+  const groups: NavGroup[] = [
+    { label: null, items: main },
+    { label: isOwnerPlus ? "Gestión" : "Lo tuyo", items: gestion },
+  ];
+  const admin: NavItem[] = role === "admin" ? [{ href: "/admin", label: "Orquestador", icon: "server", gold: true }] : [];
+  if (admin.length) groups.push({ label: "Recepzia", items: admin });
 
-  // Móvil: cuatro secciones y, en el centro, el botón de nueva cita.
-  // «Negocio» queda en el menú «···» de arriba (se usa poco desde el móvil).
+  // Móvil: las cuatro secciones del día a día y, en el centro, nueva cita.
+  // La gestión vive en el menú de la cuenta (botón con tus iniciales).
   const newBooking: NavItem = { href: "/dashboard/bookings/new", label: "Cita", icon: "plus", primary: true };
   const mobileTabs: NavItem[] = [hoy, agenda, newBooking, clientes, ruby];
 
-  return { nav: groups, mobileTabs };
+  return { nav: groups, mobileTabs, accountItems: [...gestion, ...admin] };
 }

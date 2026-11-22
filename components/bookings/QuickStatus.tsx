@@ -31,26 +31,24 @@ export default function QuickStatus({ bookingId, clientName, status: currentStat
     });
 
   return (
-    <span style={{ display: "inline-flex", gap: 4, marginLeft: 6 }}>
+    <span className="ruby-qs">
       <button
-        className="ruby-icon-btn"
+        className="ruby-qs-btn is-ok"
         title="Vino — completar y sumar visita"
         aria-label={`Completar la cita de ${clientName}`}
         disabled={pending}
-        style={{ color: "var(--success)" }}
         onClick={() => mark("completed")}
       >
-        <Icon name="check" size={14} />
+        <Icon name="check" size={16} /><span>Vino</span>
       </button>
       <button
-        className="ruby-icon-btn"
+        className="ruby-qs-btn is-no"
         title="No vino"
         aria-label={`Marcar como no presentado a ${clientName}`}
         disabled={pending}
-        style={{ color: "var(--danger)" }}
         onClick={async () => { const ok = await confirm({ title: `¿${clientName} no ha venido?`, message: "Se marca como no presentado y cuenta en su historial.", confirmLabel: "No vino" }); if (ok) mark("no_show"); }}
       >
-        <Icon name="x" size={14} />
+        <Icon name="x" size={16} /><span>No vino</span>
       </button>
     </span>
   );

@@ -1,0 +1,158 @@
+/* =========================================================
+   Recepzia v4 — rediseño (nov-2026)
+   Misma paleta (papel, tinta, latón) con más beige; Fraunces para
+   títulos, nombres y cifras grandes; Manrope para la interfaz.
+   Se importa la ÚLTIMA: solo redefine tokens y piezas comunes.
+   ========================================================= */
+:root[data-theme] {
+  /* Superficies: papel beige de fondo, crema para tarjetas */
+  --paper-0: #FBF6EC; --paper-1: #F3EADA; --paper-2: #E9DCC2; --paper-3: #DCCBA8; --paper-4: #CDB993;
+  --bg-0: #F3EADA;
+  --bg-1: #FBF6EC;
+  --bg-2: #F1E6D0;
+  --bg-3: #E9DCC2;
+  --bg-glass: rgba(243, 234, 218, 0.88);
+  --border: #DCCBA8;
+  --border-strong: #CDB993;
+  --line: var(--border);
+
+  /* Texto: tinta, con grises que pasan AA sobre beige */
+  --fg-0: #0F2233;
+  --fg-1: #1E3A57;
+  --fg-2: #4E6075;
+  --fg-3: #67778A;
+
+  /* Estados de cita: cada uno su color; el rojo vuelve a ser rojo */
+  --status-open: #22663F;  --status-open-soft: #E2EFE5;
+  --status-warn: #8A5A00;  --status-warn-soft: #F8EBCF;
+  --status-danger: #A12C22; --status-danger-soft: #F6DFDB;
+  --status-info: #16324F;  --status-info-soft: #DFE8F1;
+  --success: var(--status-open);  --success-soft: var(--status-open-soft);
+  --warning: var(--status-warn);  --warning-soft: var(--status-warn-soft);
+  --danger:  var(--status-danger); --danger-soft: var(--status-danger-soft);
+
+  --gold-text: #8C6B22;
+
+  /* Tipografía */
+  --font-display: var(--font-display-next), 'Fraunces', Georgia, serif;
+  --font-body:    var(--font-body-next), 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-num:     var(--font-body-next), 'Manrope', system-ui, sans-serif;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 15px;
+  --fs-lg: 17px; --fs-xl: 21px; --fs-2xl: 26px; --fs-3xl: 32px;
+
+  --radius-sm: 10px; --radius: 16px; --radius-lg: 18px; --radius-xl: 22px;
+  --shadow-card: 0 1px 2px rgba(15, 34, 51, 0.05), 0 10px 24px -18px rgba(15, 34, 51, 0.35);
+}
+
+body { background: var(--bg-0); font-size: var(--fs-base); }
+.ruby-num, [class*="-stat-v"], [class*="stat-value"] { font-variant-numeric: tabular-nums; }
+
+/* ---------- Títulos ---------- */
+.ruby-page-title, .ruby-card-title, .ruby-hero-title, .ruby-msheet-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  font-optical-sizing: auto;
+}
+.ruby-page-title { font-size: clamp(28px, 3vw, 38px); line-height: 1.08; }
+.ruby-card-title { font-size: 20px; }
+.ruby-eyebrow, .ruby-nav-label, .ruby-msheet-label {
+  color: var(--gold-text);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.ruby-eyebrow .ruby-wave { display: none; }
+.ruby-page-sub { color: var(--fg-2); font-size: 15px; }
+
+/* ---------- Tarjetas ---------- */
+.ruby-card { background: var(--bg-1); border-color: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+
+/* ---------- Botones: altura mínima táctil ---------- */
+.ruby-btn { min-height: 44px; border-radius: 12px; font-weight: 700; }
+.ruby-btn-primary { background: var(--ink-800); color: #FBF6EC; }
+.ruby-btn-primary:hover { background: var(--ink-900); }
+.ruby-input, select.ruby-input { min-height: 46px; font-size: 16px; border-radius: 12px; background: var(--bg-1); border-color: var(--border); }
+
+/* ---------- Acciones rápidas de cita (antes ✓ ✕ de 24 px) ---------- */
+.ruby-qs { display: inline-flex; gap: 6px; margin-left: 6px; }
+.ruby-qs-btn {
+  min-height: 40px; padding: 0 12px; border-radius: 10px;
+  font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border); background: var(--bg-1);
+}
+.ruby-qs-btn.is-ok { color: var(--success); }
+.ruby-qs-btn.is-no { color: var(--danger); }
+.ruby-qs-btn:hover { background: var(--bg-2); }
+.ruby-qs-btn:disabled { opacity: .5; }
+@media (max-width: 767px) { .ruby-qs-btn { min-height: 44px; } .ruby-qs-btn span { display: none; } .ruby-qs-btn { width: 44px; justify-content: center; padding: 0; } }
+
+/* ---------- Barra lateral (PC) ---------- */
+.ruby-sidebar { background: var(--ink-800); color: #E9DCC2; border-right: 0; }
+.ruby-sidebar .ruby-brand-wordmark { color: #F1E2BE; font-family: var(--font-display); font-weight: 600; }
+.ruby-sidebar .ruby-brand-tag { color: #9DB1C6; }
+.ruby-sidebar .ruby-nav-item { color: #C6D4E2; min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.ruby-sidebar .ruby-nav-item:hover { background: #1E436A; color: #FFFFFF; }
+.ruby-sidebar .ruby-nav-item.is-active { background: #1E436A; color: #FFFFFF; box-shadow: inset 3px 0 0 var(--brass-500); }
+.ruby-sidebar .ruby-nav-item.is-gold { color: #E7CF94; }
+.ruby-sidebar .ruby-nav-label { color: #D9B968; }
+.ruby-sidebar .ruby-nav-hairline { background: #2C5378; }
+.ruby-sidebar .ruby-nav-pill { background: var(--brass-600); color: #FFFFFF; }
+.ruby-sidebar .ruby-user-name { color: #FBF6EC; }
+.ruby-sidebar .ruby-user-role { color: #9DB1C6; }
+.ruby-sidebar .ruby-collapse-btn { color: #C6D4E2; }
+.ruby-topbar { background: var(--bg-glass); border-bottom-color: var(--border); }
+
+/* ---------- Barra superior móvil ---------- */
+.ruby-mtopbar { background: var(--bg-glass); border-bottom: 1px solid var(--border); }
+.ruby-mtopbar-title { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.1; }
+.ruby-mtopbar-context { color: var(--fg-2); font-size: 13px; }
+.ruby-mtopbar .ruby-icon-btn { width: 44px; height: 44px; border-radius: 12px; }
+.ruby-account-btn {
+  width: 40px; height: 40px; border-radius: 999px; flex: none;
+  display: grid; place-items: center;
+  background: var(--ink-800); color: #FBF6EC; font-weight: 800; font-size: 14px;
+}
+
+/* ---------- Subpestañas: deslizables, con aviso de que hay más ---------- */
+.ruby-subtabs {
+  gap: 6px; border-bottom: 0; margin: -4px 0 18px; padding: 2px 0 4px;
+  scroll-snap-type: x proximity;
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+}
+.ruby-subtab {
+  scroll-snap-align: start;
+  min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center;
+  border: 1px solid var(--border); border-radius: 999px; margin-bottom: 0;
+  background: var(--bg-1); color: var(--fg-1); font-weight: 600; font-size: 14px;
+}
+.ruby-subtab:last-child { margin-right: 28px; }
+.ruby-subtab.is-active { background: var(--ink-800); border-color: var(--ink-800); color: #FBF6EC; }
+
+/* ---------- Barra inferior móvil ---------- */
+.ruby-mtab { background: var(--bg-1); border-top: 1px solid var(--border); }
+.ruby-mtab-item { min-height: 56px; }
+.ruby-mtab-label { font-size: 12px; font-weight: 600; }
+.ruby-mtab-item.is-active { color: var(--ink-800); }
+.ruby-mtab-item.is-active .ruby-mtab-label { font-weight: 800; }
+.ruby-mtab-primary-btn { width: 56px; height: 56px; margin-top: -24px; border-radius: 18px; background: var(--ink-800); color: var(--brass-500); }
+
+/* ---------- Hoja del menú de cuenta ---------- */
+.ruby-msheet { background: var(--bg-1); }
+.ruby-msheet-head { display: flex; align-items: center; gap: 12px; padding: 4px 4px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+.ruby-msheet-title { font-size: 20px; }
+.ruby-msheet-sub { color: var(--fg-2); font-size: 13px; }
+.ruby-msheet-list { display: flex; flex-direction: column; gap: 2px; }
+.ruby-msheet-row {
+  min-height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 12px;
+  border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--fg-0);
+}
+.ruby-msheet-row:hover, .ruby-msheet-row.is-active { background: var(--bg-2); }
+.ruby-msheet-row .ruby-msheet-chev { margin-left: auto; color: var(--fg-3); }
+
+/* ---------- Estados (pills) ---------- */
+.ruby-badge { border-radius: 999px; font-weight: 700; }
+.ruby-badge-danger { background: var(--danger-soft); color: var(--danger); }
+.ruby-badge-success { background: var(--success-soft); color: var(--success); }
+.ruby-badge-warning { background: var(--warning-soft); color: var(--warning); }

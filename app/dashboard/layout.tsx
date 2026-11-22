@@ -21,7 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         db.waitlist.count({ where: { status: { in: ["waiting", "offered"] } } }),
       ])
     : [null, { items: [], unseenCount: 0 }, 0];
-  const { nav, mobileTabs } = buildNav(
+  const { nav, mobileTabs, accountItems } = buildNav(
     session.role as Role,
     { waUnread: waUnread?._sum.unread || 0, waiting },
     tenant.vertical
@@ -35,6 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       user={{ name: session.name, email: session.email, role: session.role as Role }}
       nav={nav}
       mobileTabs={mobileTabs}
+      accountItems={accountItems}
       notifications={notifications}
       showNotifications={seesBusinessNotifications}
       tz={tenant.timezone}

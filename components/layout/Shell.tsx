@@ -41,6 +41,8 @@ interface ShellProps {
   user: { name: string; email: string; role: Role; hue?: number };
   nav: NavGroup[];
   mobileTabs: NavItem[];
+  /** Gestión (Negocio, Equipo, Ajustes…): en el móvil, dentro del menú de la cuenta. */
+  accountItems?: NavItem[];
   notifications?: { items: NotificationItem[]; unseenCount: number };
   /** La campana representa eventos globales del negocio; no se muestra sin ese permiso. */
   showNotifications?: boolean;
@@ -49,7 +51,7 @@ interface ShellProps {
   children: React.ReactNode;
 }
 
-export default function Shell({ shopName, user, nav, mobileTabs, notifications, showNotifications = true, tz = "Europe/Madrid", primaryAction, children }: ShellProps) {
+export default function Shell({ shopName, user, nav, mobileTabs, accountItems = [], notifications, showNotifications = true, tz = "Europe/Madrid", primaryAction, children }: ShellProps) {
   const pathname = usePathname();
   const [mOpen, setMOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -79,6 +81,16 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
   useEffect(() => {
     if (mOpen) menuRef.current?.focus();
   }, [mOpen]);
+
+  // La subpestaña activa siempre a la vista, aunque la fila se deslice.
+  useEffect(() => {
+    document.querySelector(".ruby-subtab.is-active")?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [pathname]);
+
+  const initials = user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "·";
+  // Pantallas de tarea (nueva cita, nuevo cliente…): sin subpestañas que
+  // marquen otra cosa como activa.
+  const taskScreen = /\/new$/.test(pathname);
 
   // Fecha en la TZ del negocio: servidor (UTC) y cliente formatean el mismo
   // instante con la misma zona → sin mismatch de hidratación a medianoche.
@@ -175,8 +187,8 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
               <RubyMark size={22} />
             </div>
             <div className="ruby-mtopbar-copy">
-              <div className="ruby-mtopbar-title" title={shopName}>{shopName}</div>
-              <div className="ruby-mtopbar-context">{currentSub && currentSub.href !== currentItem?.href ? `${currentItem?.label} · ${currentSub.label}` : currentItem?.label || "Panel"}</div>
+              <div className="ruby-mtopbar-title">{taskScreen ? "Nueva cita" : currentItem?.label || "Panel"}</div>
+              <div className="ruby-mtopbar-context" title={shopName}>{!taskScreen && currentSub && currentSub.href !== currentItem?.href ? `${currentSub.label} · ${shopName}` : shopName}</div>
             </div>
           </div>
           <div className="ruby-mtopbar-r">
@@ -190,14 +202,14 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
             </button>
             {showNotifications && <NotificationsBell items={notifications?.items ?? []} unseenCount={notifications?.unseenCount ?? 0} />}
             {/* «Nueva cita» vive en el botón central de la barra inferior;
-                «···» abre el menú completo (Negocio, cerrar sesión…). */}
+                tus iniciales abren la cuenta: Negocio, Equipo, Ajustes, salir. */}
             <button
-              className="ruby-icon-btn"
+              className="ruby-account-btn"
               onClick={() => setMOpen(!mOpen)}
-              aria-label={mOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-label={mOpen ? "Cerrar el menú de tu cuenta" : "Tu cuenta, negocio y ajustes"}
               aria-expanded={mOpen}
             >
-              <Icon name={mOpen ? "x" : "dots"} size={18} />
+              {mOpen ? <Icon name="x" size={18} /> : initials}
             </button>
           </div>
         </header>
@@ -206,29 +218,31 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
           <div className="ruby-msheet-overlay" onClick={() => setMOpen(false)}>
             <div ref={menuRef} className="ruby-msheet" role="dialog" aria-modal="true" aria-label="Menú completo" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
               <div className="ruby-msheet-grip" />
-              {nav.map((g, gi) => (
-                <div key={gi}>
-                  {g.label && <div className="ruby-msheet-label">{g.label}</div>}
-                  <div className="ruby-msheet-grid">
-                    {g.items.map((item) => {
-                      const active = isActive(item);
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          className={`ruby-msheet-item ${active ? "is-active" : ""}`}
-                          aria-current={active ? "page" : undefined}
-                          onClick={() => setMOpen(false)}
-                        >
-                          <Icon name={item.icon} size={20} stroke={1.6} />
-                          <span>{item.label}</span>
-                          {item.badge ? <span className="ruby-msheet-badge">{item.badge}</span> : null}
-                        </Link>
-                      );
-                    })}
-                  </div>
+              <div className="ruby-msheet-head">
+                <Avatar name={user.name} hue={18} size={44} />
+                <div>
+                  <div className="ruby-msheet-title">{user.name}</div>
+                  <div className="ruby-msheet-sub">{ROLE_LABEL[user.role]} · {shopName}</div>
                 </div>
-              ))}
+              </div>
+              <div className="ruby-msheet-list">
+                {accountItems.map((item) => {
+                  const active = isActive(item);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`ruby-msheet-row ${active ? "is-active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMOpen(false)}
+                    >
+                      <Icon name={item.icon} size={20} stroke={1.7} />
+                      <span>{item.label}</span>
+                      <Icon name="chevronR" size={16} className="ruby-msheet-chev" />
+                    </Link>
+                  );
+                })}
+              </div>
               <form action={logoutAction} className="ruby-msheet-foot">
                 <button type="submit" className="ruby-btn ruby-btn-secondary" style={{ width: "100%", justifyContent: "center" }}>
                   <Icon name="logout" size={15} /> Cerrar sesión · {user.name}
@@ -240,7 +254,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, notifications, 
 
         <CommandPalette />
         <main className="ruby-content">
-          {currentItem?.sub && currentItem.sub.length > 1 && (
+          {!taskScreen && currentItem?.sub && currentItem.sub.length > 1 && (
             <nav className="ruby-subtabs" aria-label={`Secciones de ${currentItem.label}`}>
               {currentItem.sub.map((s) => {
                 const on = s.href === currentSub?.href;

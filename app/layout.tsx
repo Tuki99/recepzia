@@ -1,12 +1,13 @@
 import "./ruby.css";
 import "./ruby-extra.css";
 import "./ruby-polish.css";
+import "./ruby-v4.css";
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk, Spline_Sans_Mono } from "next/font/google";
+import { Fraunces, Manrope, Spline_Sans_Mono } from "next/font/google";
 
-// Recepzia design system — Display: Bricolage Grotesque · Body: Hanken Grotesk · Mono: Spline Sans Mono
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-next", display: "swap" });
-const body = Hanken_Grotesk({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-body-next", display: "swap" });
+// Recepzia v4 — Títulos: Fraunces (serif clásica de barbería) · Interfaz: Manrope · Mono: Spline Sans Mono
+const display = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display-next", display: "swap" });
+const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-body-next", display: "swap" });
 const mono = Spline_Sans_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono-next", display: "swap" });
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F4ECDC",
+  themeColor: "#F3EADA",
   width: "device-width",
   initialScale: 1,
 };
