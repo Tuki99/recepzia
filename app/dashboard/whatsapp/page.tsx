@@ -41,28 +41,10 @@ export default async function WhatsAppPage() {
   return (
     <div className="ruby-screen">
       <PageHead
-        eyebrow="Recepcionista"
-        title="WhatsApp"
-        sub="Conversaciones de Ruby con tus clientes · y un simulador para probarla"
+        eyebrow="Ruby"
+        title="Conversaciones"
+        sub={`${conversations.length} ${conversations.length === 1 ? "chat" : "chats"}${conversations.filter((c) => c.unread > 0).length ? ` · ${conversations.filter((c) => c.unread > 0).length} con mensajes sin leer` : ""} · y un simulador para probar a Ruby`}
       />
-
-      {canConnect && (
-        <div className="ruby-wa-connect">
-        <WhatsAppConnect
-          technical={session.role === "admin"}
-          webhookUrl={webhookUrl}
-          initial={{
-            waDisplayPhone: tenant.waDisplayPhone,
-            waPhoneNumberId: tenant.waPhoneNumberId || "",
-            waVerifyToken: tenant.waVerifyToken,
-            hasToken: !!tenant.waAccessToken,
-            hasSecret: !!tenant.waAppSecret,
-            waConnected: tenant.waConnected,
-            waDriver: tenant.waDriver,
-          }}
-        />
-        </div>
-      )}
 
       <div className="ruby-grid ruby-grid-12">
         <section className="ruby-card ruby-col-5">
@@ -106,6 +88,28 @@ export default async function WhatsAppPage() {
         <section className="ruby-col-7" style={{ display: "flex", flexDirection: "column" }}>
           <Simulator shopName={tenant.name} personas={personas} />
         </section>
+      </div>
+
+      <div className="ruby-wa-tech">
+{canConnect && (
+          <div className="ruby-wa-connect">
+          <WhatsAppConnect
+            technical={session.role === "admin"}
+            webhookUrl={webhookUrl}
+            initial={{
+              waDisplayPhone: tenant.waDisplayPhone,
+              waPhoneNumberId: tenant.waPhoneNumberId || "",
+              waVerifyToken: tenant.waVerifyToken,
+              hasToken: !!tenant.waAccessToken,
+              hasSecret: !!tenant.waAppSecret,
+              waConnected: tenant.waConnected,
+              waDriver: tenant.waDriver,
+            }}
+          />
+          </div>
+        )}
+  
+  
       </div>
     </div>
   );
