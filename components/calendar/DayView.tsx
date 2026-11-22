@@ -149,7 +149,7 @@ export default function DayView({
               {c.events.map((e) => (
                 <Link
                   key={e.id}
-                  href={`/dashboard/clients/${e.clientId}`}
+                  href={`/dashboard/bookings/${e.id}`}
                   className={`ruby-day-evt is-${e.status} ${e.fromWaitlist ? "is-recovered" : ""}`}
                   style={{ top: top(e.startMin), height: height(e.startMin, e.endMin), ["--evtc" as string]: operationalColor(c.barber.color) } as React.CSSProperties}
                   title={`${hhmm(e.startMin)}–${hhmm(e.endMin)} · ${e.clientName} · ${e.service} · ${STATUS_LABEL[e.status] ?? e.status}`}

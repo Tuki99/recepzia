@@ -1,5 +1,6 @@
 "use client";
-
+// Nueva cita (v4): servicio → con quién → cuándo → para quién, todo con
+// toques. Los huecos se buscan solos al cambiar cualquier dato.
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
@@ -13,10 +14,17 @@ interface Bar { id: string; name: string; color: string; serviceIds: string[] }
  * agenda: el formulario busca los huecos de ese día y deja marcado ese. */
 interface Initial { serviceId?: string; barberId?: string; clientId?: string; clientName?: string; date?: string; time?: string }
 
+const DOW = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export default function NewBookingForm({ services, barbers, initial, staffLabel = "Barbero" }: { services: Svc[]; barbers: Bar[]; initial?: Initial; staffLabel?: string }) {
   const router = useRouter();
   const today = new Date();
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const todayStr = ymd(today);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+    return { ymd: ymd(d), top: i === 0 ? "Hoy" : i === 1 ? "Mañana" : DOW[d.getDay()], num: d.getDate() };
+  });
 
   const [serviceId, setServiceId] = useState(initial?.serviceId || services[0]?.id || "");
   const [barberId, setBarberId] = useState(initial?.barberId || "");
@@ -29,26 +37,21 @@ export default function NewBookingForm({ services, barbers, initial, staffLabel 
   const [note, setNote] = useState("");
   const [loading, startLoad] = useTransition();
   const [saving, startSave] = useTransition();
-  const [searched, setSearched] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const prefill = useRef<string | null>(initial?.date && initial?.time ? initial.time : null);
 
   const eligibleBarbers = barbers.filter((b) => !serviceId || b.serviceIds.includes(serviceId));
   const svc = services.find((s) => s.id === serviceId);
-  const invalidateSlots = () => {
-    setSearched(false);
-    setSlots([]);
-    setChosen(null);
-  };
+  const effectiveBarber = barberId || eligibleBarbers[0]?.id || "";
+  const barberName = (id: string) => barbers.find((b) => b.id === id)?.name.split(" ")[0] ?? "";
 
-  const search = () =>
+  // Huecos: se buscan solos al cambiar servicio, profesional o día.
+  useEffect(() => {
+    if (!serviceId || !effectiveBarber) { setSlots([]); return; }
+    setChosen(null);
     startLoad(async () => {
-      setSearched(true);
-      setChosen(null);
-      const bId = barberId || eligibleBarbers[0]?.id;
-      if (!bId) { setSlots([]); return; }
-      const res = await getSlots(bId, serviceId, new Date(date + "T12:00:00").toISOString());
+      const res = await getSlots(effectiveBarber, serviceId, new Date(date + "T12:00:00").toISOString());
       setSlots(res);
-      // Desde un hueco de la agenda: dejar marcada esa hora si sigue libre
       const wanted = prefill.current;
       prefill.current = null;
       if (wanted) {
@@ -56,107 +59,104 @@ export default function NewBookingForm({ services, barbers, initial, staffLabel 
         if (hit) setChosen(hit.iso);
       }
     });
-
-  // Llegada desde un hueco libre de la agenda: buscar ya los huecos de ese día.
-  const prefill = useRef<string | null>(initial?.date && initial?.time ? initial.time : null);
-  useEffect(() => {
-    if (prefill.current && serviceId) search();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [serviceId, effectiveBarber, date]);
 
   const submit = () =>
     startSave(async () => {
       setMsg(null);
-      if (!chosen) { setMsg("Elige un hueco"); return; }
-      if (!clientId && (!name.trim() || !phone.trim())) { setMsg("Nombre y teléfono del cliente"); return; }
-      const bId = barberId || eligibleBarbers[0]?.id;
+      if (!chosen) { setMsg("Elige una hora"); return; }
+      if (!clientId && (!name.trim() || !phone.trim())) { setMsg("Falta el nombre o el teléfono del cliente"); return; }
       const res = await createBooking({
         clientId,
         clientName: clientId ? undefined : name,
         clientPhone: clientId ? undefined : phone,
-        barberId: bId,
+        barberId: effectiveBarber,
         serviceId,
         startIso: chosen,
         note,
       });
-      if (!res.ok) { setMsg(res.error || "Error"); return; }
-      router.push("/dashboard/bookings?range=upcoming");
+      if (!res.ok) { setMsg(res.error || "No se pudo reservar"); return; }
+      router.push(`/dashboard/calendar?view=day&date=${date}`);
       router.refresh();
     });
 
+  const chosenLabel = chosen ? new Date(chosen).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : null;
+
   return (
-    <div className="ruby-grid ruby-grid-12">
-      <section className="ruby-card ruby-col-7">
-        <div className="ruby-card-head"><h2 className="ruby-card-title">1 · Servicio y {staffLabel.toLowerCase()}</h2></div>
-        <div className="ruby-settings-grid">
-          <div className="ruby-field">
-            <label>Servicio</label>
-            <select className="ruby-input" value={serviceId} onChange={(e) => { setServiceId(e.target.value); setBarberId(""); invalidateSlots(); }}>
-              {services.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.durationMin}min · €{eur(s.priceCents)}</option>)}
-            </select>
-          </div>
-          <div className="ruby-field">
-            <label>{staffLabel}</label>
-            <select className="ruby-input" value={barberId} onChange={(e) => { setBarberId(e.target.value); invalidateSlots(); }}>
-              <option value="">Primero libre</option>
-              {eligibleBarbers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-            </select>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "end" }}>
-            <div className="ruby-field" style={{ margin: 0 }}>
-              <label>Día</label>
-              <input className="ruby-input" type="date" value={date} min={todayStr} onChange={(e) => { setDate(e.target.value); invalidateSlots(); }} />
-            </div>
-            <button className="ruby-btn ruby-btn-secondary" onClick={search} disabled={loading}>
-              <Icon name="search" size={15} /> {loading ? "Buscando…" : "Buscar huecos"}
+    <div className="nb">
+      <section className="nb-step">
+        <h2 className="nb-q">¿Qué servicio?</h2>
+        <div className="nb-chips">
+          {services.map((s) => (
+            <button key={s.id} type="button" className={`nb-chip nb-chip-svc ${s.id === serviceId ? "is-on" : ""}`} aria-pressed={s.id === serviceId}
+              onClick={() => { setServiceId(s.id); if (barberId && !barbers.find((b) => b.id === barberId)?.serviceIds.includes(s.id)) setBarberId(""); }}>
+              <span className="nb-chip-t">{s.name}</span>
+              <span className="nb-chip-s">{s.durationMin} min · {eur(s.priceCents)} €</span>
             </button>
-          </div>
+          ))}
         </div>
+      </section>
 
-        {searched && (
-          <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 11, color: "var(--fg-2)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10 }}>
-              {slots.length ? "Huecos disponibles" : "Sin huecos ese día"}
-            </div>
-            <div className="ruby-slot-grid">
-              {slots.map((s) => (
-                <button key={s.iso} className={`ruby-slot ${chosen === s.iso ? "is-sel" : ""}`} onClick={() => setChosen(s.iso)}>
-                  {s.label}
-                </button>
-              ))}
-            </div>
+      <section className="nb-step">
+        <h2 className="nb-q">¿Con quién?</h2>
+        <div className="nb-chips">
+          <button type="button" className={`nb-chip ${!barberId ? "is-on" : ""}`} aria-pressed={!barberId} onClick={() => setBarberId("")}>El primero libre</button>
+          {eligibleBarbers.map((b) => (
+            <button key={b.id} type="button" className={`nb-chip ${b.id === barberId ? "is-on" : ""}`} aria-pressed={b.id === barberId} onClick={() => setBarberId(b.id)}>{b.name.split(" ")[0]}</button>
+          ))}
+        </div>
+      </section>
+
+      <section className="nb-step">
+        <h2 className="nb-q">¿Cuándo?</h2>
+        <div className="nb-days">
+          {days.map((d) => (
+            <button key={d.ymd} type="button" className={`nb-day ${d.ymd === date ? "is-on" : ""}`} aria-pressed={d.ymd === date} onClick={() => setDate(d.ymd)}>
+              <span className="nb-day-t">{d.top}</span>
+              <span className="nb-day-n">{d.num}</span>
+            </button>
+          ))}
+          <label className="nb-day nb-day-pick" aria-label="Elegir otra fecha">
+            <Icon name="calendar" size={20} />
+            <input type="date" value={date} min={todayStr} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          </label>
+        </div>
+        <div className="nb-slots-k">{loading ? "Buscando huecos…" : slots.length ? `Huecos libres de ${svc?.durationMin ?? ""} min${barberId ? ` con ${barberName(barberId)}` : ""}` : "No quedan huecos ese día: prueba otro día o con otra persona."}</div>
+        {slots.length > 0 && (
+          <div className="nb-slots">
+            {slots.map((s) => (
+              <button key={s.iso} type="button" className={`nb-slot ${chosen === s.iso ? "is-on" : ""}`} aria-pressed={chosen === s.iso} onClick={() => setChosen(s.iso)}>{s.label}</button>
+            ))}
           </div>
         )}
       </section>
 
-      <section className="ruby-card ruby-col-5">
-        <div className="ruby-card-head"><h2 className="ruby-card-title">2 · Cliente</h2></div>
-        <div className="ruby-settings-grid">
-          <div className="ruby-field"><label>Nombre</label><input className="ruby-input" placeholder="Nombre del cliente" value={name} readOnly={!!clientId} onChange={(e) => setName(e.target.value)} /></div>
+      <section className="nb-step">
+        <h2 className="nb-q">¿Para quién?</h2>
+        <div className="nb-fields">
+          <div className="ruby-field"><label htmlFor="nb-name">Nombre</label><input id="nb-name" className="ruby-input" placeholder="Nombre y apellido" value={name} readOnly={!!clientId} onChange={(e) => setName(e.target.value)} autoComplete="off" /></div>
           {clientId ? (
-            <div className="ruby-muted-note">Cliente identificado desde la lista de espera; el teléfono no se envía a este formulario.</div>
+            <p className="nb-note">Cliente de la lista de espera: ya tenemos su teléfono.</p>
           ) : (
-            <div className="ruby-field"><label>Teléfono</label><input className="ruby-input" placeholder="+34…" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+            <div className="ruby-field"><label htmlFor="nb-phone">Teléfono</label><input id="nb-phone" className="ruby-input" inputMode="tel" placeholder="+34 600 000 000" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="off" /></div>
           )}
-          <div className="ruby-field"><label>Nota (opcional)</label><input className="ruby-input" placeholder="Ej.: quiere el degradado más alto" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} /></div>
+          <div className="ruby-field"><label htmlFor="nb-notes">Nota (opcional)</label><input id="nb-notes" className="ruby-input" placeholder="Ej.: degradado más alto" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} /></div>
         </div>
-
-        {svc && chosen && (
-          <div className="ruby-recovery" style={{ marginTop: 8, border: "1px solid var(--border-gold)", background: "linear-gradient(135deg, var(--gold-soft), transparent), var(--bg-1)" }}>
-            <div className="ruby-recovery-ic" style={{ background: "var(--gold)", color: "#1a1206" }}><Icon name="check" size={20} stroke={2.2} /></div>
-            <div className="ruby-recovery-txt">
-              <h4>{svc.name} · €{eur(svc.priceCents)}</h4>
-              <p>{new Date(chosen).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
-            </div>
-          </div>
-        )}
-
-        {msg && <div className="ruby-auth-error" style={{ marginTop: 12 }}><Icon name="x" size={14} />{msg}</div>}
-
-        <button className="ruby-btn ruby-btn-primary" style={{ width: "100%", justifyContent: "center", marginTop: 16 }} onClick={submit} disabled={saving}>
-          {saving ? "Reservando…" : "Confirmar reserva"}
-        </button>
       </section>
+
+      <div className="nb-footer">
+        {msg && <div className="nb-msg" role="alert"><Icon name="x" size={14} /> {msg}</div>}
+        <div className="nb-sum">
+          {chosen && svc ? (
+            <span><strong>{svc.name}</strong> · {chosenLabel}{barberId ? ` · ${barberName(barberId)}` : ""}</span>
+          ) : (
+            <span>Elige servicio, día y hora</span>
+          )}
+        </div>
+        <button type="button" className="ruby-btn ruby-btn-primary nb-submit" onClick={submit} disabled={saving || !chosen}>
+          {saving ? "Reservando…" : "Reservar cita"}
+        </button>
+      </div>
     </div>
   );
 }

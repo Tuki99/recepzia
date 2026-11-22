@@ -94,7 +94,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
     <div className={`hoy-row ${faded ? "is-faded" : ""}`}>
       <span className="hoy-row-time ruby-num">{fmtTime(b.startAt)}</span>
       <span className="hoy-row-bar" style={{ background: operationalColor(b.barber.color) }} />
-      <Link href={`/dashboard/clients/${b.clientId}`} className="hoy-row-main">
+      <Link href={`/dashboard/bookings/${b.id}`} className="hoy-row-main">
         <span className="hoy-row-name">{b.client.name}{b.client.vip ? " ★" : ""}</span>
         <span className="hoy-row-meta">{b.service.name} · {b.barber.name.split(" ")[0]}{b.source === "whatsapp" ? " · por Ruby" : ""}</span>
       </Link>
@@ -112,7 +112,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
       <div className="hoy-head">
         <div>
           <p className="hoy-date">{dateLabel} · {tenant.name}</p>
-          <h1 className="ruby-page-title">{isToday ? (isBarber ? "Mi día" : "Hoy") : `Agenda del ${dateLabel}`}</h1>
+          <h1 className={`ruby-page-title ${isToday ? "is-today" : ""}`}>{isToday ? (isBarber ? "Mi día" : "Hoy") : `Agenda del ${dateLabel}`}</h1>
           <p className="hoy-summary">{summary}</p>
         </div>
         <div className="hoy-daynav">
@@ -138,7 +138,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
                 <span className="hoy-k">En la silla · {fmtTime(inChair.startAt)}–{fmtTime(inChair.endAt)}</span>
                 <span className="hoy-now-left">quedan {minsLeft} min</span>
               </div>
-              <Link href={`/dashboard/clients/${inChair.clientId}`} className="hoy-now-name">{inChair.client.name}{inChair.client.vip ? " ★" : ""}</Link>
+              <Link href={`/dashboard/bookings/${inChair.id}`} className="hoy-now-name">{inChair.client.name}{inChair.client.vip ? " ★" : ""}</Link>
               <span className="hoy-now-meta">{visitLine(inChair)} · con {inChair.barber.name.split(" ")[0]}</span>
               <QuickStatus bookingId={inChair.id} clientName={inChair.client.name.split(" ")[0]} status={inChair.status} size="lg" doneLabel="Terminada" />
             </section>
@@ -150,7 +150,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
                 <span className="hoy-k">{minsTo <= 60 ? `En ${Math.max(minsTo, 1)} min` : "Siguiente"} · {fmtTime(nextUp.startAt)}</span>
                 <Badge status={nextUp.status as BookingStatus} size="sm" />
               </div>
-              <Link href={`/dashboard/clients/${nextUp.clientId}`} className="hoy-next-name">{nextUp.client.name}{nextUp.client.vip ? " ★" : ""}</Link>
+              <Link href={`/dashboard/bookings/${nextUp.id}`} className="hoy-next-name">{nextUp.client.name}{nextUp.client.vip ? " ★" : ""}</Link>
               <span className="hoy-next-meta">{visitLine(nextUp)} · con {nextUp.barber.name.split(" ")[0]}</span>
               {minsTo <= 15 && <QuickStatus bookingId={nextUp.id} clientName={nextUp.client.name.split(" ")[0]} status={nextUp.status} size="lg" doneLabel="Ha venido" />}
             </section>

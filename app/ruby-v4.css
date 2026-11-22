@@ -240,3 +240,107 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .ruby-qs-lg .ruby-qs-btn.is-ok { background: var(--ink-800); color: #FBF6EC; border-color: var(--ink-800); }
 .hoy-now .ruby-qs-lg .ruby-qs-btn.is-ok { background: var(--brass-500); color: var(--ink-900); border-color: var(--brass-500); }
 .hoy-now .ruby-qs-lg .ruby-qs-btn.is-no { background: transparent; color: #FBF6EC; border-color: #4A6B8E; }
+
+/* =========================================================
+   Ficha de cita (v4)
+   ========================================================= */
+.bk { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.bk-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--ruby); text-decoration: none; align-self: flex-start; }
+.bk-card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-card); }
+.bk-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bk-when { font-size: 14px; font-weight: 700; color: var(--fg-2); }
+.bk-name { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.08; letter-spacing: -0.012em; }
+.bk-svc { margin: -6px 0 0; font-size: 16px; color: var(--fg-1); }
+.bk-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bk-contact .ruby-btn { justify-content: center; min-height: 48px; }
+.bk-phone { font-weight: 700; color: var(--fg-2); }
+.bk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+.bk-stats > div { background: var(--bg-2); border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bk-stat-v { font-family: var(--font-display); font-weight: 600; font-size: 22px; }
+.bk-stat-l { font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.bk-notes { background: var(--bg-2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
+.bk-notes p { margin: 0; }
+.bk-history { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--fg-1); }
+.bk-history-k { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
+.bk-link { font-weight: 700; color: var(--ruby); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; }
+.bk-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bk-act { min-height: 54px; border-radius: 16px; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border); background: var(--bg-1); color: var(--fg-0); }
+.bk-act.is-primary { background: var(--ink-800); border-color: var(--ink-800); color: #FBF6EC; }
+.bk-act.is-danger { color: var(--danger); }
+.bk-act.is-soft { background: var(--bg-3); border-color: transparent; font-weight: 700; min-height: 48px; }
+.bk-act.is-wide { grid-column: 1 / -1; }
+.bk-act:disabled { opacity: .55; }
+.bk-hint { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 13px; color: var(--fg-2); }
+@media (max-width: 767px) {
+  .bk-actions { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); background: var(--bg-0); padding: 10px 0 4px; }
+}
+
+/* =========================================================
+   Nueva cita (v4)
+   ========================================================= */
+.nb { max-width: 760px; display: flex; flex-direction: column; gap: 22px; padding-bottom: 8px; }
+.nb-step { display: flex; flex-direction: column; gap: 10px; }
+.nb-q { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 22px; }
+.nb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.nb-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-1); font-size: 15px; font-weight: 600; color: var(--fg-0); }
+.nb-chip.is-on { background: var(--ink-800); border-color: var(--ink-800); color: #FBF6EC; }
+.nb-chip-svc { border-radius: 14px; padding: 8px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; }
+.nb-chip-t { font-weight: 700; }
+.nb-chip-s { font-size: 13px; font-weight: 500; color: var(--fg-2); }
+.nb-chip.is-on .nb-chip-s { color: #C6D4E2; }
+.nb-days { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.nb-day { min-height: 58px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--fg-0); position: relative; }
+.nb-day-t { font-size: 11px; font-weight: 700; color: var(--fg-2); }
+.nb-day-n { font-size: 18px; font-weight: 800; }
+.nb-day.is-on { background: var(--ink-800); border-color: var(--ink-800); color: #FBF6EC; }
+.nb-day.is-on .nb-day-t { color: #C6D4E2; }
+.nb-day-pick { cursor: pointer; color: var(--ruby); }
+.nb-day-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+@media (max-width: 520px) { .nb-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.nb-slots-k { font-size: 14px; font-weight: 700; color: var(--fg-2); }
+.nb-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.nb-slot { min-height: 48px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-1); font-size: 16px; font-weight: 700; color: var(--fg-0); font-variant-numeric: tabular-nums; }
+.nb-slot.is-on { border: 2px solid var(--ink-800); background: var(--status-info-soft); color: var(--ink-800); font-weight: 800; }
+.nb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+.nb-note { margin: 0; font-size: 14px; color: var(--fg-2); align-self: center; }
+.nb-footer {
+  position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, transparent, var(--bg-0) 18px);
+}
+@media (max-width: 767px) { .nb-footer { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } }
+.nb-sum { font-size: 15px; color: var(--fg-1); }
+.nb-submit { min-height: 56px; font-size: 17px; justify-content: center; width: 100%; border-radius: 16px; }
+.nb-submit:disabled { opacity: .5; }
+.nb-msg { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-weight: 700; font-size: 14px; }
+
+/* =========================================================
+   Agenda del día (v4): tira de días, filtro por barbero, cerrado
+   ========================================================= */
+.ag-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.ag-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ag-title { margin: 0; }
+.ag-sub { margin: 2px 0 0; color: var(--fg-2); font-size: 15px; }
+.ag-nav { display: flex; gap: 6px; align-items: center; }
+.ag-nav .ruby-btn { min-width: 44px; justify-content: center; }
+.ag-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg-3); }
+.ag-seg a { min-height: 36px; padding: 0 14px; border-radius: 9px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--fg-2); text-decoration: none; }
+.ag-seg a.is-on { background: var(--bg-1); color: var(--fg-0); font-weight: 800; box-shadow: var(--shadow-xs); }
+.ag-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ag-day { min-height: 58px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--fg-0); }
+.ag-day-t { font-size: 11px; font-weight: 700; color: var(--fg-2); text-transform: uppercase; }
+.ag-day-n { font-size: 18px; font-weight: 800; width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; }
+.ag-day.is-today .ag-day-n { box-shadow: inset 0 0 0 2px var(--brass-600); }
+.ag-day.is-on .ag-day-n { background: var(--ink-800); color: #FBF6EC; box-shadow: none; }
+.ag-day-dots { height: 4px; display: flex; gap: 2px; }
+.ag-day-dots i { width: 4px; height: 4px; border-radius: 999px; background: var(--brass-600); }
+.ag-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ag-chips::-webkit-scrollbar { display: none; }
+.ag-chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-1); display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--fg-0); text-decoration: none; }
+.ag-chip i { width: 10px; height: 10px; border-radius: 999px; }
+.ag-chip.is-on { background: var(--ink-800); border-color: var(--ink-800); color: #FBF6EC; }
+.ag-closed { padding: 40px 20px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.ag-closed-t { font-family: var(--font-display); font-weight: 600; font-size: 24px; }
+.ag-closed-s { color: var(--fg-2); }
+
+/* Hoy: en el móvil el título ya está en la barra superior */
+@media (max-width: 767px) { .hoy-head .ruby-page-title.is-today { display: none; } .hoy-head .hoy-summary { margin-top: 0; font-size: 16px; color: var(--fg-1); font-weight: 600; } }

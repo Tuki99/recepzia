@@ -20,7 +20,7 @@ type ViewKey = (typeof VIEWS)[number]["key"];
 
 const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string }> }) {
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string; barber?: string }> }) {
   const { session, db, tenant } = await requireTenantContext();
   const role = session.role as Role;
   const isBarber = role === "barber";
@@ -34,7 +34,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const href = (v: ViewKey, d: string) => `/dashboard/calendar?view=${v}&date=${d}`;
 
   if (view === "day") {
-    return <DayPage anchor={anchor} todayYmd={todayYmd} href={href} />;
+    return <DayPage anchor={anchor} todayYmd={todayYmd} href={href} barberSel={sp.barber} />;
   }
 
   // Rango de días visibles según la vista
@@ -178,7 +178,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 }
 
 /** Vista Día: columnas por profesional con citas, huecos libres y ofertas de Ruby. */
-async function DayPage({ anchor, todayYmd, href }: { anchor: string; todayYmd: string; href: (v: ViewKey, d: string) => string }) {
+async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; todayYmd: string; href: (v: ViewKey, d: string) => string; barberSel?: string }) {
   const { session, db, tenant } = await requireTenantContext();
   const role = session.role as Role;
   const perms = tenantPerms(tenant, role);
@@ -188,7 +188,9 @@ async function DayPage({ anchor, todayYmd, href }: { anchor: string; todayYmd: s
   const { start, end } = dayBoundsTz(anchor, tz);
   const dow = new Date(anchor + "T12:00:00Z").getUTCDay();
 
-  const [barbers, bookings, exceptions, offers] = await Promise.all([
+  const weekMonday = mondayOfYmd(anchor);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDaysYmd(weekMonday, i));
+  const [barbers, bookings, exceptions, offers, weekBookings] = await Promise.all([
     db.barber.findMany({
       where: { active: true, ...(ownOnly ? { id: session.barberId || "__sin_vincular__" } : {}) },
       orderBy: { sortOrder: "asc" },
@@ -206,7 +208,17 @@ async function DayPage({ anchor, todayYmd, href }: { anchor: string; todayYmd: s
           where: { status: "offered", offeredBookingSlot: { gte: start, lt: end } },
           include: { client: { select: { name: true } } },
         }),
+    db.booking.findMany({
+      where: {
+        startAt: { gte: dayBoundsTz(weekDays[0], tz).start, lt: dayBoundsTz(weekDays[6], tz).end },
+        status: { not: "cancelled" },
+        ...(ownOnly ? { barberId: session.barberId || "__sin_vincular__" } : {}),
+      },
+      select: { startAt: true },
+    }),
   ]);
+  const perDay = new Map<string, number>();
+  for (const w of weekBookings) { const k = ymdInTz(w.startAt, tz); perDay.set(k, (perDay.get(k) ?? 0) + 1); }
 
   const minOf = (d: Date) => Math.round(hourInTz(d, tz) * 60);
   const columns: DayColumn[] = barbers.map((b) => {
@@ -253,40 +265,66 @@ async function DayPage({ anchor, todayYmd, href }: { anchor: string; todayYmd: s
   const recovered = bookings.filter((b) => b.fromWaitlist).length;
   const seesMoney = !isBarber || tenant.barberSeesRevenue;
 
+  const shown = barberSel && columns.some((c) => c.barber.id === barberSel) ? columns.filter((c) => c.barber.id === barberSel) : columns;
+  const closed = columns.length > 0 && columns.every((c) => c.offNote) && total === 0;
+  const dayHref = (d: string) => `/dashboard/calendar?view=day&date=${d}${barberSel ? `&barber=${barberSel}` : ""}`;
+
   return (
     <div className="ruby-screen">
-      <PageHead
-        eyebrow={anchor === todayYmd ? "Agenda · hoy" : "Agenda"}
-        title={title.charAt(0).toUpperCase() + title.slice(1)}
-        sub={total === 0 ? "Sin citas este día" : `${total} ${total === 1 ? "cita" : "citas"}${recovered ? ` · ${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por Ruby` : ""}`}
-      />
-
-      <div className="ruby-filters">
-        <div className="ruby-filter-group">
-          <div className="ruby-segmented ruby-segmented-sm">
-            {VIEWS.map((v) => (
-              <Link key={v.key} href={href(v.key, anchor)} className={v.key === "day" ? "is-active" : ""}>
-                {v.label}
+      <div className="ag-head">
+        <div className="ag-row">
+          <div>
+            <h1 className="ruby-page-title ag-title">{title.charAt(0).toUpperCase() + title.slice(1)}</h1>
+            <p className="ag-sub">{total === 0 ? (closed ? "Cerrado" : "Sin citas este día") : `${total} ${total === 1 ? "cita" : "citas"}${recovered ? ` · ${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por Ruby` : ""}`}</p>
+          </div>
+          <div className="ag-nav">
+            <div className="ag-seg" role="group" aria-label="Vista">
+              <Link href={href("day", anchor)} className="is-on" aria-current="page">Día</Link>
+              <Link href={href("week", anchor)}>Semana</Link>
+              <Link href={href("month", anchor)}>Mes</Link>
+            </div>
+            <Link href={dayHref(addDaysYmd(anchor, -7))} className="ruby-btn ruby-btn-secondary" aria-label="Semana anterior"><Icon name="chevronL" size={16} /></Link>
+            {anchor !== todayYmd && <Link href={dayHref(todayYmd)} className="ruby-btn ruby-btn-secondary">Hoy</Link>}
+            <Link href={dayHref(addDaysYmd(anchor, 7))} className="ruby-btn ruby-btn-secondary" aria-label="Semana siguiente"><Icon name="chevronR" size={16} /></Link>
+          </div>
+        </div>
+        <nav className="ag-week" aria-label="Días de la semana">
+          {weekDays.map((d) => {
+            const dd = new Date(d + "T12:00:00Z");
+            const n = perDay.get(d) ?? 0;
+            return (
+              <Link key={d} href={dayHref(d)} className={`ag-day ${d === anchor ? "is-on" : ""} ${d === todayYmd ? "is-today" : ""}`} aria-current={d === anchor ? "date" : undefined} aria-label={`${WEEKDAYS[dd.getUTCDay()]} ${dd.getUTCDate()}: ${n} ${n === 1 ? "cita" : "citas"}`}>
+                <span className="ag-day-t">{WEEKDAYS_ABBR[dd.getUTCDay()]}</span>
+                <span className="ag-day-n">{dd.getUTCDate()}</span>
+                <span className="ag-day-dots">{Array.from({ length: Math.min(3, Math.ceil(n / 8)) }, (_, i) => <i key={i} />)}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        {columns.length > 1 && (
+          <nav className="ag-chips" aria-label="Filtrar por profesional">
+            <Link href={`/dashboard/calendar?view=day&date=${anchor}`} className={`ag-chip ${!barberSel ? "is-on" : ""}`}>Todos</Link>
+            {columns.map((c) => (
+              <Link key={c.barber.id} href={`/dashboard/calendar?view=day&date=${anchor}&barber=${c.barber.id}`} className={`ag-chip ${barberSel === c.barber.id ? "is-on" : ""}`}>
+                <i style={{ background: operationalColor(c.barber.color) }} />{c.barber.name.split(" ")[0]}
               </Link>
             ))}
-          </div>
-        </div>
-        <div className="ruby-filter-group ruby-filter-group-end">
-          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <Link href={href("day", addDaysYmd(anchor, -1))} className="ruby-btn ruby-btn-ghost ruby-btn-sm" aria-label="Día anterior">◀</Link>
-            {anchor !== todayYmd && <Link href={href("day", todayYmd)} className="ruby-btn ruby-btn-ghost ruby-btn-sm">Hoy</Link>}
-            <Link href={href("day", addDaysYmd(anchor, 1))} className="ruby-btn ruby-btn-ghost ruby-btn-sm" aria-label="Día siguiente">▶</Link>
-          </div>
-        </div>
+          </nav>
+        )}
       </div>
 
       <section className="ruby-card ruby-day-card">
         {columns.length === 0 ? (
           <EmptyState compact image={null} icon="team" title="Sin profesionales activos">
-            Da de alta a tu equipo en Negocio → Barberos para ver su agenda.
+            Da de alta a tu equipo en Gestión → Barberos y servicios para ver su agenda.
           </EmptyState>
+        ) : closed ? (
+          <div className="ag-closed">
+            <span className="ag-closed-t">Cerrado</span>
+            <span className="ag-closed-s">Nadie trabaja este día. Elige otro en la tira de arriba.</span>
+          </div>
         ) : (
-          <DayView ymd={anchor} startMin={startMin} endMin={endMin} nowMin={nowMin} columns={columns} canCreate={perms.canCreateBookings} seesMoney={seesMoney} />
+          <DayView ymd={anchor} startMin={startMin} endMin={endMin} nowMin={nowMin} columns={shown} canCreate={perms.canCreateBookings} seesMoney={seesMoney} />
         )}
         <div className="ruby-day-legend">
           <span><i className="is-confirmed" /> Confirmada</span>
