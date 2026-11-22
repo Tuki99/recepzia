@@ -54,7 +54,9 @@ async function seedTenant(t: TenantSeed, hash: string) {
       ]),
       reminderHours: JSON.stringify([24, 2]),
       waVerifyToken: `ruby-verify-${t.slug}`,
-      mrrCents: 9900, status: "active",
+      // Datos de ejemplo: nacen "en prueba" y a precio de plan Ruby, para que
+      // nunca inflen el MRR del panel de administración.
+      mrrCents: 4900, status: "trial",
     },
   });
   const tid = tenant.id;

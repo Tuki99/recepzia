@@ -27,8 +27,13 @@ export default async function AdminPage() {
   const cnt = (g: { tenantId: string | null; _count: number }[], id: string) => g.find((x) => x.tenantId === id)?._count || 0;
   const waSet = new Set(waG.map((w) => w.id));
 
+  // Solo las cuentas "active" pagan: en prueba, pausadas y bajas no suman MRR.
   const active = tenants.filter((t) => t.status === "active").length;
+  const inTrial = tenants.filter((t) => t.status === "trial").length;
+  const live = tenants.filter((t) => t.status !== "churned");
+  const churned = tenants.filter((t) => t.status === "churned");
   const mrr = tenants.reduce((s, t) => s + (t.status === "active" ? t.mrrCents : 0), 0);
+  const MRR_LABEL: Record<string, string> = { trial: "En prueba", paused: "Pausada", churned: "De baja" };
   const bookings30 = bookG.reduce((s, g) => s + g._count, 0);
   const recovered30 = recovG.reduce((s, g) => s + g._count, 0);
   const recoveredEur30 = recovG.reduce((s, g) => s + (g._sum.priceCents ?? 0), 0);
@@ -47,15 +52,26 @@ export default async function AdminPage() {
       />
 
       <div className="ruby-grid ruby-grid-4 ruby-stagger">
-        <StatTile label="Cuentas activas" value={active} icon="server" accent="ruby" deltaLabel={`de ${tenants.length}`} />
+        <StatTile label="Cuentas de pago" value={active} icon="server" accent="ruby" deltaLabel={`${inTrial} en prueba${churned.length ? ` · ${churned.length} de baja` : ""}`} />
         <StatTile label="MRR" value={`€${eur(mrr)}`} icon="money" accent="gold" deltaLabel="recurrente / mes" />
         <StatTile label="Citas (30 días)" value={bookings30} icon="calendar" accent="violet" />
         <StatTile label="Recuperado por Ruby" value={`€${Math.round(recoveredEur30 / 100)}`} icon="sparkle" accent="success" deltaLabel={`${recovered30} huecos en 30 días`} />
       </div>
 
-      <div className="ruby-fleet-grid">
-        {tenants.map((t) => {
+      <div className="ruby-fleet-grid">{live.map(renderTenant)}</div>
+
+      {churned.length > 0 && (
+        <details style={{ marginTop: 24 }}>
+          <summary style={{ cursor: "pointer", color: "var(--fg-2)", fontSize: 14 }}>Cuentas de baja ({churned.length})</summary>
+          <div className="ruby-fleet-grid" style={{ marginTop: 12, opacity: 0.75 }}>{churned.map(renderTenant)}</div>
+        </details>
+      )}
+    </div>
+  );
+
+  function renderTenant(t: (typeof tenants)[number]) {
           const badge = STATUS_BADGE[t.status] || STATUS_BADGE.active;
+          const paying = t.status === "active";
           return (
             <div key={t.id} className="ruby-tenant">
               <div className="ruby-tenant-head">
@@ -69,7 +85,10 @@ export default async function AdminPage() {
               <div className="ruby-tenant-stats">
                 <div className="ruby-tenant-stat"><div className="ruby-tenant-stat-v">{cnt(bookG, t.id)}</div><div className="ruby-tenant-stat-l">Citas 30d</div></div>
                 <div className="ruby-tenant-stat"><div className="ruby-tenant-stat-v is-gold">{cnt(recovG, t.id)}</div><div className="ruby-tenant-stat-l">Recuperadas</div></div>
-                <div className="ruby-tenant-stat"><div className="ruby-tenant-stat-v">€{eur(t.mrrCents)}</div><div className="ruby-tenant-stat-l">MRR</div></div>
+                <div className="ruby-tenant-stat" title={paying ? undefined : `Pagará €${eur(t.mrrCents)}/mes al pasar a activa`}>
+                  <div className="ruby-tenant-stat-v">{paying ? `€${eur(t.mrrCents)}` : "—"}</div>
+                  <div className="ruby-tenant-stat-l">{paying ? "MRR" : MRR_LABEL[t.status] ?? "Sin cobro"}</div>
+                </div>
               </div>
               <form action={enterTenant.bind(null, t.id)} style={{ marginTop: 12 }}>
                 <button type="submit" className="ruby-btn ruby-btn-secondary" style={{ width: "100%", justifyContent: "center" }}>
@@ -84,8 +103,5 @@ export default async function AdminPage() {
               </form>
             </div>
           );
-        })}
-      </div>
-    </div>
-  );
+  }
 }
