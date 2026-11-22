@@ -12,6 +12,17 @@ import { getBotTools, type BotToolCtx } from "./agent-tools";
 import { checkBudget, recordUsage } from "./spend";
 
 /** Proveedor del BOT (independiente de LLM_PROVIDER, que es del dashboard). */
+
+/** Modelo del bot para un negocio: el «en prueba» si el negocio está en la
+ * lista de prueba (Ajustes del administrador); si no, el general. Así un
+ * modelo nuevo se valida en la demo sin tocar a los clientes reales. */
+export function botModelFor(slug: string): string {
+  const testModel = settingSync("ai.bot.testModel");
+  const testSlugs = (settingSync("ai.bot.testTenants") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (testModel && testSlugs.includes(slug)) return testModel;
+  return settingSync("ai.bot.model") || "claude-haiku-4-5-20251001";
+}
+
 export function botProviderEnabled(): Provider | null {
   const p = (settingSync("ai.bot.provider") || "").toLowerCase();
   if (p !== "openai" && p !== "ollama" && p !== "anthropic") return null;
@@ -76,7 +87,7 @@ export async function tryAgentTurn(args: {
       tools: getBotTools({ allowAbuseBlock: tenant.autoBlockAbuse }),
       ctx,
       provider,
-      model: settingSync("ai.bot.model") || "claude-haiku-4-5-20251001",
+      model: botModelFor(tenant.slug),
       maxTokens: 500,
       maxSteps: 5,
       promptCache: provider === "anthropic",

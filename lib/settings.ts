@@ -8,6 +8,9 @@ import { encryptSecret, decryptSecret } from "./crypto";
 export const SETTING_ENV: Record<string, string> = {
   "ai.bot.provider": "RUBY_BOT_PROVIDER",
   "ai.bot.model": "RUBY_BOT_MODEL",
+  // Probar un modelo nuevo solo en algunos negocios (slugs separados por comas)
+  "ai.bot.testModel": "RUBY_BOT_TEST_MODEL",
+  "ai.bot.testTenants": "RUBY_BOT_TEST_TENANTS",
   "ai.assistant.provider": "LLM_PROVIDER",
   "ai.assistant.model": "RUBY_ASSISTANT_MODEL",
   "ai.bot.dailyLimit": "RUBY_BOT_DAILY_LIMIT",
