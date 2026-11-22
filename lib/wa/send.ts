@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { tenantDb } from "../tenant-db";
 import { decryptSecret } from "../crypto";
+import { toWhatsAppFormat } from "./format";
 
 function isUniqueViolation(e: unknown): boolean {
   return e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
@@ -140,6 +141,8 @@ export async function sendWa(
 ) {
   const db = tenantDb(tenantId);
   const conv = await getOrCreateConversation(tenantId, phone, opts.clientId);
+  // Lo que se envía y lo que se guarda es lo mismo, ya en formato WhatsApp.
+  body = toWhatsAppFormat(body);
 
   // Kill-switch por-tenant: mismo criterio que dispatchSend, comprobado AQUÍ
   // también para que un tenant pausado/de baja no genere un WaMessage 'out'
