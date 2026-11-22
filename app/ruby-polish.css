@@ -1119,3 +1119,24 @@ a.ruby-day-free:hover .ruby-day-free-cta, a.ruby-day-free:focus-visible .ruby-da
 .ruby-filters-more > summary::after { content: "▾"; color: var(--fg-2); transition: transform .15s ease; }
 .ruby-filters-more[open] > summary::after { transform: rotate(180deg); }
 .ruby-filters-more > .ruby-filters { padding: 0 12px 12px; border: 0; background: transparent; }
+
+/* --- Asistente: tarjetas de propuesta (Ruby propone, el dueño confirma) --- */
+.ruby-ai-proposal {
+  margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+  border: 1.5px solid var(--gold); background: var(--bg-1);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ruby-ai-proposal-k { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+.ruby-ai-proposal-title { font-weight: 600; color: var(--fg-0); }
+.ruby-ai-proposal-lines { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; }
+.ruby-ai-proposal-lines > div { display: contents; }
+.ruby-ai-proposal-lines dt { color: var(--fg-2); }
+.ruby-ai-proposal-lines dd { margin: 0; color: var(--fg-0); overflow-wrap: anywhere; }
+.ruby-ai-proposal-msg { font-size: 12.5px; color: var(--fg-1); white-space: pre-line; }
+.ruby-ai-proposal-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.ruby-ai-proposal.is-done { border-color: var(--success, #2f7d5b); }
+.ruby-ai-proposal.is-done .ruby-ai-proposal-k { color: var(--success, #2f7d5b); }
+.ruby-ai-proposal.is-failed { border-color: var(--danger, #b84a4a); }
+.ruby-ai-proposal.is-failed .ruby-ai-proposal-k { color: var(--danger, #b84a4a); }
+.ruby-ai-proposal.is-discarded { border-style: dashed; border-color: var(--border); opacity: .65; }
+.ruby-ai-proposal.is-discarded .ruby-ai-proposal-k { color: var(--fg-2); }

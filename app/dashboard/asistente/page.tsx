@@ -35,7 +35,7 @@ export default async function AsistentePage() {
       <PageHead
         eyebrow={isBarber ? "Tu jornada" : "Inteligencia"}
         title={isBarber ? "Asistente de jornada" : "Asistente"}
-        sub={isBarber ? "Tu agenda, huecos, servicios y clientes propios · consulta segura" : "Consulta datos del negocio en tiempo real · sin ejecutar cambios"}
+        sub={isBarber ? "Tu agenda, huecos, servicios y clientes propios · consulta segura" : "Pregúntale por tu negocio o pídele cambios: te los propone y tú confirmas"}
       />
       <AssistantChat
         shopName={tenant.name}

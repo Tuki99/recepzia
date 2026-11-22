@@ -1,11 +1,23 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
 import { renderRichText } from "@/lib/richtext";
 
 type Provider = "openai" | "ollama" | "anthropic";
 interface ProviderInfo { id: Provider; label: string; ready: boolean }
+
+/** Cambio propuesto por Ruby: no se aplica hasta pulsar «Confirmar». */
+interface Proposal {
+  token: string;
+  tool: string;
+  title: string;
+  lines: [string, string][];
+  expiresAt: string;
+  state?: "pending" | "running" | "done" | "failed" | "discarded";
+  message?: string;
+}
 
 interface Msg {
   role: "user" | "assistant";
@@ -13,6 +25,7 @@ interface Msg {
   usedTools?: string[];
   provider?: string;
   degraded?: boolean;
+  proposals?: Proposal[];
 }
 
 const TOOL_LABEL: Record<string, string> = {
@@ -43,6 +56,33 @@ export default function AssistantChat({
   const [voiceOk, setVoiceOk] = useState(false);
   const chatRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<unknown>(null);
+  const router = useRouter();
+
+  const setProposal = (mi: number, pi: number, patch: Partial<Proposal>) =>
+    setMsgs((all) => all.map((m, i) => (i !== mi || !m.proposals ? m : { ...m, proposals: m.proposals.map((p, j) => (j === pi ? { ...p, ...patch } : p)) })));
+
+  /** El usuario confirma: el servidor verifica la firma y ejecuta exactamente eso. */
+  async function confirmProposal(mi: number, pi: number, p: Proposal) {
+    if (new Date(p.expiresAt).getTime() < Date.now()) {
+      setProposal(mi, pi, { state: "failed", message: "Ha caducado. Pídeselo de nuevo a Ruby." });
+      return;
+    }
+    setProposal(mi, pi, { state: "running" });
+    try {
+      const res = await fetch("/api/assistant/execute", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: p.token }) });
+      const data = await res.json();
+      if (data.ok) {
+        setProposal(mi, pi, { state: "done", message: data.message });
+        // Que Ruby sepa en los siguientes mensajes que esto ya se hizo
+        setMsgs((all) => all.map((m, i) => (i === mi ? { ...m, content: `${m.content}\n\n(Confirmado y hecho: ${p.title}.)` } : m)));
+        router.refresh();
+      } else {
+        setProposal(mi, pi, { state: "failed", message: [data.error, data.detail].filter(Boolean).join("\n") || "No se pudo completar." });
+      }
+    } catch {
+      setProposal(mi, pi, { state: "failed", message: "Error de conexión. No sabemos si se aplicó: revisa la agenda antes de repetir." });
+    }
+  }
 
   const scroll = () => requestAnimationFrame(() => { if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight; });
   useEffect(() => { scroll(); }, [msgs, loading]);
@@ -55,7 +95,7 @@ export default function AssistantChat({
 
   const SUGERENCIAS = mode === "barber"
     ? ["¿Qué tengo hoy?", "¿Quién es mi siguiente cliente?", "¿Qué huecos tengo mañana para un corte?", "¿Qué servicios realizo?", "¿Cuál es mi horario esta semana?", "Resume mi actividad esta semana"]
-    : ["¿Cómo va el día de hoy?", "¿Qué huecos quedan mañana?", "¿Cuál es la ocupación de esta semana?", "¿Qué clientes tienen próxima cita?", "¿Qué servicio se reserva más este mes?", "¿Cómo está la lista de espera?"];
+    : ["¿Cómo va el día de hoy?", "¿Qué huecos quedan mañana?", "¿Cómo está la lista de espera?", "Pon libre a un barbero el próximo lunes", "Mueve una cita de mañana a otra hora", "Sube el precio del corte a 16 €"];
 
   async function send(text: string) {
     const q = text.trim();
@@ -76,7 +116,10 @@ export default function AssistantChat({
         : data.error === "rate-limited"
           ? "Has hecho varias consultas seguidas. Espera un minuto y vuelve a intentarlo."
           : "No he podido responder ahora mismo. Inténtalo de nuevo.";
-      setMsgs((m) => [...m, { role: "assistant", content: data.answer || fallback, usedTools: data.usedTools, provider: data.provider, degraded: data.degraded }]);
+      setMsgs((m) => [...m, {
+        role: "assistant", content: data.answer || fallback, usedTools: data.usedTools, provider: data.provider, degraded: data.degraded,
+        proposals: Array.isArray(data.proposals) ? data.proposals.map((p: Proposal) => ({ ...p, state: "pending" as const })) : undefined,
+      }]);
     } catch {
       setMsgs((m) => [...m, { role: "assistant", content: "Error de conexión. Inténtalo de nuevo." }]);
     } finally {
@@ -119,7 +162,7 @@ export default function AssistantChat({
         <div className="ruby-ai-heading">
           <span className="ruby-ai-head-label">{mode === "barber" ? "Asistente de jornada" : "Asistente del negocio"}</span>
           <span id="assistant-help" className="ruby-ai-head-help">
-            {mode === "barber" ? `Solo tus datos de trabajo${barberName ? ` · ${barberName}` : ""}` : "Consulta segura · no ejecuta cambios"}
+            {mode === "barber" ? `Solo tus datos de trabajo${barberName ? ` · ${barberName}` : ""}` : "Pregunta o pide cambios · nada se aplica sin tu confirmación"}
           </span>
         </div>
         {allowProviderSelection && providers.filter((p) => p.ready).length > 1 ? (
@@ -132,7 +175,7 @@ export default function AssistantChat({
             </select>
           </>
         ) : (
-          <span className="ruby-ai-readonly"><Icon name="shield" size={12} /> Solo consulta</span>
+          <span className="ruby-ai-readonly"><Icon name="shield" size={12} /> {mode === "barber" ? "Solo consulta" : "Cambios con confirmación"}</span>
         )}
       </div>
 
@@ -160,6 +203,32 @@ export default function AssistantChat({
                   {allowProviderSelection && m.provider && <span className="ruby-ai-tool" style={{ marginLeft: "auto" }}>{m.provider}</span>}
                 </div>
               )}
+              {m.proposals?.map((p, j) => (
+                <div key={p.token} className={`ruby-ai-proposal is-${p.state ?? "pending"}`} role="group" aria-label={`Propuesta: ${p.title}`}>
+                  <div className="ruby-ai-proposal-k">
+                    {p.state === "done" ? "Hecho" : p.state === "failed" ? "No se pudo" : p.state === "discarded" ? "Descartado" : "Propuesta · falta tu confirmación"}
+                  </div>
+                  <div className="ruby-ai-proposal-title">{p.title}</div>
+                  {p.lines.length > 0 && (
+                    <dl className="ruby-ai-proposal-lines">
+                      {p.lines.map(([k, v], n) => (
+                        <div key={n}><dt>{k}</dt><dd>{v}</dd></div>
+                      ))}
+                    </dl>
+                  )}
+                  {p.message && <div className="ruby-ai-proposal-msg">{p.message}</div>}
+                  {(p.state === "pending" || p.state === "running") && (
+                    <div className="ruby-ai-proposal-actions">
+                      <button type="button" className="ruby-btn ruby-btn-primary ruby-btn-sm" disabled={p.state === "running"} onClick={() => confirmProposal(i, j, p)}>
+                        <Icon name="check" size={14} /> {p.state === "running" ? "Aplicando…" : "Confirmar"}
+                      </button>
+                      <button type="button" className="ruby-btn ruby-btn-ghost ruby-btn-sm" disabled={p.state === "running"} onClick={() => setProposal(i, j, { state: "discarded" })}>
+                        Descartar
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         ))}

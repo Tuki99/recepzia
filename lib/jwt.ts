@@ -53,3 +53,37 @@ export async function decodeSession(token: string): Promise<SessionClaims | null
 export const SESSION_COOKIE = "ruby_session";
 // Cookie con el tenant activo cuando el admin entra a un panel concreto.
 export const ACTIVE_TENANT_COOKIE = "ruby_tenant";
+
+// ── Propuestas de acción del asistente (propuesta → confirmación → ejecución) ──
+// Firmadas con el mismo secreto pero con otra audiencia: un token de sesión no
+// sirve como propuesta ni al revés. Caducan pronto y van ligadas al negocio y
+// al usuario que las vio; el servidor ejecuta SOLO lo que dice el token.
+const ACTION_AUD = "ruby-ai-action";
+
+export interface ActionClaims {
+  t: string; // tenantId
+  u: string; // userId (session.sub)
+  tool: string;
+  args: Record<string, unknown>;
+  n: string; // nonce de un solo uso
+}
+
+export async function signActionProposal(claims: ActionClaims, ttlSec = 600): Promise<string> {
+  return new SignJWT({ ...claims })
+    .setProtectedHeader({ alg: "HS256" })
+    .setAudience(ACTION_AUD)
+    .setIssuedAt()
+    .setExpirationTime(`${ttlSec}s`)
+    .sign(secret());
+}
+
+export async function verifyActionProposal(token: string): Promise<ActionClaims | null> {
+  try {
+    const { payload } = await jwtVerify(token, secret(), { audience: ACTION_AUD });
+    const p = payload as unknown as ActionClaims;
+    if (typeof p.t !== "string" || typeof p.u !== "string" || typeof p.tool !== "string" || typeof p.n !== "string" || typeof p.args !== "object" || !p.args) return null;
+    return { t: p.t, u: p.u, tool: p.tool, args: p.args, n: p.n };
+  } catch {
+    return null;
+  }
+}

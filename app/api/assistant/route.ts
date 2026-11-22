@@ -68,6 +68,7 @@ export async function POST(req: Request) {
         actor: session.email,
         tenantId,
         tenantName: tenant.name,
+        userId: session.sub,
         db: tenantDb(tenantId),
         barberId: role === "barber" ? session.barberId : null,
         barberName,
