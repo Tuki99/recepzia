@@ -1140,3 +1140,9 @@ a.ruby-day-free:hover .ruby-day-free-cta, a.ruby-day-free:focus-visible .ruby-da
 .ruby-ai-proposal.is-failed .ruby-ai-proposal-k { color: var(--danger, #b84a4a); }
 .ruby-ai-proposal.is-discarded { border-style: dashed; border-color: var(--border); opacity: .65; }
 .ruby-ai-proposal.is-discarded .ruby-ai-proposal-k { color: var(--fg-2); }
+
+/* Aviso de periodo de prueba (panel del dueño) */
+.ruby-trial-banner { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: space-between; padding: 10px 14px; margin: 0 0 14px; border-radius: 12px; font-size: 14px; border: 1px solid var(--border); background: color-mix(in srgb, var(--gold, #B07A2A) 10%, var(--surface, #fff)); }
+.ruby-trial-banner.is-warn { background: color-mix(in srgb, #D98E04 16%, var(--surface, #fff)); border-color: color-mix(in srgb, #D98E04 45%, var(--border)); }
+.ruby-trial-banner.is-over { background: color-mix(in srgb, var(--danger, #B23A3A) 12%, var(--surface, #fff)); border-color: color-mix(in srgb, var(--danger, #B23A3A) 45%, var(--border)); }
+.ruby-trial-contact { font-weight: 600; white-space: nowrap; }

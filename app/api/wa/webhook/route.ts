@@ -3,7 +3,8 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { handleIncomingMessage } from "@/lib/bot/engine";
 import { failUndeliveredOffer } from "@/lib/waitlist";
-import { extractIncomingText, type MetaIncomingMessage } from "@/lib/wa/parseIncoming";
+import { extractIncomingText, extractIncomingMedia, type MetaIncomingMessage } from "@/lib/wa/parseIncoming";
+import { handleIncomingMedia } from "@/lib/bot/media";
 import { decryptSecret } from "@/lib/crypto";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 
@@ -90,7 +91,18 @@ export async function POST(req: Request) {
           // interactivas (botón/lista) a texto plano — antes solo se leía
           // m.type==="text", así que un tap en un botón se perdía en silencio.
           const text = extractIncomingText(m);
-          if (!text) continue;
+          if (!text) {
+            // Nota de voz, foto, vídeo o documento: antes se descartaban y el
+            // cliente se quedaba sin respuesta.
+            const media = extractIncomingMedia(m);
+            if (!media) continue;
+            try {
+              await handleIncomingMedia(tenant.id, m.from, media, { waMessageId: m.id });
+            } catch (e) {
+              console.error(`webhook: fallo procesando multimedia ${m.id ?? "(sin id)"} (tenant ${tenant.id})`, e);
+            }
+            continue;
+          }
           // Aislado POR MENSAJE: Meta puede agrupar varios mensajes de
           // distintos clientes (incluso de distintos tenants, en distintos
           // `change`) en un mismo POST. D1 hizo que handleIncomingMessage

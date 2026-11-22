@@ -15,6 +15,8 @@ export const SETTING_ENV: Record<string, string> = {
   "ai.assistant.provider": "LLM_PROVIDER",
   "ai.assistant.model": "RUBY_ASSISTANT_MODEL",
   "ai.bot.dailyLimit": "RUBY_BOT_DAILY_LIMIT",
+  "ai.transcribe.model": "RUBY_TRANSCRIBE_MODEL",
+  "billing.trialDays": "RUBY_TRIAL_DAYS",
   "ai.key.anthropic": "ANTHROPIC_API_KEY",
   "ai.key.openai": "OPENAI_API_KEY",
   "smtp.host": "SMTP_HOST",

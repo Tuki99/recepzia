@@ -32,6 +32,9 @@ interface ShopData {
   digestPhone: string;
   digestHour: number;
   reminderHours: string;
+  weeklyReportEnabled: boolean;
+  reviewEnabled: boolean;
+  reviewUrl: string;
   botName: string;
   botTone: string;
   botGreeting: string;
@@ -186,6 +189,14 @@ export default function SettingsForm({ initial, cuenta }: { initial: ShopData; c
                 <label>Recordatorios de cita (horas antes, separadas por coma)</label>
                 <input className="ruby-input" placeholder="24,2" value={s.reminderHours} onChange={(e) => set("reminderHours", e.target.value)} />
               </div>
+            </div>
+          )}
+          <Toggle on={s.weeklyReportEnabled} onClick={() => set("weeklyReportEnabled", !s.weeklyReportEnabled)} label="Informe semanal" desc="Cada lunes por la mañana: conversaciones que atendió Ruby, citas que cerró, huecos recuperados y facturación de la semana. Llega por correo (y por Telegram si lo tienes vinculado)." />
+          <Toggle on={s.reviewEnabled} onClick={() => set("reviewEnabled", !s.reviewEnabled)} label="Pedir reseña en Google" desc="Hora y media después de una cita completada, Ruby da las gracias al cliente y le deja el enlace para valorarte. Como mucho una vez cada 3 meses por cliente." />
+          {s.reviewEnabled && (
+            <div className="ruby-field" style={{ paddingLeft: 4 }}>
+              <label>Enlace de tu ficha de Google para dejar reseña</label>
+              <input className="ruby-input" value={s.reviewUrl} onChange={(e) => set("reviewUrl", e.target.value)} placeholder="https://g.page/r/…/review" maxLength={300} />
             </div>
           )}
           <Toggle on={s.loyaltyEnabled} onClick={() => set("loyaltyEnabled", !s.loyaltyEnabled)} label="Fidelidad por sellos" desc="Cada visita completada suma un sello. Al llenar la tarjeta, premio. Ruby se lo recuerda al cliente por WhatsApp." />

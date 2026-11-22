@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cleanReviewUrl } from "@/lib/reviews";
 import { prisma } from "@/lib/db";
 import { getTenantContextStrict } from "@/lib/ctx";
 import { hasRole, tenantPerms } from "@/lib/rbac";
@@ -143,6 +144,15 @@ export async function updateTenantSettings(input: unknown) {
     clean.digestHour = Number.isFinite(h) ? Math.max(0, Math.min(23, h)) : 21;
   }
   if (clean.digestPhone !== undefined) clean.digestPhone = String(clean.digestPhone).trim().slice(0, 24);
+  if (clean.reviewUrl !== undefined) {
+    const url = cleanReviewUrl(String(clean.reviewUrl));
+    if (url === null) return { ok: false, error: "Enlace de reseñas: pega el enlace completo de tu ficha de Google (empieza por https://)" };
+    clean.reviewUrl = url;
+  }
+  if (clean.reviewEnabled) {
+    const url = clean.reviewUrl ?? (await prisma.tenant.findUnique({ where: { id: tenantId }, select: { reviewUrl: true } }))?.reviewUrl ?? "";
+    if (!url) return { ok: false, error: "Para pedir reseñas, añade antes el enlace de tu ficha de Google" };
+  }
   await prisma.tenant.update({ where: { id: tenantId }, data: clean });
   await logAudit({ tenantId, actor: session.email, action: "settings.updated", entity: "tenant", entityId: tenantId, summary: "Ajustes actualizados" });
   revalidatePath("/dashboard/settings");

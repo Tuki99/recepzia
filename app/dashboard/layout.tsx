@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import Shell from "@/components/layout/Shell";
 import { FeedbackProvider } from "@/components/ui/feedback";
 import type { Role } from "@/lib/constants";
+import { trialBanner } from "@/lib/trial";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { session, tenant, db } = await requireTenantContext();
@@ -26,6 +27,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     tenant.vertical
   );
 
+  const banner = session.role === "barber" ? null : trialBanner(tenant);
+
   return (
     <Shell
       shopName={tenant.name}
@@ -36,6 +39,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
       showNotifications={seesBusinessNotifications}
       tz={tenant.timezone}
     >
+      {banner && (
+        <div className={`ruby-trial-banner is-${banner.tone}`} role="status">
+          <span>{banner.text}</span>
+          <span className="ruby-trial-contact">hola@recepzia.com · 611 43 91 61</span>
+        </div>
+      )}
       <FeedbackProvider>{children}</FeedbackProvider>
     </Shell>
   );

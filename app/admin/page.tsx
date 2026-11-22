@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/ctx";
+import { trialDaysLeft } from "@/lib/trial";
 import { prisma } from "@/lib/db";
 import Link from "next/link";
 import { PageHead, StatTile, Icon } from "@/components/ui";
@@ -34,6 +35,7 @@ export default async function AdminPage() {
   const churned = tenants.filter((t) => t.status === "churned");
   const mrr = tenants.reduce((s, t) => s + (t.status === "active" ? t.mrrCents : 0), 0);
   const MRR_LABEL: Record<string, string> = { trial: "En prueba", paused: "Pausada", churned: "De baja" };
+  const trialLabel = (d: Date) => { const left = trialDaysLeft(d); return left < 0 ? "Prueba vencida" : left === 0 ? "Prueba: acaba hoy" : `Prueba: ${left} d`; };
   const bookings30 = bookG.reduce((s, g) => s + g._count, 0);
   const recovered30 = recovG.reduce((s, g) => s + g._count, 0);
   const recoveredEur30 = recovG.reduce((s, g) => s + (g._sum.priceCents ?? 0), 0);
@@ -87,7 +89,7 @@ export default async function AdminPage() {
                 <div className="ruby-tenant-stat"><div className="ruby-tenant-stat-v is-gold">{cnt(recovG, t.id)}</div><div className="ruby-tenant-stat-l">Recuperadas</div></div>
                 <div className="ruby-tenant-stat" title={paying ? undefined : `Pagará €${eur(t.mrrCents)}/mes al pasar a activa`}>
                   <div className="ruby-tenant-stat-v">{paying ? `€${eur(t.mrrCents)}` : "—"}</div>
-                  <div className="ruby-tenant-stat-l">{paying ? "MRR" : MRR_LABEL[t.status] ?? "Sin cobro"}</div>
+                  <div className="ruby-tenant-stat-l">{paying ? "MRR" : t.status === "trial" && t.trialEndsAt ? trialLabel(t.trialEndsAt) : MRR_LABEL[t.status] ?? "Sin cobro"}</div>
                 </div>
               </div>
               <form action={enterTenant.bind(null, t.id)} style={{ marginTop: 12 }}>

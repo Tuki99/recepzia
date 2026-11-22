@@ -3,6 +3,8 @@
 // dueño con contraseña generada que se devuelve UNA sola vez (nunca se
 // persiste en claro ni se loguea).
 import "server-only";
+import { trialEndFrom } from "./trial";
+import { dayBoundsTz } from "./dates";
 import crypto from "node:crypto";
 import { prisma } from "./db";
 import { hashPassword } from "./auth";
@@ -75,6 +77,7 @@ export async function createTenantFull(input: NewTenantInput): Promise<NewTenant
         address: (input.address || "").trim().slice(0, 120),
         phone: (input.phone || "").trim().slice(0, 24),
         status: "trial",
+        trialEndsAt: trialEndFrom(),
         vertical: input.vertical && input.vertical in VERTICALS ? input.vertical : "barberia",
         plan: "ruby",
         mrrCents: 4900,
@@ -135,7 +138,9 @@ export interface TenantPatch {
   mrrCents?: number;
   status?: string;
   botDailyLimit?: number | null;
-  templates?: string; // JSON {offer,digest,reminder}
+  templates?: string; // JSON {offer,digest,reminder,review}
+  /** YYYY-MM-DD (fin del día, hora de Madrid) o null para quitarla. */
+  trialEndsAt?: string | null;
 }
 
 const PLANS = new Set(["ruby", "ruby_pro"]);
@@ -176,6 +181,15 @@ export async function updateTenantAdminCore(tenantId: string, patch: TenantPatch
     } catch {
       return { ok: false, error: "Plantillas: JSON no válido" };
     }
+  }
+  if (patch.trialEndsAt !== undefined) {
+    if (patch.trialEndsAt === null || patch.trialEndsAt === "") {
+      data.trialEndsAt = null;
+    } else {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(patch.trialEndsAt)) return { ok: false, error: "Fecha de fin de prueba no válida" };
+      data.trialEndsAt = new Date(dayBoundsTz(patch.trialEndsAt, "Europe/Madrid").end.getTime() - 1);
+    }
+    data.trialNotified = false; // nueva fecha: volver a avisar cuando venza
   }
   if (Object.keys(data).length === 0) return { ok: true };
   await prisma.tenant.update({ where: { id: tenantId }, data });

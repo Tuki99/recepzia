@@ -8,6 +8,9 @@ import { logAudit } from "./audit";
 import { expireStaleOffers } from "./waitlist";
 import { accrueVisit } from "./loyalty";
 import { runDailyDigest } from "./digest";
+import { runWeeklyReport } from "./weekly";
+import { runReviewRequests } from "./reviews";
+import { runTrialChecks } from "./trial";
 import { parseReminderHours } from "./tenant";
 import { fmtTime, fmtDateShort, WEEKDAYS } from "./constants";
 
@@ -153,6 +156,10 @@ export async function runCronOnce(now: Date = new Date()): Promise<CronRunSummar
     await runDailyDigest(db, tenant, now).catch((e) => {
       console.error(`cron: fallo en runDailyDigest para tenant ${tenant.id}`, e);
     });
+    // Informe semanal (lunes por la mañana)
+    await runWeeklyReport(db, tenant, now).catch((e) => {
+      console.error(`cron: fallo en runWeeklyReport para tenant ${tenant.id}`, e);
+    });
     offersExpired += waitlistStats.expired;
     offersReoffered += waitlistStats.reoffered;
 
@@ -166,7 +173,14 @@ export async function runCronOnce(now: Date = new Date()): Promise<CronRunSummar
       console.error(`cron: fallo en closePastBookings para tenant ${tenant.id}`, e);
       return 0;
     });
+
+    await runReviewRequests(db, tenant, now).catch((e) => {
+      console.error(`cron: fallo en runReviewRequests para tenant ${tenant.id}`, e);
+    });
   }
+
+  // Pruebas vencidas: aviso al admin, una vez por barbería.
+  await runTrialChecks(now).catch((e) => console.error("cron: fallo en runTrialChecks", e));
 
   await logAudit({
     tenantId: null, actor: "cron", action: "cron.run",

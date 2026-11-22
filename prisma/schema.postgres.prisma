@@ -67,6 +67,15 @@ model Tenant {
   digestPhone   String  @default("")
   digestHour    Int     @default(21)
   lastDigestDay String  @default("")
+  // Informe semanal (lunes): YYYY-MM-DD del último envío
+  weeklyReportEnabled Boolean @default(true)
+  lastWeeklyReport    String  @default("")
+  // Petición de reseña en Google tras la cita
+  reviewEnabled Boolean @default(false)
+  reviewUrl     String  @default("")
+  // Periodo de prueba
+  trialEndsAt   DateTime?
+  trialNotified Boolean   @default(false)
 
   // --- WhatsApp propio de cada barbería (enrutado del bot por número) ---
   waPhoneNumberId String? @unique   // phone_number_id de Meta → identifica el tenant en el webhook
@@ -256,6 +265,7 @@ model Client {
   preferredBarber   Barber?  @relation("PreferredBarber", fields: [preferredBarberId], references: [id])
   preferredBarberId String?
   lastVisitAt       DateTime?
+  lastReviewAskAt   DateTime?
   createdAt         DateTime @default(now())
 
   bookings      Booking[]
@@ -288,6 +298,7 @@ model Booking {
   fromWaitlist Boolean @default(false)
   reminded24  Boolean  @default(false)
   reminded2   Boolean  @default(false)
+  reviewRequested Boolean @default(false)
   confirmedAt DateTime?
   cancelledAt DateTime?
   createdAt   DateTime @default(now())

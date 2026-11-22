@@ -51,6 +51,7 @@ export default async function TenantAdminPage({ params }: { params: Promise<{ id
           status: tenant.status,
           botDailyLimit: tenant.botDailyLimit,
           templates: tenant.templates,
+          trialEndsAt: tenant.trialEndsAt ? tenant.trialEndsAt.toISOString().slice(0, 10) : null,
         }}
       />
     </div>

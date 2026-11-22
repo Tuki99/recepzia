@@ -17,6 +17,7 @@ interface TenantData {
   status: string;
   botDailyLimit: number | null;
   templates: string;
+  trialEndsAt: string | null;
 }
 
 export default function TenantAdminControls({ tenant }: { tenant: TenantData }) {
@@ -35,6 +36,8 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
     offer: tpl.offer || "",
     digest: tpl.digest || "",
     reminder: tpl.reminder || "",
+    review: tpl.review || "",
+    trialEndsAt: tenant.trialEndsAt || "",
   });
   const [slugConfirm, setSlugConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +58,9 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
           ...(f.offer.trim() ? { offer: f.offer.trim() } : {}),
           ...(f.digest.trim() ? { digest: f.digest.trim() } : {}),
           ...(f.reminder.trim() ? { reminder: f.reminder.trim() } : {}),
+          ...(f.review.trim() ? { review: f.review.trim() } : {}),
         }),
+        trialEndsAt: f.trialEndsAt || null,
       });
       if (!res.ok) { setError(res.error); return; }
       toast("Barbería actualizada", { kind: "success" });
@@ -109,6 +114,10 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
             <label>Límite IA diario (vacío = global)</label>
             <input className="ruby-input" type="number" min={0} placeholder="global" value={f.botDailyLimit} onChange={(e) => set("botDailyLimit", e.target.value)} />
           </div>
+          <div className="ruby-field">
+            <label>Fin de la prueba</label>
+            <input className="ruby-input" type="date" value={f.trialEndsAt} onChange={(e) => set("trialEndsAt", e.target.value)} />
+          </div>
         </div>
       </section>
 
@@ -123,6 +132,7 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
           <div className="ruby-field"><label>Oferta de hueco (frío)</label><input className="ruby-input" placeholder="oferta_hueco" value={f.offer} onChange={(e) => set("offer", e.target.value)} /></div>
           <div className="ruby-field"><label>Resumen diario</label><input className="ruby-input" placeholder="resumen_diario" value={f.digest} onChange={(e) => set("digest", e.target.value)} /></div>
           <div className="ruby-field"><label>Recordatorio de cita</label><input className="ruby-input" placeholder="recordatorio_cita" value={f.reminder} onChange={(e) => set("reminder", e.target.value)} /></div>
+          <div className="ruby-field"><label>Petición de reseña</label><input className="ruby-input" placeholder="pedir_resena" value={f.review} onChange={(e) => set("review", e.target.value)} /></div>
         </div>
         {error && <p style={{ color: "var(--danger)", fontSize: 13, marginTop: 8 }}>{error}</p>}
         <div style={{ marginTop: 12 }}>
