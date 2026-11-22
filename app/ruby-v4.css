@@ -417,3 +417,9 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .ruby-stat-value, .ruby-stat-v { font-family: var(--font-display); font-weight: 600; }
 .ruby-negocio-door { min-height: 64px; }
 .ruby-negocio-door-title { font-weight: 800; }
+@media (max-width: 767px) {
+  .cl-tools { flex-direction: column; align-items: stretch; }
+  .cl-filters { mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent); }
+  .cl-filters .cl-pill:last-child { margin-right: 24px; }
+  .cl-sort { align-self: flex-start; }
+}
