@@ -127,15 +127,6 @@ export interface CronRunSummary {
 export async function runCronOnce(now: Date = new Date()): Promise<CronRunSummary> {
   const tenants = await prisma.tenant.findMany({ where: { status: { in: ["active", "trial"] } } });
 
-  // Baileys: tras un reinicio del contenedor las sesiones viven solo en disco —
-  // reconectarlas aquí para que el tenant no quede mudo hasta que alguien
-  // entre al panel. Aislado: un fallo no afecta al resto del cron.
-  const baileysTenants = tenants.filter((t) => t.waDriver === "baileys").map((t) => t.id);
-  if (baileysTenants.length) {
-    const { reconnectPersistedSessions } = await import("./wa/baileys");
-    await reconnectPersistedSessions(baileysTenants).catch((e) => console.error("cron: baileys reconnect", e));
-  }
-
   let remindersSent = 0;
   let offersExpired = 0;
   let offersReoffered = 0;

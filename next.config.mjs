@@ -9,7 +9,7 @@ const nextConfig = {
   // Raíz del proyecto (evita confusión por múltiples lockfiles en directorios padre)
   outputFileTracingRoot: __dirname,
   // El bot y Prisma corren en server; evitamos que el bundler intente empaquetar binarios nativos
-  serverExternalPackages: ["@prisma/client", "bcryptjs", "@whiskeysockets/baileys", "pino", "pino-pretty", "qrcode"],
+  serverExternalPackages: ["@prisma/client", "bcryptjs"],
   eslint: { ignoreDuringBuilds: true },
   typescript: { ignoreBuildErrors: false },
   async headers() {

@@ -1,10 +1,24 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { prisma } from "@/lib/db";
 import { tenantDb } from "@/lib/tenant-db";
 import { closePastBookings, AUTO_COMPLETE_GRACE_MIN } from "@/lib/cron";
 
+// La BD de test es compartida entre ficheros: dejar citas vivas rompe los
+// deleteMany() de servicios/barberos de otros tests (clave foránea).
+const created: string[] = [];
+afterEach(async () => {
+  const where = { tenantId: { in: created.splice(0) } };
+  await prisma.booking.deleteMany({ where });
+  await prisma.auditLog.deleteMany({ where });
+  await prisma.client.deleteMany({ where });
+  await prisma.service.deleteMany({ where });
+  await prisma.barber.deleteMany({ where });
+  await prisma.tenant.deleteMany({ where: { id: where.tenantId } });
+});
+
 async function setup() {
   const t = await prisma.tenant.create({ data: { slug: "close-" + Math.random().toString(36).slice(2), name: "t" } });
+  created.push(t.id);
   const barber = await prisma.barber.create({ data: { tenantId: t.id, name: "Ana" } });
   const service = await prisma.service.create({ data: { tenantId: t.id, name: "Corte", durationMin: 30, priceCents: 1500 } });
   const client = await prisma.client.create({ data: { tenantId: t.id, name: "Cliente", phone: "+34600500001" } });

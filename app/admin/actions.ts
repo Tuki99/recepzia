@@ -26,18 +26,11 @@ export async function enterTenant(tenantId: string): Promise<void> {
 }
 
 /** Kill-switch por barbería desde el orquestador: pausa o reactiva el bot de un
- * tenant entero. `paused` corta inbound (webhook, Baileys) y outbound (dispatchSend). */
+ * tenant entero. `paused` corta inbound (webhook) y outbound (dispatchSend). */
 export async function setTenantStatus(tenantId: string, status: "active" | "paused"): Promise<void> {
   const session = await getValidSession();
   if (!session || session.role !== "admin") return;
   await prisma.tenant.update({ where: { id: tenantId }, data: { status } });
-  if (status === "paused") {
-    // Defensa en profundidad: si el tenant usa Baileys (sesión en memoria), la
-    // desconecta. El check de tenant.status en messages.upsert ya corta el
-    // procesamiento aunque el socket tarde en cerrarse.
-    const { logoutTenant } = await import("@/lib/wa/baileys");
-    await logoutTenant(tenantId).catch(() => {});
-  }
   await logAudit({
     tenantId,
     actor: session.email,

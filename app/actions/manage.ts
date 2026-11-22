@@ -163,7 +163,8 @@ export async function updateTenantWhatsApp(data: {
   const { tenantId, session } = await ownerCtx();
   // Si el token viene vacío, NO lo sobreescribimos (para no borrarlo al editar).
   const patch: Record<string, unknown> = {};
-  if (data.waDriver === "meta" || data.waDriver === "baileys") patch.waDriver = data.waDriver;
+  // Solo la API oficial de Meta (la vía QR no oficial se retiró).
+  if (data.waDriver === "meta") patch.waDriver = data.waDriver;
   if (data.waDisplayPhone !== undefined) patch.waDisplayPhone = data.waDisplayPhone.trim();
   if (data.waPhoneNumberId !== undefined) patch.waPhoneNumberId = data.waPhoneNumberId.trim() || null;
   if (data.waVerifyToken !== undefined) patch.waVerifyToken = data.waVerifyToken.trim();

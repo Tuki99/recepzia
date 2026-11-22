@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
 import { updateTenantWhatsApp } from "@/app/actions/manage";
@@ -26,7 +26,6 @@ function Copy({ value }: { value: string }) {
 
 export default function WhatsAppConnect({ initial, webhookUrl }: { initial: Initial; webhookUrl: string }) {
   const router = useRouter();
-  const [driver, setDriver] = useState(initial.waDriver === "baileys" ? "baileys" : "meta");
   const [open, setOpen] = useState(!initial.waConnected);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -46,50 +45,6 @@ export default function WhatsAppConnect({ initial, webhookUrl }: { initial: Init
     setMsg(null);
     const res = await (await fetch("/api/wa/test", { method: "POST" })).json();
     setMsg({ ok: !!res.ok, text: res.ok ? `Conexión OK · ${res.name || ""} ${res.number || ""}` : `Error: ${res.error}` });
-  });
-
-  // --- Baileys (QR) ---
-  const [bstatus, setBstatus] = useState(initial.waDriver === "baileys" && initial.waConnected ? "connected" : "disconnected");
-  const [qr, setQr] = useState<string | null>(null);
-  const polling = useRef(false);
-
-  async function bcall(action: string) {
-    const r = await fetch("/api/wa/baileys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
-    return r.json();
-  }
-  const polls = useRef(0);
-  async function pollOnce() {
-    const s = await bcall("status");
-    setBstatus(s.status); setQr(s.qr);
-    if (s.status === "connected") { polling.current = false; router.refresh(); return; }
-    // si tras unos intentos sigue desconectado, el handshake falló
-    if (s.status === "disconnected" && ++polls.current > 2) {
-      polling.current = false;
-      setMsg({ ok: false, text: "No se pudo conectar por QR. La librería no oficial es inestable; inténtalo de nuevo o usa Meta." });
-    }
-  }
-  useEffect(() => {
-    if (driver !== "baileys" || !polling.current) return;
-    const id = setInterval(() => { if (polling.current) pollOnce(); else clearInterval(id); }, 2500);
-    return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [driver, bstatus]);
-
-  const connectBaileys = () => start(async () => {
-    setMsg(null);
-    const s = await bcall("connect");
-    setBstatus(s.status); setQr(s.qr);
-    polling.current = true;
-    pollOnce();
-  });
-  const logoutBaileys = () => start(async () => {
-    await bcall("logout"); setBstatus("disconnected"); setQr(null); polling.current = false; router.refresh();
-  });
-
-  const switchDriver = (d: string) => start(async () => {
-    setDriver(d); setMsg(null);
-    await updateTenantWhatsApp({ waDriver: d });
-    router.refresh();
   });
 
   const connected = initial.waConnected;
@@ -114,13 +69,9 @@ export default function WhatsAppConnect({ initial, webhookUrl }: { initial: Init
 
       {open && (
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          {/* Selector de método */}
-          <div className="ruby-segmented" style={{ alignSelf: "flex-start" }}>
-            <button className={driver === "baileys" ? "is-active" : ""} onClick={() => switchDriver("baileys")}>Conexión rápida (QR)</button>
-            <button className={driver === "meta" ? "is-active" : ""} onClick={() => switchDriver("meta")}>Conexión oficial de Meta (te la dejamos montada)</button>
-          </div>
+          <p className="ruby-muted-note" style={{ margin: 0 }}>Conexión oficial de WhatsApp Business (Meta). Te la dejamos montada en la puesta en marcha.</p>
 
-          {driver === "meta" ? (
+          {(
             <>
               <div style={{ background: "var(--bg-2)", border: "1px solid var(--border)", borderRadius: 12, padding: 16 }}>
                 <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--fg-2)", fontWeight: 600, marginBottom: 10 }}>1 · Pega esto en el webhook de Meta</div>
@@ -149,37 +100,6 @@ export default function WhatsAppConnect({ initial, webhookUrl }: { initial: Init
                 <button className="ruby-btn ruby-btn-primary" onClick={saveMeta} disabled={pending}>{pending ? "Guardando…" : "Guardar credenciales"}</button>
                 <button className="ruby-btn ruby-btn-secondary" onClick={testMeta} disabled={pending}>Probar conexión con Meta</button>
               </div>
-            </>
-          ) : (
-            <>
-              <div className="ruby-auth-error" style={{ margin: 0 }}>
-                <Icon name="shield" size={15} />
-                <span><strong>Método no oficial.</strong> Conecta como tu propia cuenta de WhatsApp. Va contra los términos de WhatsApp y hay riesgo de baneo del número. Úsalo bajo tu responsabilidad (recomendado solo para validar un piloto).</span>
-              </div>
-
-              {bstatus === "connected" ? (
-                <div className="ruby-quick-tip" style={{ margin: 0 }}>
-                  <Icon name="check" size={15} /> <span>WhatsApp <strong>conectado por QR</strong>. Ruby ya responde con tu número. Para probarlo, escribe al número desde otro móvil o usa el simulador.</span>
-                </div>
-              ) : bstatus === "qr" && qr ? (
-                <div style={{ textAlign: "center" }}>
-                  <p className="ruby-muted-note" style={{ marginBottom: 12 }}>En tu móvil: WhatsApp → <strong>Dispositivos vinculados</strong> → <strong>Vincular un dispositivo</strong> → escanea:</p>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qr} alt="QR de WhatsApp" width={240} height={240} style={{ borderRadius: 12, background: "#fff", padding: 8 }} />
-                  <p className="ruby-muted-note" style={{ marginTop: 10 }}>Esperando a que escanees…</p>
-                </div>
-              ) : (
-                <div>
-                  <p className="ruby-muted-note" style={{ marginBottom: 12 }}>Pulsa para generar el QR. Lo escaneas con el WhatsApp del número de la barbería y Ruby queda vinculado como dispositivo.</p>
-                  <button className="ruby-btn ruby-btn-primary" onClick={connectBaileys} disabled={pending}>
-                    <Icon name="whatsapp" size={16} /> {bstatus === "connecting" ? "Generando QR…" : "Conectar escaneando QR"}
-                  </button>
-                </div>
-              )}
-
-              {bstatus === "connected" && (
-                <button className="ruby-btn ruby-btn-secondary" style={{ alignSelf: "flex-start" }} onClick={logoutBaileys} disabled={pending}>Desconectar</button>
-              )}
             </>
           )}
 
