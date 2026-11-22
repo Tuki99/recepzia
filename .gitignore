@@ -1,0 +1,43 @@
+# --- deps / build ---
+node_modules
+.next
+out
+build
+dist
+*.tsbuildinfo
+*.log
+npm-debug.log*
+
+# --- secretos: TODOS los .env* menos las plantillas *.example ---
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# --- prisma / sqlite ---
+prisma/dev.db
+prisma/dev.db-journal
+*.db
+*.db-journal
+
+# --- sesiones de WhatsApp Baileys (contienen credenciales de auth) ---
+.wa-sessions
+.wa-sessions/
+
+# --- backups de despliegue / dumps ---
+.bak-crm/
+*.tgz
+*.tar.gz
+*.sql
+# ...pero SÍ versionar los constraints que Prisma no modela (se aplican en el arranque)
+!prisma/constraints.sql
+
+# --- os ---
+.DS_Store
+Thumbs.db
+
+# --- backups cifrados de BD (no versionar dumps) ---
+.backups/
+
+# --- config local de Claude Code ---
+.claude/

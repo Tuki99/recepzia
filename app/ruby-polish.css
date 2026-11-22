@@ -1,0 +1,928 @@
+/*
+ * Capa operativa de Ruby.
+ * Mantiene los componentes y tokens existentes, pero prioriza lectura rápida,
+ * estados claros y uso con una mano por encima de efectos decorativos.
+ */
+
+:root[data-theme] {
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 10px;
+  --bg-glass: rgba(252, 248, 240, 0.94);
+  --shadow-card: 0 1px 2px rgba(15, 34, 51, 0.05);
+  --shadow-pop: 0 10px 28px rgba(15, 34, 51, 0.1);
+}
+
+body::before {
+  background:
+    radial-gradient(720px 420px at 100% -10%, rgba(227, 178, 62, 0.07), transparent 65%),
+    radial-gradient(640px 420px at -10% 110%, rgba(22, 50, 79, 0.04), transparent 65%);
+}
+
+.ruby-content {
+  padding-top: 28px;
+  padding-bottom: 36px;
+}
+
+.ruby-sidebar {
+  width: 256px;
+  background: rgba(252, 248, 240, 0.98);
+}
+
+.ruby-sidebar-brand {
+  padding-top: 20px;
+  padding-bottom: 16px;
+}
+
+.ruby-nav-label {
+  padding-top: 18px;
+  color: var(--fg-2);
+  letter-spacing: 0.12em;
+}
+
+.ruby-nav-item {
+  min-height: 42px;
+  border-radius: var(--radius-sm);
+}
+
+.ruby-nav-item.is-active {
+  background: var(--action-soft);
+}
+
+.ruby-nav-item.is-active::before {
+  left: -12px;
+  height: 26px;
+  background: var(--gold);
+}
+
+.ruby-topbar {
+  min-height: 64px;
+  padding: 12px 32px;
+  background: rgba(252, 248, 240, 0.94);
+}
+
+.ruby-topbar-search {
+  min-height: 40px;
+  max-width: 520px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-1);
+}
+
+.ruby-topbar-search:hover {
+  border-color: var(--border-strong);
+}
+
+.ruby-btn {
+  min-height: 40px;
+  border-radius: var(--radius-pill);
+}
+
+.ruby-btn-sm {
+  min-height: 34px;
+  border-radius: var(--radius-sm);
+}
+
+.ruby-btn-primary {
+  box-shadow: none;
+}
+
+.ruby-btn-primary:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.ruby-btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.ruby-card,
+.ruby-stat,
+.ruby-tenant,
+.ruby-ai {
+  box-shadow: var(--shadow-card);
+}
+
+.ruby-hero {
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(227, 178, 62, 0.14), transparent 58%),
+    linear-gradient(135deg, var(--bg-1), color-mix(in srgb, var(--bg-1) 78%, var(--paper-2)));
+  border-color: var(--border-strong);
+  padding: 26px 28px;
+}
+
+.ruby-hero-title,
+.ruby-page-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.ruby-hero-title {
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.08;
+}
+
+.ruby-hero-stat {
+  border-radius: var(--radius-sm);
+  background: rgba(252, 248, 240, 0.72);
+}
+
+.ruby-stat,
+.ruby-tenant {
+  border-radius: var(--radius);
+}
+
+.ruby-mtopbar-copy {
+  min-width: 0;
+}
+
+.ruby-mtopbar-title {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--fg-0);
+}
+
+.ruby-mtopbar-context {
+  margin-top: 1px;
+  color: var(--fg-2);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+}
+
+.ruby-ai-status {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+  margin: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  font-size: var(--fs-sm);
+}
+
+.ruby-field-help {
+  margin: 4px 0 10px;
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.ruby-color-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ruby-color-option {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.ruby-color-option:hover,
+.ruby-color-option.is-selected {
+  border-color: var(--action);
+  background: var(--action-soft);
+  color: var(--action-ink);
+}
+
+.ruby-color-option:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.ruby-color-swatch {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--ink-900) 20%, transparent);
+  border-radius: 50%;
+}
+
+/* Ficha de profesional: cada dato explica para qué sirve y las credenciales
+ * se gestionan sin adivinar ni salir de la pantalla de equipo. */
+.ruby-staff-form-grid,
+.ruby-credentials-grid,
+.ruby-edit-barber-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ruby-credentials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ruby-edit-barber-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.ruby-field-stack {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.ruby-field-stack > label,
+.ruby-staff-services legend {
+  color: var(--fg-0);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.ruby-field-stack p,
+.ruby-staff-services > p {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.ruby-staff-services {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ruby-staff-services legend { padding: 0 4px; }
+
+.ruby-service-choice {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 7px;
+  color: var(--fg-1);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.ruby-service-choice input,
+.ruby-access-toggle input { accent-color: var(--action); }
+
+.ruby-login-section {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+
+.ruby-login-section h3,
+.ruby-login-form h3 {
+  margin: 0;
+  color: var(--fg-0);
+  font-size: var(--fs-base);
+}
+
+.ruby-edit-barber-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+
+.ruby-edit-barber-form fieldset { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+.ruby-edit-barber-form legend { padding: 0; color: var(--fg-0); font-size: var(--fs-base); font-weight: 700; }
+
+.ruby-password-control {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ruby-password-control .ruby-input { min-width: 0; flex: 1; }
+.ruby-password-control .ruby-btn { flex: 0 0 auto; }
+
+.ruby-access-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.ruby-access-status,
+.ruby-access-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--fg-1);
+  font-size: var(--fs-sm);
+}
+
+.ruby-access-status > div,
+.ruby-access-toggle > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ruby-access-status strong,
+.ruby-access-toggle strong { color: var(--fg-0); }
+.ruby-access-status span:not(.ruby-access-dot),
+.ruby-access-toggle small { color: var(--fg-2); overflow-wrap: anywhere; }
+
+.ruby-access-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-2);
+}
+
+.ruby-access-dot.is-active {
+  border-color: var(--action);
+  background: var(--action);
+  box-shadow: 0 0 0 3px var(--action-soft);
+}
+
+.ruby-access-toggle {
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.ruby-access-toggle input { margin-top: 3px; }
+
+.ruby-login-form {
+  display: grid;
+  gap: 9px;
+  max-width: 520px;
+}
+
+.ruby-login-form-card {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+
+.ruby-login-form p { margin: 0; color: var(--fg-2); font-size: var(--fs-sm); line-height: 1.45; }
+.ruby-form-error { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
+
+/* Equipo: información escaneable primero; edición solo cuando se necesita. */
+.ruby-staff-overview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 16px;
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+}
+
+.ruby-staff-overview span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.ruby-staff-overview b,
+.ruby-staff-card-footer b { color: var(--fg-0); }
+
+.ruby-staff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ruby-staff-card {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+  box-shadow: var(--shadow-card);
+}
+
+.ruby-staff-card.is-inactive { background: color-mix(in srgb, var(--bg-1) 92%, var(--bg-2)); }
+
+.ruby-staff-card-head,
+.ruby-staff-person,
+.ruby-staff-state,
+.ruby-staff-panel-actions,
+.ruby-staff-card-footer {
+  display: flex;
+  align-items: center;
+}
+
+.ruby-staff-card-head { justify-content: space-between; gap: 12px; }
+.ruby-staff-person { min-width: 0; gap: 12px; }
+.ruby-staff-person > div:last-child { min-width: 0; }
+.ruby-staff-person h2 { margin: 0; color: var(--fg-0); font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+.ruby-staff-person p { margin: 3px 0 0; color: var(--fg-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.ruby-staff-state { flex: 0 0 auto; gap: 8px; }
+
+.ruby-staff-state-label {
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--fg-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.ruby-staff-state-label.is-active {
+  border-color: color-mix(in srgb, var(--action) 25%, var(--border));
+  background: var(--action-soft);
+  color: var(--action);
+}
+
+.ruby-staff-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.ruby-staff-summary > div {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+
+.ruby-staff-summary dt { color: var(--fg-2); font-size: var(--fs-xs); }
+.ruby-staff-summary dd { margin: 3px 0 0; color: var(--fg-0); font-size: var(--fs-sm); font-weight: 700; overflow-wrap: anywhere; }
+
+.ruby-staff-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+
+.ruby-staff-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ruby-staff-tabs button:hover { color: var(--fg-0); background: color-mix(in srgb, var(--bg-1) 70%, transparent); }
+.ruby-staff-tabs button.is-active { border-color: var(--border); background: var(--bg-1); color: var(--action); box-shadow: 0 1px 2px rgba(15, 34, 51, 0.06); }
+.ruby-staff-tabs button:focus-visible,
+.ruby-schedule-add:focus-visible,
+.ruby-service-choice:focus-within { outline: 3px solid color-mix(in srgb, var(--action) 36%, transparent); outline-offset: 2px; }
+
+.ruby-staff-panel { display: grid; gap: 12px; min-width: 0; }
+.ruby-staff-panel-copy { display: grid; gap: 3px; }
+.ruby-staff-panel-copy h3 { margin: 0; color: var(--fg-0); font-size: var(--fs-base); }
+.ruby-staff-panel-copy p,
+.ruby-staff-action-form p,
+.ruby-staff-form-intro { margin: 0; color: var(--fg-2); font-size: var(--fs-sm); line-height: 1.45; }
+
+.ruby-staff-services-preview { display: flex; flex-wrap: wrap; gap: 6px; }
+.ruby-staff-empty-inline { color: var(--fg-2); font-size: var(--fs-sm); }
+.ruby-staff-panel-actions { flex-wrap: wrap; gap: 8px; }
+
+.ruby-staff-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ruby-staff-week li {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-2);
+  color: var(--fg-2);
+  text-align: center;
+}
+
+.ruby-staff-week li.is-working { border-color: color-mix(in srgb, var(--action) 24%, var(--border)); background: var(--action-soft); color: var(--action); }
+.ruby-staff-week span { font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.ruby-staff-week strong { color: inherit; font-size: 10px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.ruby-staff-exceptions {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+
+.ruby-staff-exceptions li { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--fg-1); font-size: var(--fs-sm); }
+.ruby-staff-exceptions li > span { min-width: 0; overflow-wrap: anywhere; }
+.ruby-staff-exceptions b { color: var(--fg-0); }
+
+.ruby-staff-card-footer {
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+}
+
+.ruby-staff-action-form,
+.ruby-staff-drawer-form {
+  display: grid;
+  gap: 12px;
+}
+
+.ruby-staff-action-form {
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+
+.ruby-staff-action-form fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.ruby-staff-action-form legend { padding: 0; color: var(--fg-0); font-size: var(--fs-sm); font-weight: 800; }
+.ruby-staff-choice-grid { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.ruby-staff-choice-grid .ruby-service-choice { min-height: 40px; }
+
+.ruby-schedule-form fieldset { gap: 8px; }
+.ruby-schedule-day {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.ruby-schedule-day h4 { margin: 0; color: var(--fg-0); font-size: var(--fs-sm); }
+.ruby-schedule-free { color: var(--fg-2); font-size: var(--fs-sm); }
+.ruby-schedule-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; min-width: 0; }
+.ruby-schedule-range label { display: grid; min-width: 0; gap: 3px; color: var(--fg-2); font-size: var(--fs-xs); }
+.ruby-schedule-range .ruby-input { width: 92px; }
+.ruby-schedule-add { justify-self: start; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 6px 0; border: 0; background: transparent; color: var(--action); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
+
+.ruby-exception-fields { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr); gap: 10px; }
+.ruby-drawer-form-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+
+/* La navegación móvil debe quedar disponible durante toda la jornada. */
+@media (max-width: 720px) {
+  .ruby-mtopbar {
+    min-height: 60px;
+    padding: 8px 12px;
+    background: rgba(252, 248, 240, 0.97);
+  }
+
+  .ruby-mtopbar-l {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .ruby-mtopbar-r {
+    gap: 2px;
+  }
+
+  .ruby-mtab {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-height: 68px;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+    background: rgba(252, 248, 240, 0.98);
+    box-shadow: 0 -8px 24px rgba(15, 34, 51, 0.08);
+  }
+
+  .ruby-mtab-item {
+    min-width: 0;
+    min-height: 52px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .ruby-mtab-item.is-active .ruby-mtab-icon-wrap::after {
+    inset: -7px -10px;
+    border-radius: 10px;
+  }
+
+  .ruby-mtab-indicator {
+    display: none;
+  }
+
+  .ruby-content {
+    padding: 18px 14px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .ruby-screen {
+    gap: 16px;
+  }
+
+  .ruby-page-title {
+    font-size: 28px;
+    line-height: 1.12;
+  }
+
+  .ruby-hero {
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .ruby-hero-eyebrow {
+    letter-spacing: 0.1em;
+  }
+
+  .ruby-hero-title {
+    font-size: 30px;
+  }
+
+  .ruby-hero-sub {
+    font-size: var(--fs-base);
+  }
+
+  .ruby-hero-stat {
+    padding: 14px 16px;
+  }
+
+  .ruby-card,
+  .ruby-tenant {
+    padding: 16px;
+  }
+
+  .ruby-color-options {
+    grid-template-columns: 1fr;
+  }
+
+  .ruby-color-option {
+    min-height: 44px;
+  }
+
+  .ruby-staff-form-grid,
+  .ruby-credentials-grid,
+  .ruby-edit-barber-grid { grid-template-columns: 1fr; }
+  .ruby-staff-services { padding: 14px; }
+  .ruby-service-choice { min-height: 44px; }
+  .ruby-password-control .ruby-btn { min-width: 64px; }
+  .ruby-access-panel { align-items: flex-start; flex-direction: column; }
+  .ruby-access-panel > .ruby-btn, .ruby-access-panel > span { width: 100%; }
+  .ruby-access-panel > span > .ruby-btn { width: 100%; justify-content: center; }
+  .ruby-login-form { max-width: none; }
+
+  .ruby-staff-overview { display: grid; grid-template-columns: 1fr; gap: 4px; margin-bottom: 12px; }
+  .ruby-staff-grid { grid-template-columns: 1fr; gap: 12px; }
+  .ruby-staff-card { gap: 14px; padding: 16px; }
+  .ruby-staff-state-label { display: none; }
+  .ruby-staff-summary { gap: 6px; }
+  .ruby-staff-summary > div { padding: 8px; }
+  .ruby-staff-summary dd { font-size: 12px; }
+  .ruby-staff-tabs button { min-height: 46px; font-size: 12px; }
+  .ruby-staff-panel-actions { display: grid; grid-template-columns: 1fr; }
+  .ruby-staff-panel-actions > * { width: 100%; }
+  .ruby-staff-panel-actions .ruby-btn { width: 100%; justify-content: center; }
+  .ruby-staff-week { gap: 3px; }
+  .ruby-staff-week li { padding: 7px 2px; }
+  .ruby-staff-week strong { font-size: 9px; letter-spacing: -0.03em; }
+  .ruby-staff-card-footer { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .ruby-staff-action-form { padding: 12px; }
+  .ruby-staff-choice-grid { display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .ruby-schedule-day { grid-template-columns: 1fr; align-items: start; gap: 6px; }
+  .ruby-schedule-range { display: grid; grid-template-columns: 1fr 1fr; align-items: end; }
+  .ruby-schedule-range .ruby-input { width: 100%; }
+  .ruby-schedule-range .ruby-btn { grid-column: 1 / -1; width: 100%; justify-content: center; }
+  .ruby-schedule-add { min-height: 44px; }
+  .ruby-exception-fields { grid-template-columns: 1fr; }
+  .ruby-exception-form .ruby-inline-form { display: grid; grid-template-columns: 1fr; }
+  .ruby-exception-form .ruby-inline-form .ruby-btn { width: 100%; justify-content: center; }
+  .ruby-drawer-form-actions { display: grid; grid-template-columns: 1fr; }
+  .ruby-drawer-form-actions .ruby-btn { width: 100%; justify-content: center; }
+
+  /* Área táctil estable: una jornada de mostrador no debe exigir precisión. */
+  .ruby-btn-sm {
+    min-height: 44px;
+  }
+
+  .ruby-toggle {
+    min-width: 48px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .ruby-sim-chip,
+  .ruby-wa-input {
+    min-height: 44px;
+  }
+
+  .ruby-wa-send {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Las categorías son navegación, no un carril que haya que adivinar. */
+  .ruby-settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    overflow: visible;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .ruby-settings-tabs button {
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 5px;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .ruby-ai {
+    /* La barra de navegación móvil es fija: reservarle su altura evita que
+       el campo de texto quede escondido detrás de ella en pantallas cortas. */
+    min-height: 360px;
+    height: calc(100dvh - 274px);
+    max-height: 600px;
+  }
+
+  .ruby-ai-chat {
+    padding: 16px 14px 8px;
+  }
+}
+
+/* La información es el movimiento: la interfaz no debe distraer en mostrador. */
+.ruby-dot,
+.ruby-stagger > *,
+.ruby-wl-row,
+.ruby-conv,
+.ruby-countup,
+.ruby-hero-stat-bar-fill {
+  animation: none !important;
+}
+
+.ruby-empty-img {
+  animation: none;
+}
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  .ruby-topbar-date {
+    display: none;
+  }
+
+  .ruby-content {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+/* Asistente: contexto visible antes de preguntar. El azul operativo comunica
+   consulta segura y evita la falsa promesa de que el chat ejecuta acciones. */
+.ruby-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ruby-ai-heading {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ruby-ai-head-help {
+  overflow: hidden;
+  color: var(--fg-2);
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ruby-ai-readonly {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in oklch, var(--ruby), transparent 75%);
+  border-radius: var(--radius-pill);
+  background: var(--ruby-soft);
+  color: var(--ruby-dark);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ruby-ai-head .ruby-ai-select {
+  min-height: 36px;
+  margin-left: auto;
+}
+
+.ruby-ai-mic:focus-visible,
+.ruby-ai-suggest .ruby-sim-chip:focus-visible,
+.ruby-ai-bar .ruby-btn:focus-visible {
+  outline: 3px solid color-mix(in oklch, var(--ruby), transparent 62%);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .ruby-ai-head {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .ruby-ai-heading {
+    flex: 1;
+  }
+
+  .ruby-ai-head-help {
+    white-space: normal;
+  }
+
+  .ruby-ai-readonly {
+    min-height: 32px;
+    margin-top: 1px;
+  }
+
+  .ruby-ai-suggest {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 10px 14px 12px;
+    scroll-snap-type: x proximity;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .ruby-ai-suggest::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ruby-ai-suggest .ruby-sim-chip {
+    flex: 0 0 auto;
+    max-width: min(78vw, 300px);
+    scroll-snap-align: start;
+    text-align: left;
+  }
+
+  .ruby-ai-bar {
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ruby-ai-bar .ruby-btn,
+  .ruby-ai-mic {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}

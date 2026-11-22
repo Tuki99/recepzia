@@ -1,0 +1,495 @@
+// Ruby — esquema multi-tenant (barbería = Tenant). Aislamiento por tenantId.
+// Dev: SQLite. Producción: schema.postgres.prisma (mismo modelo, provider postgresql).
+// Enums como String (constantes en lib/constants.ts) para paridad SQLite/Postgres.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// =========================================================
+//  Tenant = una barbería. Núcleo del aislamiento.
+// =========================================================
+model Tenant {
+  id            String   @id @default(cuid())
+  name          String   @default("Barbería")
+  vertical      String   @default("barberia") // barberia|peluqueria|estetica|dental|fisio|tatuaje|taller|clinica|otro
+  slug          String   @unique
+  tagline       String   @default("Gestión inteligente")
+  primaryColor  String   @default("#16324F")
+  accentColor   String   @default("#E3B23E")
+  timezone      String   @default("Europe/Madrid")
+  phone         String   @default("")
+  address       String   @default("")
+  city          String   @default("")
+  openingHours  String   @default("[]")
+  slotStepMin   Int      @default(15)
+  reminderHours String   @default("[24,2]")
+  waitlistEnabled   Boolean @default(true)
+  depositEnabled    Boolean @default(false)
+  barberSeesRevenue Boolean @default(false)
+  // Permisos del equipo configurables por el dueño (consumidos vía tenantPerms)
+  barberSeesAllCalendars    Boolean @default(false)
+  barberCanEditClients      Boolean @default(false)
+  barberCanManageOwnSchedule Boolean @default(false)
+  barberCanCreateBookings   Boolean @default(true)
+  barberSeesClientPhones    Boolean @default(true)
+
+  // --- Recepcionista configurable (fase A3) ---
+  botName           String @default("Ruby")
+  botTone           String @default("cercano")  // cercano | formal | neutro
+  botGreeting       String @default("")         // saludo propio; vacío = estándar
+  botPersona        String @default("")         // instrucciones libres del dueño (IA)
+  botSchedule       String @default("")         // JSON [{d,de,a}]; vacío = 24/7
+  botClosedMessage  String @default("")
+  bookingMinLeadMin Int    @default(0)          // antelación mínima de reserva
+  cancelWindowHours Int    @default(0)          // 0 = cancelar siempre
+  offerTtlMin       Int    @default(15)         // validez de la oferta de hueco
+  templates     String   @default("{}")
+
+  // --- Fidelidad "sellos por visitas" (cada N visitas completadas, premio) ---
+  loyaltyEnabled Boolean @default(false)
+  loyaltyTarget  Int     @default(10)
+  loyaltyReward  String  @default("")
+
+  // Bloqueo automático de clientes por faltas de respeto (aviso → bloqueo)
+  autoBlockAbuse Boolean @default(false)
+  telegramChatId   String  @default("") // chat del dueño para avisos por Telegram
+  telegramLinkCode String  @default("") // código efímero de vinculación (t.me/bot?start=CODE)
+  botDailyLimit  Int?    // tope diario de runs IA de ESTE tenant (null = límite global)
+
+  // Resumen diario por WhatsApp al dueño (hora local del tenant)
+  digestEnabled Boolean @default(false)
+  digestPhone   String  @default("")
+  digestHour    Int     @default(21)
+  lastDigestDay String  @default("")
+
+  // --- WhatsApp propio de cada barbería (enrutado del bot por número) ---
+  waPhoneNumberId String? @unique   // phone_number_id de Meta → identifica el tenant en el webhook
+  waDisplayPhone  String  @default("") // número legible (+34…)
+  waAccessToken   String  @default("")
+  waAppSecret     String  @default("")
+  waVerifyToken   String  @default("")
+  waConnected     Boolean @default(false)
+  waDriver        String  @default("meta") // meta (Cloud API) | baileys (QR, no oficial)
+
+  // --- Gestión SaaS (panel orquestador del admin) ---
+  plan     String  @default("ruby") // ruby | ruby_pro
+  status   String  @default("active") // active | trial | paused | churned
+  mrrCents Int     @default(9900)
+
+  botUsage     BotDailyUsage[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastActiveAt DateTime @default(now())
+
+  users         User[]
+  barbers       Barber[]
+  services      Service[]
+  schedules     Schedule[]
+  exceptions    ScheduleException[]
+  clients       Client[]
+  bookings      Booking[]
+  waitlist      Waitlist[]
+  conversations WaConversation[]
+  messages      WaMessage[]
+  auditLogs     AuditLog[]
+
+  @@index([status])
+}
+
+// =========================================================
+//  Usuarios del panel. admin (Recepzia) → tenantId null = ve todo.
+// =========================================================
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("barber") // admin | owner | barber
+  active       Boolean  @default(true)
+  tokenVersion Int      @default(0) // sube al cambiar contraseña / forzar logout → invalida JWT viejos
+
+  // Última vez que abrió la campana de notificaciones (badge de no-vistos)
+  notifSeenAt  DateTime?
+
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId String?
+
+  barber   Barber? @relation(fields: [barberId], references: [id])
+  barberId String? @unique
+
+  // Endurecimiento de login
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  lastLoginIp    String?
+
+  // Outreach por email: firma y remitente (configurable en Ajustes)
+  signatureHtml String @default("")
+  senderName    String @default("")
+  senderRole    String @default("")
+  replyTo       String @default("")
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+// =========================================================
+//  Barberos
+// =========================================================
+model Barber {
+  id         String  @id @default(cuid())
+  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId   String
+  name       String
+  title      String  @default("Barbero")
+  color      String  @default("#2C547E")
+  hue        Int     @default(18)
+  phone      String  @default("")
+  bio        String  @default("")
+  active     Boolean @default(true)
+  rating     Float   @default(5.0)
+  commission Int     @default(0)
+  sortOrder  Int     @default(0)
+
+  user       User?
+  services   BarberService[]
+  schedules  Schedule[]
+  exceptions ScheduleException[]
+  bookings   Booking[]
+  clients    Client[]   @relation("PreferredBarber")
+  waitlist   Waitlist[]
+  createdAt  DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+// =========================================================
+//  Servicios
+// =========================================================
+model Service {
+  id          String  @id @default(cuid())
+  tenant      Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId    String
+  name        String
+  category    String  @default("Corte")
+  durationMin Int     @default(30)
+  priceCents  Int     @default(1500)
+  color       String  @default("#2C547E")
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  barbers   BarberService[]
+  bookings  Booking[]
+  waitlist  Waitlist[]
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model BarberService {
+  barber    Barber  @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  barberId  String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  serviceId String
+
+  @@id([barberId, serviceId])
+}
+
+// =========================================================
+//  Horarios
+// =========================================================
+model Schedule {
+  id       String @id @default(cuid())
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId String
+  barber   Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  barberId String
+  weekday  Int
+  startMin Int
+  endMin   Int
+
+  @@index([tenantId])
+  @@index([barberId, weekday])
+}
+
+model ScheduleException {
+  id       String   @id @default(cuid())
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId String
+  barber   Barber?  @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  barberId String?
+  date     DateTime
+  type     String   @default("off")
+  startMin Int?
+  endMin   Int?
+  note     String   @default("")
+
+  @@index([tenantId])
+}
+
+// =========================================================
+//  Clientes (únicos por tenant: misma persona puede estar en 2 barberías)
+// =========================================================
+model Client {
+  id                String   @id @default(cuid())
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId          String
+  name              String
+  phone             String
+  email             String?
+  notes             String   @default("")
+  points            Int      @default(0)
+  visits            Int      @default(0)
+  totalSpentCents   Int      @default(0)
+  botNotes  String @default("") // lo que la recepcionista recuerda (editable/borrable por el dueño)
+  noShows           Int      @default(0)
+  vip               Boolean  @default(false)
+  blocked           Boolean  @default(false)
+  birthday          DateTime?
+  preferredBarber   Barber?  @relation("PreferredBarber", fields: [preferredBarberId], references: [id])
+  preferredBarberId String?
+  lastVisitAt       DateTime?
+  createdAt         DateTime @default(now())
+
+  bookings      Booking[]
+  waitlist      Waitlist[]
+  conversations WaConversation[]
+
+  @@unique([tenantId, phone])
+  @@index([tenantId])
+}
+
+// =========================================================
+//  Citas
+// =========================================================
+model Booking {
+  id         String   @id @default(cuid())
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId   String
+  client     Client   @relation(fields: [clientId], references: [id])
+  clientId   String
+  barber     Barber   @relation(fields: [barberId], references: [id])
+  barberId   String
+  service    Service  @relation(fields: [serviceId], references: [id])
+  serviceId  String
+  startAt    DateTime
+  endAt      DateTime
+  status     String   @default("pending")
+  priceCents Int      @default(0)
+  source     String   @default("dashboard")
+  notes      String   @default("")
+  fromWaitlist Boolean @default(false)
+  reminded24  Boolean  @default(false)
+  reminded2   Boolean  @default(false)
+  confirmedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, startAt])
+  @@index([tenantId, status])
+  @@index([barberId, startAt])
+}
+
+// =========================================================
+//  Lista de espera (recuperación de huecos)
+// =========================================================
+model Waitlist {
+  id          String   @id @default(cuid())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId    String
+  client      Client   @relation(fields: [clientId], references: [id])
+  clientId    String
+  service     Service  @relation(fields: [serviceId], references: [id])
+  serviceId   String
+  barber      Barber?  @relation(fields: [barberId], references: [id])
+  barberId    String?
+  desiredFrom DateTime
+  desiredTo   DateTime
+  flexible    Boolean  @default(false)
+  status      String   @default("waiting")
+  offeredAt   DateTime?
+  offeredBookingSlot DateTime?
+  offeredBarberId    String?  // barbero del hueco ofertado (fuente de verdad al aceptar)
+  priority    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, status])
+  @@index([barberId])
+}
+
+// =========================================================
+//  Conversaciones WhatsApp (únicas por tenant)
+// =========================================================
+model WaConversation {
+  id            String   @id @default(cuid())
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId      String
+  phone         String
+  client        Client?  @relation(fields: [clientId], references: [id])
+  clientId      String?
+  state         String   @default("IDLE")
+  context       String   @default("{}")
+  botPaused     Boolean  @default(false)
+  unread        Int      @default(0)
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  messages WaMessage[]
+
+  @@unique([tenantId, phone])
+  @@index([tenantId, lastMessageAt])
+}
+
+model WaMessage {
+  id             String   @id @default(cuid())
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId       String
+  conversation   WaConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  direction      String
+  body           String
+  kind           String   @default("text")
+  meta           String   @default("{}")
+  // ID del mensaje de Meta (WAMID), solo en mensajes entrantes reales del
+  // webhook. Null en mensajes del simulador/Baileys/salientes -> la
+  // constraint única sigue siendo válida (SQL trata cada NULL como distinto).
+  // Es el punto de idempotencia: si Meta reintenta la entrega del mismo
+  // evento, el create() de esta fila choca con la constraint y el mensaje NO
+  // se reprocesa dos veces (evita reservas/cancelaciones duplicadas).
+  waMessageId    String?  @unique
+  createdAt      DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([tenantId])
+}
+
+// =========================================================
+//  Auditoría (acciones del admin → tenantId null)
+// =========================================================
+model AuditLog {
+  id        String   @id @default(cuid())
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId  String?
+  actor     String   @default("sistema")
+  action    String
+  entity    String   @default("")
+  entityId  String   @default("")
+  summary   String   @default("")
+  meta      String   @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([action, createdAt])
+}
+
+// =========================================================
+//  Lead = prospecto de venta de Recepzia (GLOBAL, sin tenantId).
+//  Lo gestiona el admin/orquestador en /admin/leads.
+// =========================================================
+model Lead {
+  id            String   @id @default(cuid())
+  businessName  String
+  vertical      String   @default("")   // barberia | peluqueria | estetica | unas | fisio | dental | tatuaje | ...
+  city          String   @default("Zaragoza")
+  zone          String   @default("")
+  address       String   @default("")
+
+  phone         String   @default("")
+  hasWhatsapp   Boolean  @default(false)
+  email         String   @default("")
+  instagram     String   @default("")   // handle sin @
+  igFollowers   Int?
+  igActive      Boolean  @default(false)
+  website          String  @default("")
+  hasOnlineBooking Boolean @default(false)
+  bookingSystem    String  @default("")  // none | booksy | treatwell | fresha | planity | web
+
+  googleRating   Float?
+  googleReviews  Int?
+  sizeEstimate   Int?
+  singleLocation Boolean @default(true)
+
+  signals       String   @default("{}") // JSON con señales crudas
+  score         Int      @default(0)
+  tier          String   @default("C")  // A | B | C
+
+  // Copy de venta (IA)
+  pitchAngle      String   @default("")
+  dmOpener        String   @default("")
+  callScript      String   @default("")
+  objection       String   @default("")
+  copyGeneratedAt DateTime?
+  emailSubject    String   @default("")
+  emailBody       String   @default("")
+
+  // Pipeline comercial
+  status         String   @default("nuevo") // nuevo | por_contactar | contactado | demo | propuesta | ganado | perdido | descartado
+  owner          String   @default("Alberto")
+  notes          String   @default("")
+  nextFollowUpAt DateTime?
+  source         String   @default("")  // google_maps | instagram | manual
+  sourceUrl      String   @default("")
+
+  lastContactedAt DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  interactions  Interaction[]
+
+  @@index([score])
+  @@index([phone])
+  @@index([instagram])
+  @@index([status])
+  @@index([tier])
+}
+
+// =========================================================
+//  Interaction = cada contacto con un lead (outreach + respuestas).
+// =========================================================
+model Interaction {
+  id         String   @id @default(cuid())
+  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId     String
+  channel    String   // email | instagram | call | visit
+  direction  String   @default("out") // out | in
+  status     String   @default("sent") // sent | replied | no_answer | bounced
+  subject    String   @default("")
+  body       String   @default("")
+  actor      String   @default("Alberto")
+  meta       String   @default("{}")
+  occurredAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([leadId, occurredAt])
+}
+
+// Uso diario de la capa de IA del bot de WhatsApp (tope de gasto + auditoría de tokens)
+model BotDailyUsage {
+  id              String @id @default(cuid())
+  tenantId        String
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  day             String // "YYYY-MM-DD" en la TZ del tenant
+  runs            Int    @default(0)
+  inputTokens     Int    @default(0)
+  outputTokens    Int    @default(0)
+  cacheReadTokens Int    @default(0)
+
+  @@unique([tenantId, day])
+}
+
+// Configuración global del sistema editable desde /admin/settings.
+// Fallback a variables de entorno cuando la clave no existe (lib/settings.ts).
+// Los valores sensibles (claves API) se guardan cifrados (lib/crypto.ts).
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  updatedBy String   @default("")
+}

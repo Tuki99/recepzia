@@ -1,0 +1,9 @@
+ruby.recepzia.com {
+	reverse_proxy 172.17.0.1:3032
+}
+
+recepzia.com, www.recepzia.com {
+	root * /srv/recepzia
+	encode zstd gzip
+	file_server
+}

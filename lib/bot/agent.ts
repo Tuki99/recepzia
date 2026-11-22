@@ -1,0 +1,133 @@
+// Ruby — orquestador de la capa de IA conversacional del bot de WhatsApp.
+// tryAgentTurn devuelve la respuesta del agente, o null para que el motor de
+// reglas siga el turno (cadena de degradación completa: env apagada → sin key
+// → presupuesto agotado → error de API → siempre reglas, nunca silencio).
+import "server-only";
+import { settingSync } from "../settings";
+import type { TenantDb } from "../tenant-db";
+import { runAgent, providerAvailable, type Provider } from "../ai/llm";
+import { getTenant } from "../tenant";
+import { buildBotPrompts } from "./prompt";
+import { getBotTools, type BotToolCtx } from "./agent-tools";
+import { checkBudget, recordUsage } from "./spend";
+
+/** Proveedor del BOT (independiente de LLM_PROVIDER, que es del dashboard). */
+export function botProviderEnabled(): Provider | null {
+  const p = (settingSync("ai.bot.provider") || "").toLowerCase();
+  if (p !== "openai" && p !== "ollama" && p !== "anthropic") return null;
+  return providerAvailable(p).ok ? p : null;
+}
+
+export async function tryAgentTurn(args: {
+  tenantId: string;
+  db: TenantDb;
+  conv: { id: string; state: string; context: string; clientId: string | null };
+  client: { id: string; name: string; botNotes?: string | null } | null;
+  phone: string;
+  text: string;
+}): Promise<{ answer: string } | null> {
+  const { tenantId, db, conv, client, phone } = args;
+  try {
+    const provider = botProviderEnabled();
+    if (!provider) return null;
+
+    const tenant = await getTenant(tenantId);
+    if (!tenant) return null;
+
+    if (!(await checkBudget(tenantId, tenant.timezone))) return null;
+
+    const prompts = await buildBotPrompts(tenantId, db, client ? { id: client.id, name: client.name, botNotes: client.botNotes || "" } : null);
+    if (!prompts) return null; // negocio sin configurar → reglas
+
+    // Historial: últimos 30 mensajes (el texto entrante ya está registrado por
+    // recordIncoming, así que el último turno "user" es este mensaje). Claude
+    // exige que el primer turno sea "user" → recortar asistentes iniciales.
+    // Caso real que fijó el 30: con 12, una reserva a mitad de conversación
+    // caía fuera de la ventana y el bot "olvidaba" el día/hora ya acordados.
+    const recent = await db.waMessage.findMany({
+      where: { conversationId: conv.id },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    });
+    const ordered = recent.reverse();
+    while (ordered.length && ordered[0].direction !== "in") ordered.shift();
+    if (!ordered.length) return null;
+    const messages = ordered.map((m) => ({
+      role: m.direction === "in" ? ("user" as const) : ("assistant" as const),
+      content: m.body,
+    }));
+
+    const ctx: BotToolCtx = {
+      role: "client",
+      actor: "Ruby (IA)",
+      tenantId,
+      db,
+      phone,
+      clientId: client?.id ?? conv.clientId ?? null,
+      convId: conv.id,
+      tz: tenant.timezone,
+      stepMin: tenant.slotStepMin ?? 15,
+    };
+
+    const agentInput = {
+      system: prompts.system,
+      volatileSystem: prompts.volatileSystem,
+      messages,
+      tools: getBotTools({ allowAbuseBlock: tenant.autoBlockAbuse }),
+      ctx,
+      provider,
+      model: settingSync("ai.bot.model") || "claude-haiku-4-5-20251001",
+      maxTokens: 500,
+      maxSteps: 5,
+      promptCache: provider === "anthropic",
+    };
+    let result = await runAgent(agentInput);
+    await recordUsage(tenantId, result.usage, tenant.timezone).catch(() => {});
+
+    // GUARDARRAÍLES anti-palabras-sin-hechos (ambos de casos reales):
+    // 1) Confirmación fantasma: "¡Listo! Tu cita está confirmada ✅" SIN llamar
+    //    a crear_cita → el cliente cree que tiene cita y la agenda está vacía.
+    // 2) Promesa sin acción: "Déjame buscar huecos…" SIN llamar a buscar_huecos
+    //    → el bot se queda "pensando" para siempre y el cliente tiene que
+    //    insistir ("y bien?"). Ambos fuerzan UNA rectificación.
+    const CONFIRMED_RX = /confirmad[ao]|reservad[ao]|agendad[ao]|apuntad[ao]\b|¡listo|queda hecha|cita está (?:lista|hecha)|ya tienes tu cita/i;
+    const PROMISE_RX = /d[eé]jame (?:buscar|mirar|comprobar|ver)|voy a (?:buscar|mirar|comprobar|revisar)|un momento|un segundo|ahora te (?:busco|miro|digo|confirmo)|d[eé]jame que/i;
+    const WRITE_TOOLS = ["crear_cita", "reprogramar_mi_cita", "cancelar_mi_cita", "apuntar_lista_espera", "registrar_cliente", "bloquear_por_abuso"];
+    let correction: string | null = null;
+    if (CONFIRMED_RX.test(result.answer) && !result.usedTools.some((t) => WRITE_TOOLS.includes(t))) {
+      correction =
+        "AVISO DEL SISTEMA: tu último borrador confirma una acción pero NO has llamado a ninguna herramienta en este turno — en la agenda NO existe nada. " +
+        "Si el cliente acaba de confirmar, llama AHORA a la herramienta correspondiente (crear_cita / reprogramar_mi_cita / cancelar_mi_cita / apuntar_lista_espera) con los datos acordados y responde según su resultado real. " +
+        "Si te falta algún dato, pídeselo. No vuelvas a confirmar nada sin el ok de la herramienta.";
+    } else if (PROMISE_RX.test(result.answer) && result.usedTools.length === 0) {
+      correction =
+        "AVISO DEL SISTEMA: tu último borrador PROMETE buscar o comprobar algo, pero no has llamado a ninguna herramienta — el cliente se quedaría esperando para siempre. " +
+        "Llama AHORA a la herramienta que toque (normalmente buscar_huecos) y responde en este mismo turno con el resultado real. Nunca digas 'déjame buscar': busca.";
+    }
+    if (correction) {
+      console.warn(`bot-ia: palabras sin hechos detectadas (tenant ${tenantId}) — forzando rectificación`);
+      result = await runAgent({
+        ...agentInput,
+        messages: [...messages, { role: "assistant" as const, content: result.answer }, { role: "user" as const, content: correction }],
+      });
+      await recordUsage(tenantId, result.usage, tenant.timezone).catch(() => {});
+    }
+
+    let answer = (result.answer || "").trim();
+    // Escalada a humano bien rematada: si pausó el bot pero su despedida quedó
+    // vacía o robótica, el cliente debe saber SIEMPRE que le atenderá una persona.
+    const ROBOTIC = answer.startsWith("No he sabido responder") || answer.startsWith("La consulta era demasiado compleja");
+    if (result.usedTools.includes("pasar_con_humano") && (!answer || ROBOTIC)) {
+      answer = "Te paso con el equipo 🙌 En cuanto puedan te atienden por aquí mismo.";
+    } else if (ROBOTIC) {
+      // El fallback robótico de runAgent nunca debe llegar al cliente: mejor
+      // que responda el motor de reglas con su menú.
+      return null;
+    }
+    if (!answer) return null;
+    return { answer };
+  } catch (e) {
+    console.error(`bot-ia: error del agente, degradando a reglas (tenant ${tenantId})`, e);
+    return null;
+  }
+}

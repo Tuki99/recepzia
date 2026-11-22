@@ -1,0 +1,158 @@
+"use client";
+// Ficha admin de un tenant: plan, precio, estado, límite IA, plantillas Meta
+// y zona de peligro (borrado definitivo con slug tecleado).
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui";
+import { useToast, useConfirm } from "@/components/ui/feedback";
+import { adminUpdateTenant, adminDeleteTenant } from "@/app/admin/tenants/actions";
+
+interface TenantData {
+  id: string;
+  slug: string;
+  name: string;
+  city: string;
+  plan: string;
+  mrrCents: number;
+  status: string;
+  botDailyLimit: number | null;
+  templates: string;
+}
+
+export default function TenantAdminControls({ tenant }: { tenant: TenantData }) {
+  const router = useRouter();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const tpl = (() => { try { return JSON.parse(tenant.templates || "{}"); } catch { return {}; } })();
+
+  const [f, setF] = useState({
+    name: tenant.name,
+    city: tenant.city,
+    plan: tenant.plan,
+    mrrEur: (tenant.mrrCents / 100).toFixed(0),
+    status: tenant.status,
+    botDailyLimit: tenant.botDailyLimit == null ? "" : String(tenant.botDailyLimit),
+    offer: tpl.offer || "",
+    digest: tpl.digest || "",
+    reminder: tpl.reminder || "",
+  });
+  const [slugConfirm, setSlugConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
+
+  const save = () =>
+    start(async () => {
+      setError(null);
+      const res = await adminUpdateTenant(tenant.id, {
+        name: f.name,
+        city: f.city,
+        plan: f.plan,
+        mrrCents: Math.round(Number(f.mrrEur || "0") * 100),
+        status: f.status,
+        botDailyLimit: f.botDailyLimit.trim() === "" ? null : Number(f.botDailyLimit),
+        templates: JSON.stringify({
+          ...(f.offer.trim() ? { offer: f.offer.trim() } : {}),
+          ...(f.digest.trim() ? { digest: f.digest.trim() } : {}),
+          ...(f.reminder.trim() ? { reminder: f.reminder.trim() } : {}),
+        }),
+      });
+      if (!res.ok) { setError(res.error); return; }
+      toast("Barbería actualizada", { kind: "success" });
+      router.refresh();
+    });
+
+  const remove = async () => {
+    const ok = await confirm({
+      title: `¿Borrar ${tenant.name} DEFINITIVAMENTE?`,
+      message: "Se elimina TODO: clientes, citas, conversaciones, equipo, usuarios y configuración. No hay vuelta atrás salvo restaurar un backup de la base de datos completa.",
+      confirmLabel: "Sí, borrar para siempre",
+      danger: true,
+    });
+    if (!ok) return;
+    start(async () => {
+      const res = await adminDeleteTenant(tenant.id, slugConfirm.trim());
+      if (res && !res.ok) { setError(res.error); toast(res.error, { kind: "error" }); }
+    });
+  };
+
+  return (
+    <>
+      <section className="ruby-card">
+        <div className="ruby-card-head">
+          <div>
+            <h2 className="ruby-card-title">Negocio y plan</h2>
+            <p className="ruby-card-sub">Identidad, facturación y estado del servicio</p>
+          </div>
+        </div>
+        <div className="ruby-form-2col">
+          <div className="ruby-field"><label>Nombre</label><input className="ruby-input" value={f.name} onChange={(e) => set("name", e.target.value)} /></div>
+          <div className="ruby-field"><label>Ciudad</label><input className="ruby-input" value={f.city} onChange={(e) => set("city", e.target.value)} /></div>
+          <div className="ruby-field">
+            <label>Plan</label>
+            <select className="ruby-input" value={f.plan} onChange={(e) => set("plan", e.target.value)}>
+              <option value="ruby">Ruby</option>
+              <option value="ruby_pro">Ruby Pro</option>
+            </select>
+          </div>
+          <div className="ruby-field"><label>Precio (€/mes)</label><input className="ruby-input" type="number" min={0} value={f.mrrEur} onChange={(e) => set("mrrEur", e.target.value)} /></div>
+          <div className="ruby-field">
+            <label>Estado</label>
+            <select className="ruby-input" value={f.status} onChange={(e) => set("status", e.target.value)}>
+              <option value="active">Activa</option>
+              <option value="trial">Prueba</option>
+              <option value="paused">Pausada (bot apagado)</option>
+              <option value="churned">Baja (archivada)</option>
+            </select>
+          </div>
+          <div className="ruby-field">
+            <label>Límite IA diario (vacío = global)</label>
+            <input className="ruby-input" type="number" min={0} placeholder="global" value={f.botDailyLimit} onChange={(e) => set("botDailyLimit", e.target.value)} />
+          </div>
+        </div>
+      </section>
+
+      <section className="ruby-card">
+        <div className="ruby-card-head">
+          <div>
+            <h2 className="ruby-card-title">Plantillas de Meta</h2>
+            <p className="ruby-card-sub">Nombres EXACTOS de las plantillas aprobadas en WhatsApp Manager (vacío = sin plantilla)</p>
+          </div>
+        </div>
+        <div className="ruby-form-2col">
+          <div className="ruby-field"><label>Oferta de hueco (frío)</label><input className="ruby-input" placeholder="oferta_hueco" value={f.offer} onChange={(e) => set("offer", e.target.value)} /></div>
+          <div className="ruby-field"><label>Resumen diario</label><input className="ruby-input" placeholder="resumen_diario" value={f.digest} onChange={(e) => set("digest", e.target.value)} /></div>
+          <div className="ruby-field"><label>Recordatorio de cita</label><input className="ruby-input" placeholder="recordatorio_cita" value={f.reminder} onChange={(e) => set("reminder", e.target.value)} /></div>
+        </div>
+        {error && <p style={{ color: "var(--danger)", fontSize: 13, marginTop: 8 }}>{error}</p>}
+        <div style={{ marginTop: 12 }}>
+          <button className="ruby-btn ruby-btn-primary" onClick={save} disabled={pending}>
+            <Icon name="check" size={15} /> {pending ? "Guardando…" : "Guardar cambios"}
+          </button>
+        </div>
+      </section>
+
+      <section className="ruby-card" style={{ borderColor: "color-mix(in srgb, var(--danger) 40%, var(--border))" }}>
+        <div className="ruby-card-head">
+          <div>
+            <h2 className="ruby-card-title" style={{ color: "var(--danger)" }}>Zona de peligro</h2>
+            <p className="ruby-card-sub">Borra la barbería y TODOS sus datos. Haz un backup antes (se hace uno cada noche a las 04:30).</p>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <input
+            className="ruby-input"
+            style={{ maxWidth: 260 }}
+            placeholder={`Teclea "${tenant.slug}" para confirmar`}
+            value={slugConfirm}
+            onChange={(e) => setSlugConfirm(e.target.value)}
+            aria-label="Confirmación de borrado"
+          />
+          <button className="ruby-btn ruby-btn-danger" onClick={remove} disabled={pending || slugConfirm.trim() !== tenant.slug}>
+            <Icon name="trash" size={15} /> Borrar definitivamente
+          </button>
+        </div>
+      </section>
+    </>
+  );
+}
