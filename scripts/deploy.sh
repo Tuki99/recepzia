@@ -51,7 +51,7 @@ fi
 say "3/7 Imagen $TAG"
 for i in 1 2 3 4; do
   if docker build -q -t "$TAG" . >/tmp/ruby-build.log 2>&1; then echo "imagen lista"; break; fi
-  echo "intento $i fallido"; tail -3 /tmp/ruby-build.log
+  echo "intento $i fallido (registro en /tmp/ruby-build-fallo-$i.log)"; cp /tmp/ruby-build.log "/tmp/ruby-build-fallo-$i.log"; grep -iE "error|failed|fetch" /tmp/ruby-build.log | head -5
   [ "$i" = 4 ] && { echo "No se pudo construir la imagen." >&2; exit 1; }
   sleep 5
 done
