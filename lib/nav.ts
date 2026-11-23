@@ -94,9 +94,10 @@ export function buildNav(
   // El barbero no gestiona el negocio: sus números están en «Mis números».
   const misNumeros: NavItem = { href: "/dashboard/metrics", label: "Mis números", icon: "chart" };
   const miHorario: NavItem = { href: "/dashboard/mi-horario", label: "Mi horario", icon: "clock" };
+  const ayuda: NavItem = { href: "/dashboard/ayuda", label: "Ayuda", icon: "book" };
 
   const main: NavItem[] = [hoy, agenda, clientes, ruby];
-  const gestion: NavItem[] = isOwnerPlus ? [negocio, equipo, ajustes] : [miHorario, misNumeros];
+  const gestion: NavItem[] = isOwnerPlus ? [negocio, equipo, ajustes, ayuda] : [miHorario, misNumeros, ayuda];
   const groups: NavGroup[] = [
     { label: null, items: main },
     { label: isOwnerPlus ? "Gestión" : "Lo tuyo", items: gestion },

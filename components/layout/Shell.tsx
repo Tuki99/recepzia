@@ -92,7 +92,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
   const initials = user.name.split(/\s+/).map((w) => w.replace(/[^\p{L}]/gu, "")).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "·";
   // Pantallas de tarea (nueva cita, nuevo cliente…): sin subpestañas que
   // marquen otra cosa como activa.
-  const taskTitle = /\/new$/.test(pathname) ? "Nueva cita" : /^\/dashboard\/bookings\/[^/]+$/.test(pathname) ? "Cita" : pathname === "/dashboard/mi-horario" ? "Mi horario" : null;
+  const taskTitle = /\/new$/.test(pathname) ? "Nueva cita" : /^\/dashboard\/bookings\/[^/]+$/.test(pathname) ? "Cita" : pathname === "/dashboard/mi-horario" ? "Mi horario" : pathname === "/dashboard/ayuda" ? "Ayuda" : null;
   const taskScreen = !!taskTitle;
 
   // Fecha en la TZ del negocio: servidor (UTC) y cliente formatean el mismo
