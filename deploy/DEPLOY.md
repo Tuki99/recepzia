@@ -1,3 +1,8 @@
+> **Despliegue actual (nov-2026):** desde `~/ruby-dev`, `bash scripts/deploy.sh`.
+> Hace tests, imagen, cambios de BD (`prisma/changes/`), arranque, salud y vuelta
+> atrás automática. Lo de abajo es histórico: la imagen ya NO aplica `prisma db push`
+> al arrancar; los cambios de esquema van como SQL en `prisma/changes/`.
+
 # Desplegar y operar Ruby en producción — `ruby.recepzia.com`
 
 > Este documento describe el sistema **tal como está montado hoy** (auditado contra el servidor real
