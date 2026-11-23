@@ -1,6 +1,15 @@
 import { requireAdmin } from "@/lib/ctx";
 import { prisma } from "@/lib/db";
 import { PageHead, Icon } from "@/components/ui";
+import { settingSync } from "@/lib/settings";
+
+const INCIDENT_LABEL: Record<string, string> = {
+  wa_failed: "WhatsApp que no salió",
+  wa_undelivered: "WhatsApp no entregado",
+  ai_error: "fallo de la IA",
+  ai_budget: "límite de IA agotado",
+};
+const fmtK = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} M` : n >= 1000 ? `${Math.round(n / 1000)} k` : String(n));
 
 export default async function SystemPage() {
   await requireAdmin();
@@ -13,7 +22,8 @@ export default async function SystemPage() {
   } catch {
     dbOk = false;
   }
-  const botLLM = !!process.env.OPENAI_API_KEY || !!process.env.ANTHROPIC_API_KEY;
+  // Claves puestas en el panel (Admin → Ajustes) o en el entorno del servidor.
+  const botLLM = !!settingSync("ai.key.anthropic") || !!settingSync("ai.key.openai");
   const waConnected = (await prisma.tenant.count({ where: { waConnected: true } })) > 0;
 
   // Estado real del cron: se basa en el último AuditLog('cron.run') que deja
@@ -28,9 +38,56 @@ export default async function SystemPage() {
   const cronDetail =
     cronAgeMin === null ? "El cron nunca se ha ejecutado — revisar crontab" : cronAgeMin < 1 ? "Última ejecución: hace menos de 1 min" : `Última ejecución: hace ${cronAgeMin} min`;
 
+  // Incidencias de 24 h agrupadas por barbería y tipo
+  const since24 = new Date(Date.now() - 24 * 3600_000);
+  const incidents = await prisma.auditLog.findMany({
+    where: { action: { startsWith: "incident." }, createdAt: { gte: since24 } },
+    select: { tenantId: true, action: true, summary: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+    take: 1000,
+  });
+  const tenantNames = new Map(
+    (await prisma.tenant.findMany({ select: { id: true, name: true } })).map((t) => [t.id, t.name])
+  );
+  const groupsMap = new Map<string, { key: string; tenant: string; kind: string; count: number; last: string }>();
+  for (const i of incidents) {
+    const kind = i.action.replace("incident.", "");
+    const key = `${i.tenantId}-${kind}`;
+    const g = groupsMap.get(key);
+    if (g) g.count++;
+    else groupsMap.set(key, { key, tenant: (i.tenantId && tenantNames.get(i.tenantId)) || "Sistema", kind, count: 1, last: i.summary ?? "" });
+  }
+  const incidentGroups = [...groupsMap.values()].sort((a, b) => b.count - a.count);
+
+  // Uso de la IA (7 días) por barbería; coste solo si hay precios en Ajustes
+  const days7 = Array.from({ length: 7 }, (_, k) => new Date(Date.now() - k * 86400_000).toISOString().slice(0, 10));
+  const usage = await prisma.botDailyUsage.groupBy({
+    by: ["tenantId"],
+    where: { day: { in: days7 } },
+    _sum: { runs: true, inputTokens: true, outputTokens: true, cacheReadTokens: true },
+  });
+  const pIn = Number(settingSync("ai.cost.inputPerMTok") || 0);
+  const pOut = Number(settingSync("ai.cost.outputPerMTok") || 0);
+  const pCache = Number(settingSync("ai.cost.cachePerMTok") || 0);
+  const pricing = pIn > 0 || pOut > 0;
+  const usageRows = usage
+    .map((u) => {
+      const input = u._sum.inputTokens ?? 0;
+      const output = u._sum.outputTokens ?? 0;
+      const cache = u._sum.cacheReadTokens ?? 0;
+      return {
+        tenantId: u.tenantId,
+        name: tenantNames.get(u.tenantId) ?? u.tenantId,
+        runs: u._sum.runs ?? 0,
+        input, output, cache,
+        cost: (input * pIn + output * pOut + cache * pCache) / 1_000_000,
+      };
+    })
+    .sort((a, b) => b.runs - a.runs);
+
   const services = [
     { name: "Base de datos", ok: dbOk, detail: dbOk ? `Conectada · ${tenantCount} barberías` : "Sin conexión", icon: "server" },
-    { name: "Motor del bot", ok: true, detail: botLLM ? "Híbrido · Claude (Haiku) activo" : "Reglas (sin clave Claude) — degradación elegante", icon: "chat", warn: !botLLM },
+    { name: "Motor del bot", ok: true, detail: botLLM ? `IA activa · ${settingSync("ai.bot.model") || "modelo por defecto"}` : "Solo reglas (sin clave de IA)", icon: "chat", warn: !botLLM },
     { name: "WhatsApp (Meta)", ok: waConnected, detail: waConnected ? "Número conectado" : "Pendiente de conectar número real", icon: "whatsapp", warn: !waConnected },
     { name: "Recordatorios", ok: cronOk, detail: cronDetail, icon: "bell", warn: !cronOk },
     { name: "Recuperación de huecos", ok: true, detail: "Activa · por afinidad de barbero", icon: "sparkle" },
@@ -56,6 +113,68 @@ export default async function SystemPage() {
           </div>
         ))}
       </div>
+
+      {/* Incidencias de las últimas 24 h (WhatsApp, IA) por barbería */}
+      <section className="ruby-card">
+        <div className="ruby-card-head">
+          <div>
+            <h2 className="ruby-card-title">Incidencias · últimas 24 h</h2>
+            <p className="ruby-card-sub">WhatsApps que no salieron o no se entregaron, fallos y límite de la IA. Con 3 o más te llega un aviso.</p>
+          </div>
+        </div>
+        {incidentGroups.length === 0 ? (
+          <p className="sy-empty">Sin incidencias. Todo ha funcionado.</p>
+        ) : (
+          <div className="sy-rows">
+            {incidentGroups.map((g) => (
+              <div key={g.key} className="sy-row">
+                <span className={`sy-dot ${g.count >= 3 || g.kind === "ai_budget" ? "is-bad" : ""}`} aria-hidden="true" />
+                <span className="sy-main">
+                  <strong>{g.tenant} · {INCIDENT_LABEL[g.kind] ?? g.kind}</strong>
+                  <span>{g.last}</span>
+                </span>
+                <span className="sy-n ruby-num">{g.count}×</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Uso de la IA de los últimos 7 días por barbería */}
+      <section className="ruby-card">
+        <div className="ruby-card-head">
+          <div>
+            <h2 className="ruby-card-title">Uso de la IA · 7 días</h2>
+            <p className="ruby-card-sub">
+              Respuestas de Ruby y tokens por barbería.
+              {pricing ? " Coste estimado con los precios de Ajustes." : " Pon el precio por millón de tokens en Ajustes para ver el coste."}
+            </p>
+          </div>
+        </div>
+        {usageRows.length === 0 ? (
+          <p className="sy-empty">Sin uso de la IA esta semana.</p>
+        ) : (
+          <div className="ruby-table-wrap">
+            <table className="ruby-table">
+              <thead>
+                <tr><th>Barbería</th><th className="ruby-num-cell">Respuestas</th><th className="ruby-num-cell">Entrada</th><th className="ruby-num-cell">Caché</th><th className="ruby-num-cell">Salida</th>{pricing && <th className="ruby-num-cell">Coste</th>}</tr>
+              </thead>
+              <tbody>
+                {usageRows.map((u) => (
+                  <tr key={u.tenantId}>
+                    <td>{u.name}</td>
+                    <td className="ruby-num-cell ruby-num">{u.runs}</td>
+                    <td className="ruby-num-cell ruby-num">{fmtK(u.input)}</td>
+                    <td className="ruby-num-cell ruby-num">{fmtK(u.cache)}</td>
+                    <td className="ruby-num-cell ruby-num">{fmtK(u.output)}</td>
+                    {pricing && <td className="ruby-num-cell ruby-num">{u.cost.toFixed(2)} $</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="ruby-card">
         <div className="ruby-card-head">

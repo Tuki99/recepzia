@@ -550,3 +550,14 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .bl-row { text-decoration: none; color: inherit; }
 .bl-row:hover { background: var(--bg-2); }
 .bl-item:last-child .bl-row { border-bottom: 0; }
+
+/* Estado del sistema: incidencias */
+.sy-empty { margin: 0; color: var(--fg-2); }
+.sy-rows { display: flex; flex-direction: column; }
+.sy-row { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--bg-3); }
+.sy-row:last-child { border-bottom: 0; }
+.sy-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--warning); flex: none; }
+.sy-dot.is-bad { background: var(--danger); }
+.sy-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.sy-main span { color: var(--fg-2); font-size: 13px; }
+.sy-n { font-weight: 800; }
