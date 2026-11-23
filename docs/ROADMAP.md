@@ -5,30 +5,30 @@ Regla de trabajo: tras cada cambio, revisarlo en móvil y PC y preguntarse qué
 se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
 
 ## A · Robustez (no depende de nadie)
-- [ ] A1 Avisos completos a Telegram: cron parado, WhatsApp sin entregar, errores
+- [x] A1 Avisos completos a Telegram: cron parado, WhatsApp sin entregar, errores
       de IA/presupuesto agotado, además de copias y disco (ya existentes).
-- [ ] A2 Despliegue en un solo comando: tests → imagen → versión de vuelta atrás →
+- [x] A2 Despliegue en un solo comando: tests → imagen → versión de vuelta atrás →
       cambios de BD → arranque → salud; si la salud falla, vuelve solo a la anterior.
-- [ ] A3 Cambios de base de datos versionados en el repo (hoy SQL a mano).
+- [x] A3 Cambios de base de datos versionados en el repo (hoy SQL a mano).
 - [ ] A4 Copias fuera del servidor, cifradas, con prueba de restauración. *(requiere R3)*
 - [ ] A5 Código en repositorio privado remoto. *(requiere R4)*
 - [ ] A6 Limpieza de datos: Klasse / The Fade Room, precio Wolf, pruebas. *(requiere R8, lo lanza Alberto)*
 
 ## B · Calidad de producto
-- [ ] B1 «Primeros pasos» en el panel del dueño (servicios, horario, equipo,
+- [x] B1 «Primeros pasos» en el panel del dueño (servicios, horario, equipo,
       WhatsApp, enlace de Google, plantillas).
-- [ ] B2 Prueba completa del webhook de WhatsApp simulando a Meta (firma incluida).
+- [x] B2 Prueba completa del webhook de WhatsApp simulando a Meta (firma incluida).
 - [ ] B3 Repaso visual de las pantallas que faltan: ficha de cliente, lista de citas,
       servicios, equipo, lista de espera, asistente, login, admin.
 - [ ] B4 Pase de accesibilidad: etiquetas, contraste, tamaños, teclado.
-- [ ] B5 Rendimiento: consultas lentas, estados de carga, tamaño de página.
+- [ ] B5 Rendimiento (pendiente: fuentes dentro del proyecto; instalar paquetes requiere permiso): consultas lentas, estados de carga, tamaño de página.
 - [ ] B6 Doble verificación para la cuenta de admin.
 
 ## C · Operación
-- [ ] C1 Guía interna de alta de una barbería (30 min).
-- [ ] C2 Manual corto para dueño y barbero.
+- [x] C1 Guía interna de alta de una barbería (30 min).
+- [x] C2 Manual corto para dueño y barbero.
 - [ ] C3 Admin: gasto de IA por barbería, mensajes no entregados, conversaciones con incidencias.
-- [ ] C4 Textos de las 6 plantillas listos para Meta.
+- [x] C4 Textos de las 6 plantillas listos para Meta.
 
 ## D · Con Meta (cuando Alberto recupere el acceso)
 - [ ] D1 Crear y aprobar las 6 plantillas.
