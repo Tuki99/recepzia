@@ -135,6 +135,10 @@ model User {
   // Endurecimiento de login
   failedAttempts Int       @default(0)
   lockedUntil    DateTime?
+  // Verificación en dos pasos (TOTP): secreto cifrado, activación y último paso usado
+  totpSecret     String    @default("")
+  totpEnabledAt  DateTime?
+  totpLastStep   Int       @default(0)
   lastLoginAt    DateTime?
   lastLoginIp    String?
 

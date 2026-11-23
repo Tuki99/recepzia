@@ -87,3 +87,29 @@ export async function verifyActionProposal(token: string): Promise<ActionClaims 
     return null;
   }
 }
+
+// ── Pase temporal del inicio de sesión en dos pasos ──
+// Tras la contraseña correcta de una cuenta con verificación activada, solo se
+// entrega este pase (5 min, otra audiencia): no sirve como sesión.
+const TWOFA_AUD = "ruby-2fa";
+export const TWOFA_COOKIE = "ruby_2fa";
+
+export async function sign2faPending(userId: string, next: string): Promise<string> {
+  return new SignJWT({ u: userId, next })
+    .setProtectedHeader({ alg: "HS256" })
+    .setAudience(TWOFA_AUD)
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(secret());
+}
+
+export async function verify2faPending(token: string): Promise<{ u: string; next: string } | null> {
+  try {
+    const { payload } = await jwtVerify(token, secret(), { audience: TWOFA_AUD });
+    const p = payload as unknown as { u?: unknown; next?: unknown };
+    if (typeof p.u !== "string") return null;
+    return { u: p.u, next: typeof p.next === "string" ? p.next : "/dashboard" };
+  } catch {
+    return null;
+  }
+}

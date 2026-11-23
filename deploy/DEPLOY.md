@@ -187,3 +187,10 @@ El script automatiza subir código por tar+ssh, rebuild y publicar el dominio en
 - `AUTH_SECRET` y `POSTGRES_PASSWORD` en `.env.production` deben ser aleatorios y únicos — ya lo son
   en el servidor actual; solo hace falta regenerarlos si se sospecha una fuga.
 - No subir `.env.production` ni `.env` a git (ya están en `.gitignore`/`.dockerignore`).
+
+## Recuperar el acceso si se pierde el móvil (verificación en dos pasos)
+Desde el servidor (sustituye el email):
+
+    docker exec -i ruby-db-1 psql -U ruby -d ruby -c "UPDATE \"User\" SET \"totpEnabledAt\"=NULL, \"totpSecret\"='', \"totpLastStep\"=0 WHERE email='admin@recepzia.com';"
+
+Después, vuelve a activarla en Admin → Seguridad con el móvil nuevo.

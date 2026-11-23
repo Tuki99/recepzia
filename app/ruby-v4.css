@@ -573,3 +573,19 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .ruby-linklike { display: inline-flex; align-items: center; min-height: 44px; }
   .ruby-row-action { min-width: 44px; min-height: 44px; }
 }
+
+/* Seguridad: verificación en dos pasos */
+.sg { max-width: 720px; display: flex; flex-direction: column; gap: 14px; }
+.sg-card { display: flex; flex-direction: column; gap: 14px; }
+.sg-status { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--warning-soft); color: var(--fg-0); }
+.sg-status.is-on { background: var(--success-soft); }
+.sg-p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--fg-1); }
+.sg-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.sg-box { background: var(--bg-2); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.sg-open { justify-content: center; }
+.sg-secret { font-family: ui-monospace, monospace; font-size: 18px; letter-spacing: .08em; background: var(--bg-1); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 12px; text-align: center; word-break: break-all; }
+.sg-form { display: flex; flex-direction: column; gap: 8px; }
+.sg-form label { font-weight: 700; }
+.sg-code, .ruby-auth-code { font-size: 24px !important; letter-spacing: .4em; text-align: center; max-width: 220px; }
+.sg-err { margin: 0; color: var(--danger); font-weight: 700; font-size: 14px; }
+.sg-off summary { cursor: pointer; font-weight: 700; color: var(--fg-2); min-height: 44px; display: flex; align-items: center; }

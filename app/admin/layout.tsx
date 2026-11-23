@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       { href: "/admin/users", label: "Usuarios", icon: "user" },
       { href: "/admin/audit", label: "Auditoría", icon: "eye" },
       { href: "/admin/system", label: "Estado del sistema", icon: "shield" },
+      { href: "/admin/seguridad", label: "Seguridad", icon: "shield" },
       { href: "/admin/settings", label: "Ajustes", icon: "cog" },
     ] },
   ];
