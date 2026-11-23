@@ -566,3 +566,10 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .hoy-also { background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 .hoy-also-row { min-height: 56px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; border-top: 1px solid var(--bg-3); padding-top: 6px; }
 .hoy-also-row:first-of-type { border-top: 0; }
+
+/* Accesibilidad táctil (B4): ningún botón de icono ni enlace suelto por debajo de 44 px en el móvil */
+@media (max-width: 767px) {
+  .ruby-icon-btn { min-width: 44px; min-height: 44px; }
+  .ruby-linklike { display: inline-flex; align-items: center; min-height: 44px; }
+  .ruby-row-action { min-width: 44px; min-height: 44px; }
+}

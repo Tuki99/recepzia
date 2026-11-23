@@ -117,7 +117,7 @@ async function offerGap(tenantId: string, barberId: string, barberName: string, 
 
   if (!picked) return null;
 
-  const when = `${WEEKDAYS[startAt.getDay()]} ${fmtDateShort(startAt)} a las ${fmtTime(startAt)}`;
+  const when = `${WEEKDAYS[startAt.getDay()].toLowerCase()} ${fmtDateShort(startAt)} a las ${fmtTime(startAt)}`;
   const msg =
     `¡Hola ${picked.client.name.split(" ")[0]}! 💈 Se acaba de liberar un hueco para ` +
     `*${picked.service.name}* con *${barberName.split(" ")[0]}* el ${when}. ` +

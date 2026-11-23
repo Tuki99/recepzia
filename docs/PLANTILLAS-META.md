@@ -21,7 +21,7 @@ dentro de esa ventana manda texto libre (gratis).
 | {{1}} | nombre del cliente | Luis |
 | {{2}} | servicio | Corte + Barba |
 | {{3}} | profesional | Lucía |
-| {{4}} | día y hora | Lunes 23 nov a las 10:30 |
+| {{4}} | día y hora | lunes 23 nov a las 10:30 |
 | {{5}} | barbería | Barbería Demo |
 
 Ruby entiende `Confirmo` (confirma la cita) y `No puedo ir` (la cancela y ofrece el hueco).

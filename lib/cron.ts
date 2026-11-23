@@ -44,7 +44,7 @@ async function runReminderField(db: TenantDb, tenant: Tenant, field: "reminded24
     if (claimed.count !== 1) continue;
 
     try {
-      const when = `${WEEKDAYS[b.startAt.getDay()]} ${fmtDateShort(b.startAt)} a las ${fmtTime(b.startAt)}`;
+      const when = `${WEEKDAYS[b.startAt.getDay()].toLowerCase()} ${fmtDateShort(b.startAt)} a las ${fmtTime(b.startAt)}`;
       // El de 24h pide respuesta (confirmar o liberar el hueco → alimenta la
       // recuperación); el de 2h se queda puramente informativo.
       const msg =
