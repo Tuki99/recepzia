@@ -148,6 +148,8 @@ export async function tryAgentTurn(args: {
     return { answer };
   } catch (e) {
     console.error(`bot-ia: error del agente, degradando a reglas (tenant ${tenantId})`, e);
+    const { recordIncident } = await import("../incidents");
+    await recordIncident(tenantId, "ai_error", `La IA falló y Ruby contestó con respuestas básicas: ${(e instanceof Error ? e.message : String(e)).slice(0, 120)}`, 30);
     return null;
   }
 }

@@ -7,7 +7,7 @@ import { sendMail } from "./email";
 const ALERT_TO = process.env.ALERT_EMAIL || "albertogq@solunet.es";
 const DAY_MS = 24 * 3600_000;
 
-interface Check { key: string; problem: string | null }
+interface Check { key: string; problem: string | null; subject?: string }
 
 async function backupCheck(): Promise<Check> {
   const last = await prisma.auditLog.findFirst({
@@ -30,11 +30,46 @@ function diskCheck(): Check {
     const usedPct = Math.round((1 - s.bavail / s.blocks) * 100);
     return {
       key: "disk",
-      problem: usedPct >= 90 ? `El disco del servidor está al ${usedPct}%. Libera espacio (docker builder prune -af) o avisa a soporte.` : null,
+      problem: usedPct >= 85 ? `El disco del servidor está al ${usedPct}%. Libera espacio (docker builder prune -af) o avisa a soporte.` : null,
     };
   } catch {
     return { key: "disk", problem: null };
   }
+}
+
+/** Incidencias de las últimas 24 h por barbería: avisa si se repiten. */
+async function incidentChecks(): Promise<Check[]> {
+  const since = new Date(Date.now() - DAY_MS);
+  const rows = await prisma.auditLog.findMany({
+    where: { action: { startsWith: "incident." }, createdAt: { gte: since }, tenantId: { not: null } },
+    select: { tenantId: true, action: true, summary: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+    take: 2000,
+  });
+  if (!rows.length) return [];
+  const names = new Map(
+    (await prisma.tenant.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.tenantId!))] } }, select: { id: true, name: true } })).map((t) => [t.id, t.name])
+  );
+  const out: Check[] = [];
+  const by = new Map<string, typeof rows>();
+  for (const r of rows) {
+    const group = r.action === "incident.wa_failed" || r.action === "incident.wa_undelivered" ? "wa" : r.action === "incident.ai_budget" ? "aibudget" : "aierror";
+    const k = `${group}.${r.tenantId}`;
+    by.set(k, [...(by.get(k) ?? []), r]);
+  }
+  for (const [k, list] of by) {
+    const [group, tenantId] = k.split(".");
+    const name = names.get(tenantId) ?? "una barbería";
+    const last = list[0].summary;
+    if (group === "wa" && list.length >= 3) {
+      out.push({ key: k, subject: `WhatsApps sin entregar en ${name}`, problem: `En ${name}, ${list.length} WhatsApps no han llegado en las últimas 24 h. El más reciente: ${last}.` });
+    } else if (group === "aibudget") {
+      out.push({ key: k, subject: `Límite de IA agotado en ${name}`, problem: `${name}: ${last} Súbele el límite en Admin → ficha de la barbería si es un día con mucho movimiento.` });
+    } else if (group === "aierror" && list.length >= 3) {
+      out.push({ key: k, subject: `Errores de la IA en ${name}`, problem: `${name}: la IA ha fallado ${list.length} veces en 24 h. Último: ${last}` });
+    }
+  }
+  return out;
 }
 
 async function alreadyAlerted(key: string): Promise<boolean> {
@@ -47,7 +82,7 @@ async function alreadyAlerted(key: string): Promise<boolean> {
 
 /** Ejecuta los chequeos y envía como mucho un email por problema y día. */
 export async function runHealthChecks(): Promise<{ alerts: string[] }> {
-  const checks = [await backupCheck(), diskCheck()];
+  const checks = [await backupCheck(), diskCheck(), ...(await incidentChecks().catch(() => []))];
   const alerts: string[] = [];
   for (const c of checks) {
     if (!c.problem || (await alreadyAlerted(c.key))) continue;
@@ -62,7 +97,7 @@ export async function runHealthChecks(): Promise<{ alerts: string[] }> {
     }
     const mail = await sendMail({
       to: ALERT_TO,
-      subject: `⚠️ Ruby — aviso de ${c.key === "backup" ? "backups" : "disco"}`,
+      subject: `⚠️ Ruby — ${c.subject ?? (c.key === "backup" ? "aviso de backups" : "aviso de disco")}`,
       html: `<p>${c.problem}</p><p style="color:#6B7A88;font-size:13px">Aviso automático de Ruby (ruby.recepzia.com). Máximo un aviso al día por tema.</p>`,
       text: c.problem,
     }).catch(() => ({ ok: false }));

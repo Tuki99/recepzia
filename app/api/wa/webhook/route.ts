@@ -7,6 +7,7 @@ import { extractIncomingText, extractIncomingMedia, type MetaIncomingMessage } f
 import { handleIncomingMedia } from "@/lib/bot/media";
 import { decryptSecret } from "@/lib/crypto";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
+import { recordIncident, explainMetaCode } from "@/lib/incidents";
 
 export const dynamic = "force-dynamic";
 
@@ -127,6 +128,7 @@ export async function POST(req: Request) {
           try {
             if (s.status === "failed") {
               console.error(`webhook: Meta reporta fallo de entrega (tenant ${tenant.id}, wamid ${s.id})`, s.errors);
+              await recordIncident(tenant.id, "wa_undelivered", `WhatsApp no entregado: ${explainMetaCode(s.errors?.[0]?.code)}`);
               // 131047 (fuera de ventana 24h) / 131026 (no entregable): si el
               // mensaje perdido era una oferta de hueco, la fila 'offered'
               // quedaría fantasma — expirar y pasar el hueco al siguiente.

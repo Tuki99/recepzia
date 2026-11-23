@@ -9,7 +9,11 @@ export async function GET() {
     // Sonda mínima: el número de tenants es un dato interno de negocio y no
     // debe figurar en un endpoint público de disponibilidad.
     await prisma.$queryRaw`SELECT 1`;
-    return NextResponse.json({ ok: true, db: "up", ts: new Date().toISOString() });
+    // El cron corre cada 5 min: si lleva más de 15 sin pasar, algo se ha parado
+    // (para un monitor externo; no cambia el código de estado).
+    const lastCron = await prisma.auditLog.findFirst({ where: { action: "cron.run" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+    const cronMin = lastCron ? Math.round((Date.now() - lastCron.createdAt.getTime()) / 60_000) : null;
+    return NextResponse.json({ ok: true, db: "up", cron: cronMin !== null && cronMin <= 15 ? "ok" : "late", ts: new Date().toISOString() });
   } catch {
     return NextResponse.json({ ok: false, db: "down" }, { status: 503 });
   }

@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { tenantDb } from "../tenant-db";
 import { decryptSecret } from "../crypto";
+import { recordIncident, metaCodeFrom, explainMetaCode } from "../incidents";
 import { toWhatsAppFormat } from "./format";
 
 function isUniqueViolation(e: unknown): boolean {
@@ -56,7 +57,12 @@ export async function dispatchSend(tenantId: string, phone: string, body: string
   // Kill-switch por barbería: si está pausada o de baja, no se transmite nada a
   // WhatsApp (defensa en profundidad: cubre bot, recordatorios y ofertas de hueco).
   if (tenant?.status === "paused" || tenant?.status === "churned") return;
-  await sendViaMeta(tenantId, phone, body);
+  try {
+    await sendViaMeta(tenantId, phone, body);
+  } catch (e) {
+    await recordIncident(tenantId, "wa_failed", `No salió un WhatsApp: ${explainMetaCode(metaCodeFrom(e))}`);
+    throw e;
+  }
 }
 
 async function sendViaMeta(tenantId: string, phone: string, body: string): Promise<void> {
@@ -123,7 +129,9 @@ export async function sendWaTemplate(
     });
     if (!res.ok) {
       const errBody = await res.text().catch(() => "");
-      throw new Error(`Meta WhatsApp template send failed (${res.status}): ${errBody.slice(0, 500)}`);
+      const err = new Error(`Meta WhatsApp template send failed (${res.status}): ${errBody.slice(0, 500)}`);
+      await recordIncident(tenantId, "wa_failed", `No salió la plantilla «${templateName}»: ${explainMetaCode(metaCodeFrom(err))}`);
+      throw err;
     }
   }
   await db.waMessage.create({

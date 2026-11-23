@@ -36,6 +36,8 @@ export async function checkBudget(tenantId: string, tz = "Europe/Madrid", limit?
   });
   if (row.runs === limit + 1) {
     console.warn(`bot-ia: tope diario alcanzado (${limit} runs) para tenant ${tenantId} — degradando a reglas hasta mañana`);
+    const { recordIncident } = await import("../incidents");
+    await recordIncident(tenantId, "ai_budget", `Se agotó el límite diario de IA (${limit} respuestas). Hasta mañana Ruby contesta con respuestas básicas.`);
   }
   return row.runs <= limit;
 }

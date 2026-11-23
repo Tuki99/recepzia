@@ -17,7 +17,8 @@ describe("vigilante de salud", () => {
   it("avisa si no hay backup reciente y registra la alerta", async () => {
     const res = await runHealthChecks();
     expect(res.alerts).toContain("backup");
-    expect(sendMail).toHaveBeenCalledTimes(1);
+    // Solo el aviso de backups (el de disco depende de la máquina donde corre el test).
+    expect(vi.mocked(sendMail).mock.calls.filter(([m]) => String(m.subject).includes("backup")).length).toBe(1);
     const marker = await prisma.auditLog.findFirst({ where: { action: "alert.backup" } });
     expect(marker).not.toBeNull();
   });
