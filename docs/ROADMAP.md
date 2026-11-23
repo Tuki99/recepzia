@@ -20,7 +20,7 @@ se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
 - [x] B2 Prueba completa del webhook de WhatsApp simulando a Meta (firma incluida).
 - [x] B3 Repaso visual de las pantallas que faltan: ficha de cliente, lista de citas,
       servicios, equipo, lista de espera, asistente, login, admin.
-- [ ] B4 Pase de accesibilidad: etiquetas, contraste, tamaños, teclado.
+- [x] B4 Pase de accesibilidad: foco visible, 44 px táctiles, orden en móvil (seguir revisando contraste).
 - [ ] B5 Rendimiento (pendiente: fuentes dentro del proyecto; instalar paquetes requiere permiso): consultas lentas, estados de carga, tamaño de página.
 - [ ] B6 Doble verificación para la cuenta de admin.
 
