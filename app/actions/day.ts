@@ -6,7 +6,7 @@ import { getTenantContextStrict } from "@/lib/ctx";
 import { tenantPerms } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
 import { rescheduleSafe } from "@/lib/booking/create";
-import { sendWa } from "@/lib/wa/send";
+import { sendWaSmart } from "@/lib/wa/smart";
 import { fmtTime, WEEKDAYS, type Role } from "@/lib/constants";
 import { dayBoundsTz, ymdInTz } from "@/lib/dates";
 
@@ -52,7 +52,7 @@ export async function rescheduleBooking(input: { bookingId: string; barberId: st
     const first = b.client.name.split(" ")[0];
     const msg = `Hola ${first} 👋 Hemos cambiado tu cita de *${b.service.name}*: ahora es ${label}. Si no te va bien, respóndenos por aquí y lo arreglamos. 💈`;
     try {
-      await sendWa(tenantId, b.client.phone, msg, { kind: "system", clientId: b.clientId, meta: { bookingId: b.id, rescheduled: true } });
+      await sendWaSmart(tenantId, b.client.phone, msg, { key: "change", params: [first, b.service.name, label, tenant.name] }, { kind: "system", clientId: b.clientId, meta: { bookingId: b.id, rescheduled: true } });
       notified = "sent";
     } catch (e) {
       console.error(`reschedule: no se pudo avisar al cliente (booking ${b.id})`, e);
@@ -99,7 +99,13 @@ export async function sendDelay(barberId: string, minutes: number) {
     const later = new Date(r.startAt.getTime() + mins * 60_000);
     const msg = `Hola ${r.client.name.split(" ")[0]} 👋 ${barber?.name.split(" ")[0] ?? "Tu barbero"} va con unos ${mins} minutos de retraso. Tu cita de las ${fmtTime(r.startAt)} empezará hacia las ${fmtTime(later)}. ¡Perdona las molestias! 💈`;
     try {
-      await sendWa(tenantId, r.client.phone, msg, { kind: "system", clientId: r.client.id, meta: { bookingId: r.id, delay: mins } });
+      await sendWaSmart(
+        tenantId,
+        r.client.phone,
+        msg,
+        { key: "delay", params: [r.client.name.split(" ")[0] || "cliente", barber?.name.split(" ")[0] ?? "Tu barbero", String(mins), fmtTime(r.startAt), fmtTime(later)] },
+        { kind: "system", clientId: r.client.id, meta: { bookingId: r.id, delay: mins } }
+      );
       sent++;
     } catch (e) {
       console.error(`delay: no se pudo avisar (booking ${r.id})`, e);

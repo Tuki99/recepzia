@@ -14,6 +14,8 @@ export interface MetaIncomingMessage {
     button_reply?: { id?: string; title?: string };
     list_reply?: { id?: string; title?: string };
   };
+  /** Pulsación de un botón de respuesta rápida de una PLANTILLA (distinto de «interactive»). */
+  button?: { text?: string; payload?: string };
   audio?: MetaMediaRef;
   image?: MetaMediaRef & { caption?: string };
   video?: MetaMediaRef & { caption?: string };
@@ -28,6 +30,14 @@ export function extractIncomingText(m: MetaIncomingMessage): string | null {
   if (m.type === "interactive") {
     const title = m.interactive?.button_reply?.title || m.interactive?.list_reply?.title;
     return title || null;
+  }
+  if (m.type === "button") {
+    const t = (m.button?.text || m.button?.payload || "").trim();
+    if (!t) return null;
+    // Botones del recordatorio: se traducen a una frase inequívoca para Ruby.
+    if (/^confirm/i.test(t)) return "Sí, confirmo mi cita";
+    if (/no puedo/i.test(t)) return "No puedo ir, cancela mi cita";
+    return t;
   }
   return null; // multimedia: ver extractIncomingMedia. Stickers, reacciones, ubicación...: se ignoran.
 }

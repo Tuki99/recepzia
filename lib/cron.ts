@@ -4,6 +4,7 @@ import { runHealthChecks } from "./health";
 import { prisma } from "./db";
 import { tenantDb, type TenantDb } from "./tenant-db";
 import { sendWa } from "./wa/send";
+import { sendWaSmart } from "./wa/smart";
 import { logAudit } from "./audit";
 import { expireStaleOffers } from "./waitlist";
 import { accrueVisit } from "./loyalty";
@@ -50,7 +51,14 @@ async function runReminderField(db: TenantDb, tenant: Tenant, field: "reminded24
         field === "reminded24"
           ? `Te recordamos tu cita: *${b.service.name}* con *${b.barber.name.split(" ")[0]}* el ${when}.\n\nResponde *SÍ* para confirmar tu asistencia, o *CANCELAR* si no puedes venir (así ese hueco no se pierde) 🙏`
           : `Te recordamos tu cita: *${b.service.name}* con *${b.barber.name.split(" ")[0]}* el ${when}. ¡Te esperamos! 💈`;
-      await sendWa(tenant.id, b.client.phone, msg, { kind: "system", clientId: b.clientId, meta: { bookingId: b.id, reminderField: field } });
+      // Fuera de la ventana de 24 h solo llega la plantilla aprobada («reminder»).
+      await sendWaSmart(
+        tenant.id,
+        b.client.phone,
+        msg,
+        { key: "reminder", params: [b.client.name.split(" ")[0] || "cliente", b.service.name, b.barber.name.split(" ")[0], when, tenant.name] },
+        { kind: "system", clientId: b.clientId, meta: { bookingId: b.id, reminderField: field } }
+      );
       sent++;
     } catch (e) {
       // El CAS ya reclamó la fila, pero el envío en sí falló (blip transitorio

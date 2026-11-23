@@ -37,6 +37,8 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
     digest: tpl.digest || "",
     reminder: tpl.reminder || "",
     review: tpl.review || "",
+    change: tpl.change || "",
+    delay: tpl.delay || "",
     trialEndsAt: tenant.trialEndsAt || "",
   });
   const [slugConfirm, setSlugConfirm] = useState("");
@@ -59,6 +61,8 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
           ...(f.digest.trim() ? { digest: f.digest.trim() } : {}),
           ...(f.reminder.trim() ? { reminder: f.reminder.trim() } : {}),
           ...(f.review.trim() ? { review: f.review.trim() } : {}),
+          ...(f.change.trim() ? { change: f.change.trim() } : {}),
+          ...(f.delay.trim() ? { delay: f.delay.trim() } : {}),
         }),
         trialEndsAt: f.trialEndsAt || null,
       });
@@ -133,6 +137,8 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
           <div className="ruby-field"><label>Resumen diario</label><input className="ruby-input" placeholder="resumen_diario" value={f.digest} onChange={(e) => set("digest", e.target.value)} /></div>
           <div className="ruby-field"><label>Recordatorio de cita</label><input className="ruby-input" placeholder="recordatorio_cita" value={f.reminder} onChange={(e) => set("reminder", e.target.value)} /></div>
           <div className="ruby-field"><label>Petición de reseña</label><input className="ruby-input" placeholder="pedir_resena" value={f.review} onChange={(e) => set("review", e.target.value)} /></div>
+          <div className="ruby-field"><label>Cambio de cita</label><input className="ruby-input" placeholder="cambio_cita" value={f.change} onChange={(e) => set("change", e.target.value)} /></div>
+          <div className="ruby-field"><label>Aviso de retraso</label><input className="ruby-input" placeholder="aviso_retraso" value={f.delay} onChange={(e) => set("delay", e.target.value)} /></div>
         </div>
         {error && <p style={{ color: "var(--danger)", fontSize: 13, marginTop: 8 }}>{error}</p>}
         <div style={{ marginTop: 12 }}>
