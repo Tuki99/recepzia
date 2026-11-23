@@ -489,3 +489,22 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .ruby-screen > .ruby-hero, .ruby-screen > .ruby-qa-row, .ruby-screen > .ruby-grid-12,
   .ruby-screen > .ruby-now, .ruby-screen > .ruby-rubytoday { order: 0; }
 }
+
+/* Primeros pasos */
+.ob { background: var(--bg-1); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-card); }
+.ob-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ob-title { margin: 4px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 22px; }
+.ob-count { font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--gold-text); }
+.ob-bar { height: 8px; border-radius: 999px; background: var(--bg-3); overflow: hidden; }
+.ob-bar span { display: block; height: 100%; background: var(--brass-600); border-radius: 999px; }
+.ob-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ob-step { min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--bg-3); }
+.ob-step:last-child { border-bottom: 0; }
+.ob-check { width: 26px; height: 26px; flex: none; border-radius: 999px; border: 2px solid var(--border-strong); display: grid; place-items: center; }
+.ob-step.is-done .ob-check { background: var(--success); border-color: var(--success); color: #FFFFFF; }
+.ob-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ob-step-t { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.ob-step.is-done .ob-step-t { color: var(--fg-2); }
+.ob-step-d { font-size: 13px; color: var(--fg-2); }
+.ob-tag { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--status-info-soft); color: var(--ink-800); }
+.ob-cta { flex: none; min-height: 40px; padding: 0 12px; border-radius: 10px; background: var(--ink-800); color: #FBF6EC; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }

@@ -3,13 +3,18 @@ import { PageHead } from "@/components/ui";
 import ChangePasswordForm from "@/components/settings/ChangePasswordForm";
 import SettingsForm from "@/components/settings/SettingsForm";
 
-export default async function SettingsPage() {
+const TABS = ["negocio", "recepcionista", "preferencias", "telegram", "cuenta"] as const;
+
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tenant } = await requireRoleInTenant("owner");
+  const { tab } = await searchParams;
+  const initialTab = (TABS as readonly string[]).includes(tab ?? "") ? (tab as (typeof TABS)[number]) : "negocio";
 
   return (
     <div className="ruby-screen">
       <PageHead eyebrow="Sistema" title="Ajustes" sub="Configura tu negocio y cómo trabaja Ruby" />
       <SettingsForm
+        initialTab={initialTab}
         initial={{
           name: tenant.name,
           tagline: tenant.tagline,

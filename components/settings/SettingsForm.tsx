@@ -60,10 +60,10 @@ function Toggle({ on, onClick, label, desc }: { on: boolean; onClick: () => void
   );
 }
 
-export default function SettingsForm({ initial, cuenta }: { initial: ShopData; cuenta?: React.ReactNode }) {
+export default function SettingsForm({ initial, cuenta, initialTab }: { initial: ShopData; cuenta?: React.ReactNode; initialTab?: "negocio" | "recepcionista" | "preferencias" | "telegram" | "cuenta" }) {
   const router = useRouter();
   const toast = useToast();
-  const [tab, setTab] = useState<"negocio" | "recepcionista" | "preferencias" | "telegram" | "cuenta">("negocio");
+  const [tab, setTab] = useState<"negocio" | "recepcionista" | "preferencias" | "telegram" | "cuenta">(initialTab ?? "negocio");
   const [s, setS] = useState(() => ({
     ...initial,
     primaryColor: normalisePrimaryColor(initial.primaryColor),

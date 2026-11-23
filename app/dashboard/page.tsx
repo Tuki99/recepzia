@@ -1,6 +1,9 @@
 import { requireTenantContext } from "@/lib/ctx";
 import QuickStatus from "@/components/bookings/QuickStatus";
 import DelayButton from "@/components/bookings/DelayButton";
+import Onboarding from "@/components/dashboard/Onboarding";
+import { onboardingSteps } from "@/lib/onboarding";
+import { verticalOf } from "@/lib/vertical";
 import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd } from "@/lib/dates";
 import { loyaltyConfig, nextVisitIsReward, stamps } from "@/lib/loyalty";
 import { operationalColor } from "@/lib/brand";
@@ -59,6 +62,8 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
   ]);
 
   const loyalty = loyaltyConfig(tenant);
+  // Primeros pasos: solo el dueño (o admin), solo en el día de hoy.
+  const steps = !isBarber && isToday ? await onboardingSteps(db, tenant, verticalOf(tenant).staffPlural.toLowerCase()) : [];
   const active = todays.filter((b) => b.status !== "cancelled");
   const open = (s: string) => s === "pending" || s === "confirmed";
   const pendingCount = active.filter((b) => b.status === "pending").length;
@@ -130,6 +135,8 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
           <Icon name="chevronR" size={16} />
         </Link>
       )}
+
+      {steps.length > 0 && <Onboarding steps={steps} />}
 
       <div className="hoy-grid">
         <div className="hoy-main">
