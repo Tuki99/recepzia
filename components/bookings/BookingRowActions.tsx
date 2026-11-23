@@ -121,8 +121,8 @@ export default function BookingRowActions({
           <Icon name="check" size={15} stroke={2.2} />{withLabels && <span>Confirmar</span>}
         </button>
       )}
-      <button className="ruby-row-action" title="Marcar completada" disabled={pending} onClick={() => markUndoable("completed")}>
-        <Icon name="star" size={15} />{withLabels && <span>Cobrada</span>}
+      <button className="ruby-row-action" title="Vino: marcar como terminada" disabled={pending} onClick={() => markUndoable("completed")}>
+        <Icon name="star" size={15} />{withLabels && <span>Vino</span>}
       </button>
       <button className="ruby-row-action" title="No se presentó" disabled={pending} onClick={() => markUndoable("no_show")}>
         <Icon name="user" size={15} />{withLabels && <span>No vino</span>}

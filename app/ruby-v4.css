@@ -521,3 +521,32 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .ay-item p { margin: 0; padding: 0 16px 12px; font-size: 15px; line-height: 1.55; color: var(--fg-1); }
 .ay-link { margin: 0 16px 14px; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-weight: 700; color: var(--ruby); text-decoration: none; }
 .ay-contact { background: #F1E2BE; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+
+/* Ficha de cliente (v4) */
+.cf { max-width: 1040px; display: flex; flex-direction: column; gap: 14px; }
+.cf-head { display: flex; gap: 14px; align-items: flex-start; }
+.cf-id { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cf-sub { margin: 0; color: var(--fg-2); font-size: 15px; }
+.cf-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.cf-actions .ruby-btn { justify-content: center; min-height: 48px; }
+.bk-stats > div.is-bad .bk-stat-v { color: var(--danger); }
+.cf-reward { margin: 0; padding: 10px 12px; border-radius: 12px; background: #F1E2BE; font-size: 14px; }
+.cf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1024px) { .cf-grid { grid-template-columns: minmax(0, 1fr) 400px; } }
+.cf-hist { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cf-row { text-decoration: none; color: inherit; }
+.cf-row:hover { background: var(--bg-2); }
+.cf-row-date { width: 64px; flex: none; display: flex; flex-direction: column; }
+.cf-row-date b { font-size: 16px; }
+.cf-row-date small { font-size: 12px; color: var(--fg-3); }
+.cf-note { margin: 0; font-size: 13px; color: var(--fg-2); }
+
+/* Animaciones de entrada: el retraso por fila dejaba listas largas en blanco */
+.ruby-bcard, .ruby-cita, [style*="animation-delay"] { animation-duration: .16s !important; animation-delay: 0s !important; }
+/* Lista de citas en el móvil (v4) */
+.bl { background: var(--bg-1); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+.bl-day { padding: 8px 14px; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--gold-text); background: var(--bg-2); border-bottom: 1px solid var(--bg-3); }
+.bl-row { text-decoration: none; color: inherit; }
+.bl-row:hover { background: var(--bg-2); }
+.bl-item:last-child .bl-row { border-bottom: 0; }

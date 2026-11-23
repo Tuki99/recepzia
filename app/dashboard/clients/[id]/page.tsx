@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTenantContext } from "@/lib/ctx";
-import { PageHead, Avatar, Badge, StatTile, Icon, EmptyState } from "@/components/ui";
+import { Avatar, Badge, Icon, EmptyState } from "@/components/ui";
 import ClientEditForm from "@/components/clients/ClientEditForm";
 import { loyaltyConfig, stamps, nextVisitIsReward } from "@/lib/loyalty";
 import { fmtTime, fmtDateShort, eur, WEEKDAYS_ABBR, type Role, type BookingStatus } from "@/lib/constants";
@@ -84,70 +84,100 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   const clientStamps = stamps(displayVisits, loyalty.target);
   const rewardNext = !ownAgendaOnly && loyalty.enabled && nextVisitIsReward(client.visits, loyalty.target);
 
+  const digits = client.phone.replace(/[^\d]/g, "");
+  const upcoming = history.filter((b) => b.startAt > new Date() && (b.status === "pending" || b.status === "confirmed")).reverse();
+  const past = history.filter((b) => !upcoming.includes(b));
+
+  const Row = ({ b }: { b: (typeof history)[number] }) => (
+    <Link href={`/dashboard/bookings/${b.id}`} className="hoy-row cf-row">
+      <span className="cf-row-date">
+        <b className="ruby-num">{fmtTime(b.startAt)}</b>
+        <small>{WEEKDAYS_ABBR[b.startAt.getDay()]} {fmtDateShort(b.startAt)}</small>
+      </span>
+      <span className="hoy-row-bar" style={{ background: operationalColor(b.barber.color) }} />
+      <span className="hoy-row-main">
+        <span className="hoy-row-name">{b.service.name}</span>
+        <span className="hoy-row-meta">{b.barber.name.split(" ")[0]}{seesMoney ? ` · ${eur(b.priceCents)} €` : ""}</span>
+      </span>
+      <span className="hoy-row-right">{b.fromWaitlist ? <Badge color="gold" size="sm">Recuperada</Badge> : <Badge status={b.status as BookingStatus} size="sm" />}</span>
+    </Link>
+  );
+
   return (
-    <div className="ruby-screen">
-      <PageHead
-        eyebrow="Clientes"
-        title={client.name}
-        sub={`${presentClientPhone(client.phone, perms.seesPhones)}${isOwner && privateFields?.email ? ` · ${privateFields.email}` : ""}`}
-        actions={
-          <span style={{ display: "inline-flex", gap: 8 }}>
-            {perms.canCreateBookings && (
-              <Link href={`/dashboard/bookings/new?client=${client.id}`} className="ruby-btn ruby-btn-primary">
-                <Icon name="plus" size={15} /> Nueva reserva
-              </Link>
-            )}
-            <Link href="/dashboard/clients" className="ruby-btn ruby-btn-ghost">
-              ← Volver
-            </Link>
-          </span>
-        }
-      />
+    <div className="ruby-screen cf">
+      <Link href="/dashboard/clients" className="bk-back"><Icon name="chevronL" size={16} /> Clientes</Link>
 
-      <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: -8 }}>
-        <Avatar name={client.name} size={44} vip={!ownAgendaOnly && client.vip} />
-        {!ownAgendaOnly && client.vip && <Badge color="gold" icon="star" size="sm">VIP</Badge>}
-        {client.blocked && <Badge color="danger" icon="x" size="sm">Bloqueado</Badge>}
-        {!ownAgendaOnly && client.preferredBarber && (
-          <Badge color="muted" size="sm">Suele ir con {client.preferredBarber.name.split(" ")[0]}</Badge>
-        )}
-      </div>
-
-      <div className="ruby-grid ruby-grid-4 ruby-stagger">
-        <StatTile label="Visitas" value={displayVisits} icon="calendar" accent="ruby" />
-        {seesMoney ? (
-          <StatTile label="Gastado" value={`€${eur(displaySpent)}`} icon="money" accent="gold" />
-        ) : (
-          <StatTile label={ownAgendaOnly ? "Primera cita contigo" : "Cliente desde"} value={ownAgendaOnly ? (ownFirstVisit ? fmtDateShort(ownFirstVisit) : "—") : fmtDateShort(client.createdAt)} icon="clock" accent="gold" />
-        )}
-        <StatTile label="No-shows" value={displayNoShows} icon="user" accent={displayNoShows > 2 ? "danger" : "success"} />
-        {!ownAgendaOnly && loyalty.enabled ? (
-          <StatTile label="Sellos" value={`${clientStamps}/${loyalty.target}`} icon="star" accent="violet" deltaLabel={rewardNext ? "¡premio en la próxima!" : loyalty.reward || undefined} />
-        ) : ownAgendaOnly ? (
-          <StatTile label="Fidelidad" value="—" icon="star" accent="violet" deltaLabel="Gestionada por el negocio" />
-        ) : (
-          <StatTile label="Puntos" value={client.points} icon="star" accent="violet" />
-        )}
-      </div>
-
-      {rewardNext && (
-        <div className="ruby-quick-tip" style={{ borderColor: "var(--gold)" }}>
-          <Icon name="gem" size={14} />
-          <span>
-            Su <strong>próxima visita completa la tarjeta</strong>{loyalty.reward ? <>: <strong>{loyalty.reward}</strong></> : ""}. Ruby se lo recordará por WhatsApp.
-          </span>
-        </div>
-      )}
-
-      <div className="ruby-grid ruby-grid-12 ruby-stagger">
-        <section className="ruby-card ruby-col-7">
-          <div className="ruby-card-head">
-            <div>
-              <h2 className="ruby-card-title">Ficha</h2>
-              <p className="ruby-card-sub">{isOwner ? "Edita los datos del cliente" : "Información de tus citas"}</p>
+      <section className="bk-card">
+        <div className="cf-head">
+          <Avatar name={client.name} size={56} vip={!ownAgendaOnly && client.vip} />
+          <div className="cf-id">
+            <h1 className="bk-name">{client.name}</h1>
+            <p className="cf-sub">
+              {presentClientPhone(client.phone, perms.seesPhones)}
+              {isOwner && privateFields?.email ? ` · ${privateFields.email}` : ""}
+            </p>
+            <div className="cf-tags">
+              {!ownAgendaOnly && client.vip && <Badge color="gold" icon="star" size="sm">VIP</Badge>}
+              {client.blocked && <Badge color="danger" icon="x" size="sm">Bloqueado</Badge>}
+              {!ownAgendaOnly && client.preferredBarber && <Badge color="muted" size="sm">Suele ir con {client.preferredBarber.name.split(" ")[0]}</Badge>}
+              {rewardNext && <Badge color="gold" icon="gem" size="sm">Premio en la próxima</Badge>}
             </div>
           </div>
-          {isOwner ? (
+        </div>
+
+        <div className="cf-actions">
+          {perms.canCreateBookings && (
+            <Link href={`/dashboard/bookings/new?client=${client.id}`} className="ruby-btn ruby-btn-primary"><Icon name="plus" size={16} /> Nueva cita</Link>
+          )}
+          {perms.seesPhones && (
+            <>
+              <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className="ruby-btn ruby-btn-secondary"><Icon name="whatsapp" size={18} /> WhatsApp</a>
+              <a href={`tel:+${digits}`} className="ruby-btn ruby-btn-secondary"><Icon name="phone" size={18} /> Llamar</a>
+            </>
+          )}
+        </div>
+
+        <div className="bk-stats">
+          <div><span className="bk-stat-v ruby-num">{displayVisits}</span><span className="bk-stat-l">visitas</span></div>
+          {seesMoney ? (
+            <div><span className="bk-stat-v ruby-num">{eur(displaySpent)} €</span><span className="bk-stat-l">gastado</span></div>
+          ) : (
+            <div><span className="bk-stat-v ruby-num">{ownAgendaOnly ? (ownFirstVisit ? fmtDateShort(ownFirstVisit) : "—") : fmtDateShort(client.createdAt)}</span><span className="bk-stat-l">{ownAgendaOnly ? "primera contigo" : "cliente desde"}</span></div>
+          )}
+          <div className={displayNoShows > 2 ? "is-bad" : ""}><span className="bk-stat-v ruby-num">{displayNoShows}</span><span className="bk-stat-l">no vino</span></div>
+          {!ownAgendaOnly && loyalty.enabled && <div><span className="bk-stat-v ruby-num">{clientStamps}/{loyalty.target}</span><span className="bk-stat-l">sellos</span></div>}
+        </div>
+
+        {rewardNext && (
+          <p className="cf-reward">Su <strong>próxima visita completa la tarjeta</strong>{loyalty.reward ? <>: <strong>{loyalty.reward}</strong></> : ""}. Ruby se lo recordará por WhatsApp.</p>
+        )}
+      </section>
+
+      <div className="cf-grid">
+        <section className="cf-hist" aria-label="Citas">
+          <h2 className="ruby-card-title">{upcoming.length ? "Próximas y anteriores" : "Historial"}</h2>
+          {history.length === 0 ? (
+            <div className="ruby-card">
+              <EmptyState compact image={null} icon="calendar" title="Aún sin citas">Cuando reserve, sus citas aparecerán aquí.</EmptyState>
+            </div>
+          ) : (
+            <div className="hoy-rows">
+              {upcoming.map((b) => <Row key={b.id} b={b} />)}
+              {upcoming.length > 0 && past.length > 0 && <div className="hoy-rows-sep">Anteriores</div>}
+              {past.map((b) => <Row key={b.id} b={b} />)}
+            </div>
+          )}
+          {ownAgendaOnly && <p className="cf-note">Solo ves las citas que tienes asignadas con este cliente.</p>}
+        </section>
+
+        {isOwner && (
+          <section className="ruby-card cf-edit">
+            <div className="ruby-card-head">
+              <div>
+                <h2 className="ruby-card-title">Datos y notas</h2>
+                <p className="ruby-card-sub">Lo que solo ves tú y lo que Ruby recuerda de este cliente</p>
+              </div>
+            </div>
             <ClientEditForm
               client={{
                 id: client.id,
@@ -163,49 +193,8 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               }}
               barbers={barbers.map((b) => ({ id: b.id, name: b.name }))}
             />
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13.5 }}>
-              <div><strong>Contacto:</strong> {presentClientPhone(client.phone, perms.seesPhones)}</div>
-              <div><strong>Acceso:</strong> Solo se muestran las citas que tienes asignadas con este cliente.</div>
-            </div>
-          )}
-        </section>
-
-        <section className="ruby-card ruby-col-5">
-          <div className="ruby-card-head">
-            <div>
-              <h2 className="ruby-card-title">Historial</h2>
-              <p className="ruby-card-sub">{ownAgendaOnly ? `Tus últimas ${history.length} citas con este cliente` : `Últimas ${history.length} citas`}</p>
-            </div>
-          </div>
-          {history.length === 0 ? (
-            <EmptyState compact image={null} icon="calendar" title="Aún sin citas">
-              Cuando reserve, su historial aparecerá aquí.
-            </EmptyState>
-          ) : (
-            <div className="ruby-citas">
-              {history.map((b) => (
-                <div key={b.id} className="ruby-cita">
-                  <div className="ruby-cita-time">
-                    <div className="ruby-cita-time-h">{fmtTime(b.startAt)}</div>
-                    <div className="ruby-cita-time-dur">{WEEKDAYS_ABBR[b.startAt.getDay()]} {fmtDateShort(b.startAt)}</div>
-                  </div>
-                  <div className="ruby-cita-bar" style={{ background: operationalColor(b.barber.color) }} />
-                  <div className="ruby-cita-main">
-                    <div className="ruby-cita-name">{b.service.name}</div>
-                    <div className="ruby-cita-meta">
-                      <span style={{ color: operationalColor(b.barber.color) }}>{b.barber.name.split(" ")[0]}</span>
-                    </div>
-                  </div>
-                  <div className="ruby-cita-right">
-                    <Badge status={b.status as BookingStatus} size="sm" />
-                    {seesMoney && <div className="ruby-cita-price">€{eur(b.priceCents)}</div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+          </section>
+        )}
       </div>
     </div>
   );

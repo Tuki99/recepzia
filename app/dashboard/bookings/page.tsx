@@ -245,7 +245,8 @@ export default async function BookingsPage({
       </div>
 
       {/* Cards (móvil) */}
-      <div className="ruby-bookings-cards ruby-mobile-only">
+      {/* Móvil (v4): filas compactas agrupadas por día; cada una abre su ficha con las acciones grandes */}
+      <div className="bl ruby-mobile-only">
         {bookings.length === 0 && (
           <div className="ruby-card">
             <EmptyState compact image={null} icon="calendar" title="Nada por aquí con estos filtros">
@@ -253,31 +254,24 @@ export default async function BookingsPage({
             </EmptyState>
           </div>
         )}
-        {bookings.map((b) => (
-          <div key={b.id} className="ruby-bcard" style={{ ["--accent" as string]: operationalColor(b.barber.color) }}>
-            <div className="ruby-bcard-head">
-              <div className="ruby-bcard-time">
-                <span className="ruby-bcard-time-t">{fmtTime(b.startAt)}</span>
-                <span className="ruby-bcard-time-d">{WEEKDAYS_ABBR[b.startAt.getDay()]} {fmtDateShort(b.startAt)}</span>
-              </div>
-              <Badge status={b.status as BookingStatus} size="sm" />
+        {bookings.map((b, i) => {
+          const day = `${WEEKDAYS_ABBR[b.startAt.getDay()]} ${fmtDateShort(b.startAt)}`;
+          const prev = i > 0 ? `${WEEKDAYS_ABBR[bookings[i - 1].startAt.getDay()]} ${fmtDateShort(bookings[i - 1].startAt)}` : "";
+          return (
+            <div key={b.id} className="bl-item">
+              {day !== prev && <div className="bl-day">{day}</div>}
+              <Link href={`/dashboard/bookings/${b.id}`} className="hoy-row bl-row">
+                <span className="hoy-row-time ruby-num">{fmtTime(b.startAt)}</span>
+                <span className="hoy-row-bar" style={{ background: operationalColor(b.barber.color) }} />
+                <span className="hoy-row-main">
+                  <span className="hoy-row-name">{b.client.name}{b.client.vip ? " ★" : ""}</span>
+                  <span className="hoy-row-meta">{b.service.name} · {b.barber.name.split(" ")[0]}{b.source === "whatsapp" ? " · por Ruby" : ""}{seesMoney ? ` · ${eur(b.priceCents)} €` : ""}</span>
+                </span>
+                <span className="hoy-row-right">{b.fromWaitlist ? <Badge color="gold" size="sm">Recuperada</Badge> : <Badge status={b.status as BookingStatus} size="sm" />}</span>
+              </Link>
             </div>
-            <div className="ruby-bcard-body">
-              <Avatar name={b.client.name} size={40} vip={b.client.vip} />
-              <div className="ruby-bcard-info">
-                <div className="ruby-bcard-name">{b.client.name}{b.fromWaitlist && <span className="ruby-vip-tag" style={{ background: "var(--ruby)", color: "#fff", marginLeft: 6 }}>RECUPERADA</span>}</div>
-                <div className="ruby-bcard-phone">{presentClientPhone(b.client.phone, perms.seesPhones)}</div>
-                <div className="ruby-bcard-sv">{b.service.name} · {b.service.durationMin} min · {b.source === "whatsapp" ? "WhatsApp" : b.source === "walkin" ? "Sin cita" : "Panel"}</div>
-                {b.notes && <div className="ruby-bcard-sv" style={{ color: "var(--gold-text)", fontSize: 12 }}>✎ {b.notes.length > 60 ? b.notes.slice(0, 60) + "…" : b.notes}</div>}
-                <div className="ruby-bcard-staff"><span className="ruby-bcard-staff-dot" style={{ background: operationalColor(b.barber.color) }} />{b.barber.name.split(" ")[0]}</div>
-              </div>
-              {seesMoney && <div className="ruby-bcard-price">€{eur(b.priceCents)}</div>}
-            </div>
-            <div className="ruby-bcard-foot">
-              <BookingRowActions bookingId={b.id} status={b.status} withLabels />
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
