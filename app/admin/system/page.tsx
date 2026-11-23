@@ -180,21 +180,21 @@ export default async function SystemPage() {
         <div className="ruby-card-head">
           <div>
             <h2 className="ruby-card-title">Parámetros globales</h2>
-            <p className="ruby-card-sub">Aplican a todas las instancias de la flota</p>
+            <p className="ruby-card-sub">Aplican a todas las barberías</p>
           </div>
         </div>
         <div className="ruby-settings-grid">
           <div className="ruby-setting-row">
-            <div className="ruby-setting-info"><h4>Modelo del bot</h4><p>Modelo de Claude usado por el motor conversacional.</p></div>
-            <span className="ruby-badge ruby-badge-gold">{process.env.RUBY_BOT_MODEL || "claude-haiku-4-5"}</span>
+            <div className="ruby-setting-info"><h4>Modelo del bot</h4><p>Modelo de Claude que atiende el WhatsApp. Se cambia en Admin → Ajustes.</p></div>
+            <span className="ruby-badge ruby-badge-gold">{settingSync("ai.bot.model") || "claude-haiku-4-5-20251001"}</span>
           </div>
           <div className="ruby-setting-row">
-            <div className="ruby-setting-info"><h4>Aislamiento de datos</h4><p>Cada barbería en su propia base de datos (RGPD).</p></div>
-            <span className="ruby-badge ruby-badge-success">Por instancia</span>
+            <div className="ruby-setting-info"><h4>Aislamiento de datos</h4><p>Una base de datos compartida; cada consulta se filtra por barbería (tenantDb) y hay tests que impiden ver datos de otra.</p></div>
+            <span className="ruby-badge ruby-badge-success">Por barbería</span>
           </div>
           <div className="ruby-setting-row">
-            <div className="ruby-setting-info"><h4>Versión</h4><p>Ruby · build de demo.</p></div>
-            <span className="ruby-badge ruby-badge-muted">v0.1.0</span>
+            <div className="ruby-setting-info"><h4>Versión</h4><p>Commit desplegado (scripts/deploy.sh).</p></div>
+            <span className="ruby-badge ruby-badge-muted">{process.env.RUBY_COMMIT || "sin dato"}</span>
           </div>
         </div>
         <div className="ruby-quick-tip" style={{ marginTop: 16 }}>

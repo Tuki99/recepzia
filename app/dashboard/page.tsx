@@ -73,9 +73,11 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
 
   // En la silla: la cita abierta que está ocurriendo ahora. Siguiente: la
   // primera abierta que aún no ha empezado.
-  const inChair = isToday ? active.find((b) => open(b.status) && b.startAt <= now && b.endAt > now) : undefined;
+  const inChairAll = isToday ? active.filter((b) => open(b.status) && b.startAt <= now && b.endAt > now) : [];
+  const inChair = inChairAll[0];
+  const alsoInChair = inChairAll.slice(1);
   const nextUp = isToday ? active.find((b) => open(b.status) && b.startAt > now) : undefined;
-  const rest = active.filter((b) => b.id !== inChair?.id && b.id !== nextUp?.id && (!isToday || b.endAt > now || !open(b.status)));
+  const rest = active.filter((b) => !inChairAll.some((x) => x.id === b.id) && b.id !== nextUp?.id && (!isToday || b.endAt > now || !open(b.status)));
   const restUpcoming = isToday ? rest.filter((b) => b.startAt > now) : rest;
   const restPast = isToday ? rest.filter((b) => b.startAt <= now) : [];
 
@@ -136,8 +138,6 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
         </Link>
       )}
 
-      {steps.length > 0 && <Onboarding steps={steps} />}
-
       <div className="hoy-grid">
         <div className="hoy-main">
           {isToday && inChair && (
@@ -150,6 +150,22 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
               <span className="hoy-now-meta">{visitLine(inChair)} · con {inChair.barber.name.split(" ")[0]}</span>
               <QuickStatus bookingId={inChair.id} clientName={inChair.client.name.split(" ")[0]} status={inChair.status} size="lg" doneLabel="Terminada" />
               <DelayButton barberId={inChair.barberId} />
+            </section>
+          )}
+
+          {alsoInChair.length > 0 && (
+            <section className="hoy-also" aria-label="También atendiendo">
+              <span className="hoy-k">También en la silla</span>
+              {alsoInChair.map((b) => (
+                <Link key={b.id} href={`/dashboard/bookings/${b.id}`} className="hoy-also-row">
+                  <span className="hoy-row-bar" style={{ background: operationalColor(b.barber.color) }} />
+                  <span className="hoy-row-main">
+                    <span className="hoy-row-name">{b.barber.name.split(" ")[0]} · {b.client.name}</span>
+                    <span className="hoy-row-meta">{b.service.name} · hasta las {fmtTime(b.endAt)}</span>
+                  </span>
+                  <Icon name="chevronR" size={16} />
+                </Link>
+              ))}
             </section>
           )}
 
@@ -182,6 +198,8 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
               <Icon name="chevronR" size={16} />
             </Link>
           )}
+
+          {steps.length > 0 && <Onboarding steps={steps} />}
 
           <section className="hoy-list" aria-label={isToday ? "Resto del día" : "Citas del día"}>
             <div className="hoy-list-head">

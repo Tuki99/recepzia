@@ -68,7 +68,7 @@ function at(dayOffset, minuteOfDay, now) {
   // --- Negocio ---
   await p.tenant.update({
     where: { id: tid },
-    data: { tagline: "Barbería clásica en el centro de Zaragoza", loyaltyEnabled: true, loyaltyTarget: 10, loyaltyReward: "Corte gratis" },
+    data: { tagline: "Barbería clásica en el centro de Zaragoza", phone: "976 000 000", address: "Calle de ejemplo, 1 · Zaragoza", loyaltyEnabled: true, loyaltyTarget: 10, loyaltyReward: "Corte gratis" },
   });
 
   // --- Limpieza de lo transaccional (solo este tenant) ---

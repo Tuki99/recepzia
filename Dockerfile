@@ -25,6 +25,8 @@ RUN npx next build
 
 # --- runtime ---
 FROM base AS runner
+ARG RUBY_COMMIT=""
+ENV RUBY_COMMIT=$RUBY_COMMIT
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=build /app/node_modules ./node_modules
