@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recepzia · hoja para la barbería</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+  /* A4 para imprimir: abrir en el navegador → Imprimir → A4, sin márgenes */
+  @page { size: A4; margin: 0; }
+  :root { --ink: #16324F; --ink-d: #0F2233; --brass: #C8922A; --brass-l: #F1E2BE; --paper: #F3EADA; --cream: #FBF6EC; --muted: #4E6075; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ddd; font-family: 'Manrope', system-ui, sans-serif; color: var(--ink-d); }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; background: var(--paper); padding: 16mm 15mm; display: flex; flex-direction: column; gap: 9mm; }
+  @media print { body { background: none; } .page { margin: 0; } }
+  .brand { display: flex; justify-content: space-between; align-items: baseline; }
+  .brand b { font-family: 'Fraunces', Georgia, serif; font-size: 22pt; color: var(--ink); }
+  .brand span { font-size: 10pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8C6B22; }
+  h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 34pt; line-height: 1.05; color: var(--ink); }
+  .lead { margin: 0; font-size: 13pt; line-height: 1.5; color: var(--muted); max-width: 150mm; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .box { background: var(--cream); border: 1px solid #DCCBA8; border-radius: 5mm; padding: 6mm; display: flex; flex-direction: column; gap: 2mm; }
+  .box b { font-family: 'Fraunces', Georgia, serif; font-size: 14pt; color: var(--ink); }
+  .box p { margin: 0; font-size: 10.5pt; line-height: 1.45; color: var(--muted); }
+  .chat { background: var(--ink); color: var(--cream); border-radius: 6mm; padding: 7mm; display: flex; flex-direction: column; gap: 3mm; box-shadow: inset 0 1.2mm 0 var(--brass); }
+  .chat .k { font-size: 9pt; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #E7CF94; }
+  .msg { max-width: 75%; padding: 3mm 4mm; border-radius: 4mm; font-size: 11pt; line-height: 1.4; }
+  .in { background: #1E436A; align-self: flex-start; }
+  .out { background: var(--cream); color: var(--ink-d); align-self: flex-end; }
+  .offer { background: var(--brass-l); border-radius: 6mm; padding: 7mm; display: grid; grid-template-columns: 1.2fr 1fr; gap: 6mm; align-items: center; }
+  .offer h2 { margin: 0 0 2mm; font-family: 'Fraunces', Georgia, serif; font-size: 18pt; color: var(--ink); }
+  .offer ul { margin: 0; padding-left: 5mm; font-size: 11pt; line-height: 1.6; }
+  .price { text-align: center; }
+  .price b { display: block; font-family: 'Fraunces', Georgia, serif; font-size: 34pt; color: var(--ink); }
+  .price span { font-size: 10pt; color: var(--muted); }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #DCCBA8; padding-top: 5mm; font-size: 11pt; }
+  .foot b { font-size: 13pt; color: var(--ink); }
+  .edit { background: #fff3c4; outline: 1px dashed #c8922a; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand"><b>Recepzia</b><span>Zaragoza · recepcionista para barberías</span></div>
+
+  <div>
+    <h1>Ruby contesta tu WhatsApp mientras tú cortas.</h1>
+    <p class="lead">Atiende a tus clientes a cualquier hora, les da cita en tus huecos libres y, cuando alguien cancela, le ofrece el hueco al siguiente. Sin apps ni comisiones.</p>
+  </div>
+
+  <div class="chat">
+    <span class="k">Así habla Ruby con tus clientes</span>
+    <div class="msg in">Hola, ¿tenéis hueco mañana por la tarde para un corte?</div>
+    <div class="msg out">¡Hola! Mañana a las 18:15 con Álvaro o a las 19:15 con Lucía. ¿Cuál te va mejor?</div>
+    <div class="msg in">Con Lucía, porfa</div>
+    <div class="msg out">Hecho ✅ Corte mañana a las 19:15 con Lucía. Te recuerdo el día antes. 💈</div>
+  </div>
+
+  <div class="grid">
+    <div class="box"><b>Contesta siempre</b><p>De día y de noche, en segundos. Tus clientes no esperan y tú no sueltas las tijeras.</p></div>
+    <div class="box"><b>Llena los huecos</b><p>Si alguien cancela, Ruby se lo ofrece a la lista de espera. Ves cada euro recuperado.</p></div>
+    <div class="box"><b>Menos plantones</b><p>Recordatorio el día antes y unas horas antes, con «Confirmo» o «No puedo ir».</p></div>
+  </div>
+
+  <div class="offer">
+    <div>
+      <h2>Oferta clientes fundadores</h2>
+      <ul>
+        <li>30 días gratis, sin tarjeta</li>
+        <li>Te lo dejo montado yo: servicios, horarios y tu WhatsApp</li>
+        <li>Precio fijo para siempre, sin permanencia</li>
+        <li>Si en 30 días no te recupera lo que cuesta, no pagas</li>
+      </ul>
+    </div>
+    <div class="price"><b class="edit">[39 €]</b><span>al mes · precio fundadores</span></div>
+  </div>
+
+  <div class="foot">
+    <div><b>Alberto · Recepzia</b><br>hola@recepzia.com · 611 43 91 61</div>
+    <div style="text-align:right">Pruébala ahora: escribe a Ruby<br><b class="edit">[número de la demo]</b></div>
+  </div>
+</div>
+</body>
+</html>

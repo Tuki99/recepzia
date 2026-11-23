@@ -18,7 +18,7 @@ se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
 - [x] B1 «Primeros pasos» en el panel del dueño (servicios, horario, equipo,
       WhatsApp, enlace de Google, plantillas).
 - [x] B2 Prueba completa del webhook de WhatsApp simulando a Meta (firma incluida).
-- [ ] B3 Repaso visual de las pantallas que faltan: ficha de cliente, lista de citas,
+- [x] B3 Repaso visual de las pantallas que faltan: ficha de cliente, lista de citas,
       servicios, equipo, lista de espera, asistente, login, admin.
 - [ ] B4 Pase de accesibilidad: etiquetas, contraste, tamaños, teclado.
 - [ ] B5 Rendimiento (pendiente: fuentes dentro del proyecto; instalar paquetes requiere permiso): consultas lentas, estados de carga, tamaño de página.
@@ -27,7 +27,7 @@ se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
 ## C · Operación
 - [x] C1 Guía interna de alta de una barbería (30 min).
 - [x] C2 Manual corto para dueño y barbero.
-- [ ] C3 Admin: gasto de IA por barbería, mensajes no entregados, conversaciones con incidencias.
+- [x] C3 Admin: gasto de IA por barbería, mensajes no entregados, conversaciones con incidencias.
 - [x] C4 Textos de las 6 plantillas listos para Meta.
 
 ## D · Con Meta (cuando Alberto recupere el acceso)
@@ -37,9 +37,9 @@ se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
 - [ ] D4 Piloto en Wolf con número real (2 semanas, revisión cada pocos días).
 
 ## E · Venta (en paralelo al final)
-- [ ] E1 Guion de visita y respuestas a objeciones.
-- [ ] E2 Hoja de una página para dejar en la barbería.
-- [ ] E3 Lista priorizada de las 50 primeras barberías.
+- [x] E1 Guion de visita y respuestas a objeciones.
+- [x] E2 Hoja de una página para dejar en la barbería.
+- [x] E3 Lista priorizada de las 50 primeras barberías.
 - [ ] E4 Página con vídeo, oferta de fundadores y garantía.
 
 ## Requisitos de Alberto
