@@ -3,12 +3,10 @@ import "./ruby-extra.css";
 import "./ruby-polish.css";
 import "./ruby-v4.css";
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope, Spline_Sans_Mono } from "next/font/google";
-
-// Recepzia v4 — Títulos: Fraunces (serif clásica de barbería) · Interfaz: Manrope · Mono: Spline Sans Mono
-const display = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display-next", display: "swap" });
-const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-body-next", display: "swap" });
-const mono = Spline_Sans_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono-next", display: "swap" });
+// Recepzia v4 — Títulos: Fraunces · Interfaz: Manrope. Las fuentes van DENTRO del
+// proyecto (paquetes @fontsource): construir la imagen ya no depende de Google Fonts.
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/manrope/index.css";
 
 export const metadata: Metadata = {
   title: "Ruby | Recepzia",
@@ -36,7 +34,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="es"
       data-theme="light"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
       style={{ ["--ruby" as string]: "#16324F", ["--gold" as string]: "#E3B23E" } as React.CSSProperties}
       suppressHydrationWarning
     >

@@ -589,3 +589,10 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .sg-code, .ruby-auth-code { font-size: 24px !important; letter-spacing: .4em; text-align: center; max-width: 220px; }
 .sg-err { margin: 0; color: var(--danger); font-weight: 700; font-size: 14px; }
 .sg-off summary { cursor: pointer; font-weight: 700; color: var(--fg-2); min-height: 44px; display: flex; align-items: center; }
+
+/* Fuentes del propio proyecto (@fontsource-variable) */
+:root {
+  --font-display-next: "Fraunces Variable";
+  --font-body-next: "Manrope Variable";
+  --font-mono-next: ui-monospace;
+}

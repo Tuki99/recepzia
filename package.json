@@ -22,6 +22,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.1",
     "@date-fns/tz": "^1.5.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
     "@prisma/client": "^6.2.0",
     "bcryptjs": "^2.4.3",
     "date-fns": "^4.1.0",
