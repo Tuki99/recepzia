@@ -12,7 +12,7 @@ se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
 - [x] A3 Cambios de base de datos versionados en el repo (hoy SQL a mano).
 - [ ] A4 Copias fuera del servidor, cifradas, con prueba de restauración. *(requiere R3)*
 - [ ] A5 Código en repositorio privado remoto. *(requiere R4)*
-- [ ] A6 Limpieza de datos: Klasse / The Fade Room, precio Wolf, pruebas. *(requiere R8, lo lanza Alberto)*
+- [ ] A6 Limpieza de datos: The Fade Room y tfy de baja (hecho); falta Klasse (tiene número conectado) y precio Wolf. *(requiere R8, lo lanza Alberto)*
 
 ## B · Calidad de producto
 - [x] B1 «Primeros pasos» en el panel del dueño (servicios, horario, equipo,
@@ -21,7 +21,7 @@ se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
 - [x] B3 Repaso visual de las pantallas que faltan: ficha de cliente, lista de citas,
       servicios, equipo, lista de espera, asistente, login, admin.
 - [x] B4 Pase de accesibilidad: foco visible, 44 px táctiles, orden en móvil (seguir revisando contraste).
-- [ ] B5 Rendimiento (pendiente: fuentes dentro del proyecto; instalar paquetes requiere permiso): consultas lentas, estados de carga, tamaño de página.
+- [ ] B5 Rendimiento (fuentes dentro del proyecto: hecho): consultas lentas, estados de carga, tamaño de página.
 - [x] B6 Doble verificación para la cuenta de admin.
 
 ## C · Operación
