@@ -22,7 +22,7 @@ se puede mejorar (visual, uso, código, seguridad) antes de pasar al siguiente.
       servicios, equipo, lista de espera, asistente, login, admin.
 - [x] B4 Pase de accesibilidad: foco visible, 44 px táctiles, orden en móvil (seguir revisando contraste).
 - [ ] B5 Rendimiento (pendiente: fuentes dentro del proyecto; instalar paquetes requiere permiso): consultas lentas, estados de carga, tamaño de página.
-- [ ] B6 Doble verificación para la cuenta de admin.
+- [x] B6 Doble verificación para la cuenta de admin.
 
 ## C · Operación
 - [x] C1 Guía interna de alta de una barbería (30 min).
