@@ -168,132 +168,131 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
         </div>
       </div>
 
-      {/* Cada profesional, ahora */}
-      {barbers.length > 0 && (
-        <section className="hk-chairs" aria-label="Equipo ahora">
-          <h2 className="hk-h2 hk-mobile-only">En la silla</h2>
-          <div className="hk-chairs-row">
-            {chairs.map(({ b, inChair, next, works, progress, left }) =>
-              inChair ? (
-                <article key={b.id} className="hk-chair is-busy" style={{ ["--c" as string]: operationalColor(b.color) } as React.CSSProperties}>
-                  <span className="hk-chair-k">{b.name.split(" ")[0]} · quedan {left} min</span>
-                  <Link href={`/dashboard/bookings/${inChair.id}`} className="hk-chair-name">{inChair.client.name}{inChair.client.vip ? " ★" : ""}</Link>
-                  <span className="hk-chair-meta">{inChair.service.name} · hasta las {fmtTime(inChair.endAt)}</span>
-                  <span className="hk-progress"><i style={{ width: `${progress}%` }} /></span>
-                  <QuickStatus bookingId={inChair.id} clientName={inChair.client.name.split(" ")[0]} status={inChair.status} size="lg" doneLabel="Terminada" />
-                  <DelayButton barberId={b.id} />
-                </article>
-              ) : (
-                <article key={b.id} className="hk-chair is-free">
-                  <span className="hk-chair-k">{b.name.split(" ")[0]} · {works ? "libre" : "no trabaja hoy"}</span>
-                  {next ? (
-                    <>
-                      <Link href={`/dashboard/bookings/${next.id}`} className="hk-chair-name is-next">Siguiente: {fmtTime(next.startAt)}</Link>
-                      <span className="hk-chair-meta">{next.client.name} · {next.service.name}{next.fromWaitlist ? " · recuperada por Ruby" : ""}</span>
-                    </>
-                  ) : (
-                    <span className="hk-chair-meta">{works ? "Nada más por hoy." : "—"}</span>
-                  )}
-                </article>
-              )
-            )}
-          </div>
-        </section>
-      )}
-
-      {steps.length > 0 && <Onboarding steps={steps} />}
-
-      <div className="hk-grid">
-        {/* Agenda del día en barras (PC) */}
-        <section className="hk-card hk-gantt hk-desktop-only" aria-label="Agenda del día">
-          <div className="hk-card-head">
-            <h2 className="hk-h2">Agenda {isToday ? "de hoy" : "del día"}</h2>
-            <Link href={`/dashboard/calendar?view=day&date=${selectedYmd}`} className="hk-link">Abrir agenda <Icon name="chevronR" size={14} /></Link>
-          </div>
-          <div className="hk-g-hours" style={{ ["--n" as string]: hours.length } as React.CSSProperties}>
-            <span />
-            <div>{hours.map((h) => <span key={h}>{h}</span>)}</div>
-          </div>
-          {barbers.map((b) => (
-            <div key={b.id} className="hk-g-row">
-              <span className="hk-g-name"><i style={{ background: operationalColor(b.color) }} />{b.name.split(" ")[0]}</span>
-              <div className="hk-g-track" style={{ ["--n" as string]: hours.length } as React.CSSProperties}>
-                {b.schedules.length === 0 && <span className="hk-g-off">No trabaja</span>}
-                {showNow && <i className="hk-g-now" style={{ left: pct(nowMin) }} aria-hidden="true" />}
-                {todays.filter((k) => k.barberId === b.id).map((k) => {
-                  const s = minOf(k.startAt);
-                  const e = minOf(k.endAt) || 24 * 60;
-                  const past = k.status === "completed" || k.status === "no_show" || (isToday && k.endAt <= now);
-                  return (
-                    <Link
-                      key={k.id}
-                      href={`/dashboard/bookings/${k.id}`}
-                      className={`hk-g-bar ${past ? "is-past" : ""} ${k.status === "pending" ? "is-pending" : ""} ${k.fromWaitlist ? "is-rec" : ""} ${k.status === "no_show" ? "is-no" : ""}`}
-                      style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})`, ["--c" as string]: operationalColor(b.color) } as React.CSSProperties}
-                      title={`${fmtTime(k.startAt)}–${fmtTime(k.endAt)} · ${k.client.name} · ${k.service.name}`}
-                    >
-                      <span>{k.client.name.split(" ")[0]}</span>
-                    </Link>
-                  );
-                })}
-              </div>
+      <div className={`hk-duo ${isBarber ? "is-solo" : ""}`}>
+        {/* Cada profesional, ahora */}
+        {barbers.length > 0 && (
+          <section className="hk-chairs" aria-label="Equipo ahora">
+            <h2 className="hk-h2 hk-mobile-only">En la silla</h2>
+            <div className="hk-chairs-row">
+              {chairs.map(({ b, inChair, next, works, progress, left }) =>
+                inChair ? (
+                  <article key={b.id} className="hk-chair is-busy" style={{ ["--c" as string]: operationalColor(b.color) } as React.CSSProperties}>
+                    <span className="hk-chair-k">{b.name.split(" ")[0]} · quedan {left} min</span>
+                    <Link href={`/dashboard/bookings/${inChair.id}`} className="hk-chair-name">{inChair.client.name}{inChair.client.vip ? " ★" : ""}</Link>
+                    <span className="hk-chair-meta">{inChair.service.name} · hasta las {fmtTime(inChair.endAt)}</span>
+                    <span className="hk-progress"><i style={{ width: `${progress}%` }} /></span>
+                    <QuickStatus bookingId={inChair.id} clientName={inChair.client.name.split(" ")[0]} status={inChair.status} size="lg" doneLabel="Terminada" />
+                    <DelayButton barberId={b.id} />
+                  </article>
+                ) : (
+                  <article key={b.id} className="hk-chair is-free">
+                    <span className="hk-chair-k">{b.name.split(" ")[0]} · {works ? "libre" : "no trabaja hoy"}</span>
+                    {next ? (
+                      <>
+                        <Link href={`/dashboard/bookings/${next.id}`} className="hk-chair-name is-next">Siguiente: {fmtTime(next.startAt)}</Link>
+                        <span className="hk-chair-meta">{next.client.name} · {next.service.name}{next.fromWaitlist ? " · recuperada por Ruby" : ""}</span>
+                      </>
+                    ) : (
+                      <span className="hk-chair-meta">{works ? "Nada más por hoy." : "—"}</span>
+                    )}
+                  </article>
+                )
+              )}
             </div>
-          ))}
-          <div className="hk-g-legend"><span><i className="l-done" />Hecha</span><span><i className="l-next" />Por venir</span><span><i className="l-pend" />Sin confirmar</span><span><i className="l-rec" />Recuperada por Ruby</span><span><i className="l-now" />Ahora</span></div>
-        </section>
-
-        {/* Lo siguiente (móvil, y en PC para el barbero) */}
-        <section className={`hk-card hk-next ${isBarber ? "" : "hk-mobile-only"}`} aria-label="Lo siguiente">
-          <div className="hk-card-head">
-            <h2 className="hk-h2">Lo siguiente</h2>
-            <Link href={`/dashboard/calendar?view=day&date=${selectedYmd}`} className="hk-link">Agenda <Icon name="chevronR" size={14} /></Link>
-          </div>
-          {upcoming.length === 0 ? (
-            <p className="hk-empty">{isToday ? "Nada más por hoy." : "Sin citas ese día."}</p>
-          ) : (
-            upcoming.map((k) => (
-              <Link key={k.id} href={`/dashboard/bookings/${k.id}`} className="hoy-row hk-row">
-                <span className="hoy-row-time ruby-num">{fmtTime(k.startAt)}</span>
-                <span className="hoy-row-bar" style={{ background: operationalColor(k.barber.color) }} />
-                <span className="hoy-row-main">
-                  <span className="hoy-row-name">{k.client.name}{k.client.vip ? " ★" : ""}</span>
-                  <span className="hoy-row-meta">{k.service.name} · {k.barber.name.split(" ")[0]}</span>
-                </span>
-                <span className="hoy-row-right">{k.fromWaitlist ? <Badge color="gold" size="sm">Recuperada</Badge> : <Badge status={k.status as BookingStatus} size="sm" />}</span>
-              </Link>
-            ))
-          )}
-        </section>
-
-        {/* Bandeja de Ruby */}
-        {!isBarber && (
-          <section className="hk-card hk-inbox" aria-label="Bandeja de Ruby">
-            <div className="hk-card-head">
-              <h2 className="hk-h2">Bandeja de Ruby</h2>
-              <Link href="/dashboard/whatsapp" className="hk-link">Todo <Icon name="chevronR" size={14} /></Link>
-            </div>
-            {conversations.length === 0 ? (
-              <EmptyState compact image={null} icon="chat" title="Sin conversaciones">Cuando un cliente escriba, aparecerá aquí.</EmptyState>
-            ) : (
-              conversations.map((c) => {
-                const name = c.client?.name || c.phone;
-                const last = c.messages[0];
-                const needs = c.botPaused && c.unread > 0;
-                return (
-                  <Link key={c.id} href={`/dashboard/whatsapp/${c.id}`} className={`hk-msg ${needs ? "is-needs" : ""}`}>
-                    <span className="hk-msg-av" aria-hidden="true">{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
-                    <span className="hk-msg-main">
-                      <span className="hk-msg-name">{name}{c.unread > 0 && <span className="hk-msg-n">{c.unread}</span>}</span>
-                      <span className="hk-msg-prev">{needs ? "Te necesita · " : last?.direction === "out" ? "Ruby: " : ""}{(last?.body || "").replace(/\*/g, "").slice(0, 70)}</span>
-                    </span>
-                    <span className="hk-msg-t">{fmtTime(c.lastMessageAt)}</span>
-                  </Link>
-                );
-              })
-            )}
           </section>
         )}
+          {/* Bandeja de Ruby */}
+          {!isBarber && (
+            <section className="hk-card hk-inbox" aria-label="Bandeja de Ruby">
+              <div className="hk-card-head">
+                <h2 className="hk-h2">Bandeja de Ruby</h2>
+                <Link href="/dashboard/whatsapp" className="hk-link">Todo <Icon name="chevronR" size={14} /></Link>
+              </div>
+              {conversations.length === 0 ? (
+                <EmptyState compact image={null} icon="chat" title="Sin conversaciones">Cuando un cliente escriba, aparecerá aquí.</EmptyState>
+              ) : (
+                conversations.map((c) => {
+                  const name = c.client?.name || c.phone;
+                  const last = c.messages[0];
+                  const needs = c.botPaused && c.unread > 0;
+                  return (
+                    <Link key={c.id} href={`/dashboard/whatsapp/${c.id}`} className={`hk-msg ${needs ? "is-needs" : ""}`}>
+                      <span className="hk-msg-av" aria-hidden="true">{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                      <span className="hk-msg-main">
+                        <span className="hk-msg-name">{name}{c.unread > 0 && <span className="hk-msg-n">{c.unread}</span>}</span>
+                        <span className="hk-msg-prev">{needs ? "Te necesita · " : last?.direction === "out" ? "Ruby: " : ""}{(last?.body || "").replace(/\*/g, "").slice(0, 70)}</span>
+                      </span>
+                      <span className="hk-msg-t">{fmtTime(c.lastMessageAt)}</span>
+                    </Link>
+                  );
+                })
+              )}
+            </section>
+          )}
       </div>
+
+      {/* Agenda del día en barras (PC) */}
+      <section className="hk-card hk-gantt hk-desktop-only" aria-label="Agenda del día">
+        <div className="hk-card-head">
+          <h2 className="hk-h2">Agenda {isToday ? "de hoy" : "del día"}</h2>
+          <Link href={`/dashboard/calendar?view=day&date=${selectedYmd}`} className="hk-link">Abrir agenda <Icon name="chevronR" size={14} /></Link>
+        </div>
+        <div className="hk-g-hours" style={{ ["--hk-n" as string]: hours.length } as React.CSSProperties}>
+          <span />
+          <div>{hours.map((h) => <span key={h}>{h}</span>)}</div>
+        </div>
+        {barbers.map((b) => (
+          <div key={b.id} className="hk-g-row">
+            <span className="hk-g-name"><i style={{ background: operationalColor(b.color) }} />{b.name.split(" ")[0]}</span>
+            <div className="hk-g-track" style={{ ["--hk-n" as string]: hours.length } as React.CSSProperties}>
+              {b.schedules.length === 0 && <span className="hk-g-off">No trabaja</span>}
+              {showNow && <i className="hk-g-now" style={{ left: pct(nowMin) }} aria-hidden="true" />}
+              {todays.filter((k) => k.barberId === b.id).map((k) => {
+                const s = minOf(k.startAt);
+                const e = minOf(k.endAt) || 24 * 60;
+                const past = k.status === "completed" || k.status === "no_show" || (isToday && k.endAt <= now);
+                return (
+                  <Link
+                    key={k.id}
+                    href={`/dashboard/bookings/${k.id}`}
+                    className={`hk-g-bar ${past ? "is-past" : ""} ${k.status === "pending" ? "is-pending" : ""} ${k.fromWaitlist ? "is-rec" : ""} ${k.status === "no_show" ? "is-no" : ""}`}
+                    style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})`, ["--c" as string]: operationalColor(b.color) } as React.CSSProperties}
+                    title={`${fmtTime(k.startAt)}–${fmtTime(k.endAt)} · ${k.client.name} · ${k.service.name}`}
+                  >
+                    <span>{k.client.name.split(" ")[0]}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="hk-g-legend"><span><i className="l-done" />Hecha</span><span><i className="l-next" />Por venir</span><span><i className="l-pend" />Sin confirmar</span><span><i className="l-rec" />Recuperada por Ruby</span><span><i className="l-now" />Ahora</span></div>
+      </section>
+
+      {/* Lo siguiente (móvil, y en PC para el barbero) */}
+      <section className={`hk-card hk-next ${isBarber ? "" : "hk-mobile-only"}`} aria-label="Lo siguiente">
+        <div className="hk-card-head">
+          <h2 className="hk-h2">Lo siguiente</h2>
+          <Link href={`/dashboard/calendar?view=day&date=${selectedYmd}`} className="hk-link">Agenda <Icon name="chevronR" size={14} /></Link>
+        </div>
+        {upcoming.length === 0 ? (
+          <p className="hk-empty">{isToday ? "Nada más por hoy." : "Sin citas ese día."}</p>
+        ) : (
+          upcoming.map((k) => (
+            <Link key={k.id} href={`/dashboard/bookings/${k.id}`} className="hoy-row hk-row">
+              <span className="hoy-row-time ruby-num">{fmtTime(k.startAt)}</span>
+              <span className="hoy-row-bar" style={{ background: operationalColor(k.barber.color) }} />
+              <span className="hoy-row-main">
+                <span className="hoy-row-name">{k.client.name}{k.client.vip ? " ★" : ""}</span>
+                <span className="hoy-row-meta">{k.service.name} · {k.barber.name.split(" ")[0]}</span>
+              </span>
+              <span className="hoy-row-right">{k.fromWaitlist ? <Badge color="gold" size="sm">Recuperada</Badge> : <Badge status={k.status as BookingStatus} size="sm" />}</span>
+            </Link>
+          ))
+        )}
+      </section>
+
+      {steps.length > 0 && <Onboarding steps={steps} />}
     </div>
   );
 }
