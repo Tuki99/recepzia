@@ -748,3 +748,6 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .hk-inbox { order: 3; }
   .hk > :last-child:not(.hk-next) { order: 4; }
 }
+.hk-chair .ruby-qs-lg { gap: 8px; }
+.hk-chair .ruby-qs-lg .ruby-qs-btn { min-height: 46px; padding: 0 8px; font-size: 15px; white-space: nowrap; }
+.hk-g-bar { padding: 0 4px; font-size: 11px; }
