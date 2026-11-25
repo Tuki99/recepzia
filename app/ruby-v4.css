@@ -827,3 +827,9 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .cl-kpi { width: 140px; }
   .ag-kpis .hk-kpi { width: 132px; }
 }
+@media (max-width: 1023px) {
+  .ag-kpis { margin: 8px -16px 0; }
+  .ag-kpis .hk-kpi { width: auto; min-width: 104px; padding: 8px 12px; gap: 0; }
+  .ag-kpis .hk-kpi-v { font-size: 18px; white-space: nowrap; }
+  .ag-kpis .hk-kpi-d { display: none; }
+}
