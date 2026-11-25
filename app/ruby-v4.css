@@ -736,6 +736,12 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .hk-spark, .hk-bar { display: none; }
   .hk-chair { flex: none; width: min(280px, 82vw); scroll-snap-align: start; }
   .hk-head { align-items: center; }
+  .hk-head .ruby-page-title.is-today, .hk-shop { display: none; }
+  .hk-sub { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink-800); }
+  .hk-daynav .ruby-btn { min-height: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .hk-kpis, .hk-chairs-row { scroll-padding-inline: 16px; }
+  .hk-chairs-row { align-items: flex-start; }
+  .hk-chair.is-free { width: min(220px, 64vw); }
   .hk-duo { display: contents; }
   .hk-chairs { order: 1; }
   .hk-next { order: 2; }

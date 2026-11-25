@@ -102,6 +102,8 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
     const left = inChair ? Math.max(1, Math.round((inChair.endAt.getTime() - now.getTime()) / 60000)) : 0;
     return { b, inChair, next, works, progress, left };
   });
+  // Primero quien está en la silla, luego quien tiene algo pendiente y al final quien no trabaja.
+  chairs.sort((a, z) => Number(!!z.inChair) - Number(!!a.inChair) || Number(!!z.next) - Number(!!a.next) || Number(z.works) - Number(a.works));
   const upcoming = todays.filter((k) => OPEN(k.status) && (!isToday || k.startAt > now)).slice(0, 6);
 
   // Agenda en barras: rango del horario del día (9–21 si no hay)
@@ -122,7 +124,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
       <div className="hk-head">
         <div>
           <h1 className={`ruby-page-title ${isToday ? "is-today" : ""}`}>{isToday ? (isBarber ? "Mi día" : "Hoy") : `Agenda del ${dateLabel}`}</h1>
-          <p className="hk-sub">{dateLabel} · {tenant.name}</p>
+          <p className="hk-sub">{dateLabel}<span className="hk-shop"> · {tenant.name}</span></p>
         </div>
         <div className="hk-daynav">
           <Link href={`/dashboard?date=${addDaysYmd(selectedYmd, -1)}`} className="ruby-btn ruby-btn-secondary" aria-label="Día anterior"><Icon name="chevronL" size={16} /></Link>
@@ -145,7 +147,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
           <span className="hk-kpi-l">Citas {isToday ? "hoy" : "ese día"}</span>
           <span className="hk-kpi-v ruby-num">{todays.length}</span>
           <Spark data={spark} color="#2C547E" />
-          <span className={`hk-kpi-d ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}`}>{diff === 0 ? "igual que hace una semana" : `${diff > 0 ? "+" : ""}${diff} frente a hace una semana`}{pending ? ` · ${pending} sin confirmar` : ""}</span>
+          <span className={`hk-kpi-d ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}`}>{diff === 0 ? "como la semana pasada" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} vs. semana pasada`}{pending ? ` · ${pending} sin confirmar` : ""}</span>
         </div>
         {seesMoney && (
           <div className="hk-kpi" role="listitem">
