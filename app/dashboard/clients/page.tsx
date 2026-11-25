@@ -11,13 +11,21 @@ import Link from "next/link";
 const PAGE = 40;
 const AWAY_DAYS = 45;
 
-type Filter = "all" | "vip" | "away" | "noshow";
+type Filter = "all" | "vip" | "away" | "noshow" | "new";
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "Todos" },
   { key: "vip", label: "VIP" },
   { key: "away", label: `Sin venir +${AWAY_DAYS} días` },
   { key: "noshow", label: "Con ausencias" },
+  { key: "new", label: "Nuevos este mes" },
 ];
+const FILTER_HINT: Record<Filter, string> = {
+  all: "en tu base",
+  vip: "marcados como VIP",
+  away: "para recuperar",
+  noshow: "han faltado alguna vez",
+  new: "fichas creadas este mes",
+};
 
 /** Clientes (v4): filas compactas, búsqueda, filtros útiles y carga por partes. */
 export default async function ClientsPage({
@@ -38,15 +46,17 @@ export default async function ClientsPage({
   const ownBarberId = session.barberId || "__sin_vincular__";
   const agendaScope = clientAgendaScope(role, perms.seesAllCalendars, session.barberId);
   const awayFrom = new Date(Date.now() - AWAY_DAYS * 86400_000);
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const filterWhere =
     filter === "vip" ? { vip: true }
     : filter === "away" ? { lastVisitAt: { lt: awayFrom } }
     : filter === "noshow" ? { noShows: { gt: 0 } }
+    : filter === "new" ? { createdAt: { gte: monthStart } }
     : {};
   // Primero se aplica la relación con las citas: sin ella, una búsqueda por
   // nombre permitiría a un barbero descubrir clientes de sus compañeros.
   const where = { ...agendaScope, ...filterWhere, ...(q ? clientSearchWhere(q, perms.seesPhones) : {}) };
-  const [clients, matching, total] = await Promise.all([
+  const [clients, matching, total, filterCounts] = await Promise.all([
     db.client.findMany({
       where,
       include: { preferredBarber: true },
@@ -55,6 +65,15 @@ export default async function ClientsPage({
     }),
     db.client.count({ where }),
     db.client.count({ where: agendaScope }),
+    // Cuántos hay en cada filtro (solo para quien ve la base completa)
+    ownAgendaOnly
+      ? Promise.resolve(null)
+      : Promise.all([
+          db.client.count({ where: { vip: true } }),
+          db.client.count({ where: { lastVisitAt: { lt: awayFrom } } }),
+          db.client.count({ where: { noShows: { gt: 0 } } }),
+          db.client.count({ where: { createdAt: { gte: monthStart } } }),
+        ]).then(([vip, away, noshow, nw]) => ({ vip, away, noshow, new: nw }) as Record<Exclude<Filter, "all">, number>),
   ]);
 
   // Los acumulados de Client son globales. Para la cartera personal se
@@ -130,10 +149,22 @@ export default async function ClientsPage({
 
       {!ownAgendaOnly && (
         <div className="cl-tools">
-          <nav className="cl-filters" aria-label="Filtrar clientes">
-            {FILTERS.map((x) => (
-              <Link key={x.key} href={qs({ f: x.key === "all" ? undefined : x.key })} className={`cl-pill ${filter === x.key ? "is-on" : ""}`} aria-current={filter === x.key ? "true" : undefined}>{x.label}</Link>
-            ))}
+          <nav className="hk-kpis cl-kpis" aria-label="Filtrar clientes">
+            {FILTERS.map((x) => {
+              const n = x.key === "all" ? total : filterCounts?.[x.key] ?? 0;
+              return (
+                <Link
+                  key={x.key}
+                  href={qs({ f: x.key === "all" ? undefined : x.key })}
+                  className={`hk-kpi cl-kpi ${filter === x.key ? "is-on" : ""} ${x.key === "away" ? "is-gold" : ""}`}
+                  aria-current={filter === x.key ? "true" : undefined}
+                >
+                  <span className="hk-kpi-l">{x.label}</span>
+                  <span className="hk-kpi-v ruby-num">{n}</span>
+                  <span className="hk-kpi-d">{FILTER_HINT[x.key]}</span>
+                </Link>
+              );
+            })}
           </nav>
           <div className="cl-sort" role="group" aria-label="Ordenar">
             <Link href={qs({ sort: undefined })} className={sort === "name" ? "is-on" : ""}>A–Z</Link>

@@ -3,9 +3,9 @@
 // mes o la semana → vista Día de esa fecha.
 import Link from "next/link";
 import { requireTenantContext } from "@/lib/ctx";
-import { PageHead, Icon, EmptyState } from "@/components/ui";
+import { Icon, EmptyState } from "@/components/ui";
 import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd, mondayOfYmd, monthGridYmd, hourInTz } from "@/lib/dates";
-import { WEEKDAYS_ABBR, WEEKDAYS, type Role } from "@/lib/constants";
+import { WEEKDAYS_ABBR, WEEKDAYS, eur, type Role } from "@/lib/constants";
 import { operationalColor } from "@/lib/brand";
 import { tenantPerms } from "@/lib/rbac";
 import DayView, { type DayColumn } from "@/components/calendar/DayView";
@@ -88,39 +88,28 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="ruby-screen">
-      <PageHead
-        eyebrow="Agenda"
-        title="Calendario"
-        sub={isBarber ? "Tus citas de un vistazo" : "Todas las citas del local de un vistazo"}
-      />
-
-      <div className="ruby-filters">
-        <div className="ruby-filter-group">
-          <span className="ruby-filter-label">Vista</span>
-          <div className="ruby-segmented ruby-segmented-sm">
-            {VIEWS.map((v) => (
-              <Link key={v.key} href={href(v.key, anchor)} className={view === v.key ? "is-active" : ""}>
-                {v.label}
-              </Link>
-            ))}
+      <div className="ag-head">
+        <div className="ag-row">
+          <div>
+            <h1 className="ruby-page-title ag-title" style={{ textTransform: "capitalize" }}>{title}</h1>
+            <p className="ag-sub">{bookings.length} {bookings.length === 1 ? "cita" : "citas"} · pulsa un día para abrir su agenda</p>
           </div>
-        </div>
-        <div className="ruby-filter-group ruby-filter-group-end">
-          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <Link href={href(view, prevDate)} className="ruby-btn ruby-btn-ghost ruby-btn-sm" aria-label="Anterior">◀</Link>
-            <Link href={href(view, todayYmd)} className="ruby-btn ruby-btn-ghost ruby-btn-sm">Hoy</Link>
-            <Link href={href(view, nextDate)} className="ruby-btn ruby-btn-ghost ruby-btn-sm" aria-label="Siguiente">▶</Link>
+          <div className="ag-nav">
+            <div className="ag-seg" role="group" aria-label="Vista">
+              {VIEWS.filter((v) => v.key !== "fortnight" || view === "fortnight").map((v) => (
+                <Link key={v.key} href={href(v.key, anchor)} className={view === v.key ? "is-on" : ""} aria-current={view === v.key ? "page" : undefined}>
+                  {v.label}
+                </Link>
+              ))}
+            </div>
+            <Link href={href(view, prevDate)} className="ruby-btn ruby-btn-secondary" aria-label="Anterior"><Icon name="chevronL" size={16} /></Link>
+            <Link href={href(view, todayYmd)} className="ruby-btn ruby-btn-secondary">Hoy</Link>
+            <Link href={href(view, nextDate)} className="ruby-btn ruby-btn-secondary" aria-label="Siguiente"><Icon name="chevronR" size={16} /></Link>
           </div>
         </div>
       </div>
 
       <section className="ruby-card ruby-cal">
-        <div className="ruby-card-head">
-          <div>
-            <h2 className="ruby-card-title" style={{ textTransform: "capitalize" }}>{title}</h2>
-            <p className="ruby-card-sub">Pulsa un día para abrir su agenda</p>
-          </div>
-        </div>
 
         <div className="ruby-cal-week">
           {weekLabels.map((l) => (
@@ -265,6 +254,17 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
   const recovered = bookings.filter((b) => b.fromWaitlist).length;
   const seesMoney = !isBarber || tenant.barberSeesRevenue;
 
+  // Resumen del día: tiempo de trabajo, ocupado y libre (con el horario real, ya sin libranzas)
+  const scope = barberSel && columns.some((c) => c.barber.id === barberSel) ? columns.filter((c) => c.barber.id === barberSel) : columns;
+  const workMin = scope.reduce((s, c) => s + c.work.reduce((x, [a, b]) => x + (b - a), 0), 0);
+  const busyEvents = scope.flatMap((c) => c.events).filter((e) => e.status !== "no_show");
+  const bookedMin = busyEvents.reduce((s, e) => s + (e.endMin - e.startMin), 0);
+  const freeMin = Math.max(0, workMin - bookedMin);
+  const occupancy = workMin > 0 ? Math.min(100, Math.round((bookedMin / workMin) * 100)) : 0;
+  const pendingN = busyEvents.filter((e) => e.status === "pending").length;
+  const plannedCents = busyEvents.reduce((s, e) => s + e.priceCents, 0);
+  const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
+
   const shown = barberSel && columns.some((c) => c.barber.id === barberSel) ? columns.filter((c) => c.barber.id === barberSel) : columns;
   const closed = columns.length > 0 && columns.every((c) => c.offNote) && total === 0;
   const dayHref = (d: string) => `/dashboard/calendar?view=day&date=${d}${barberSel ? `&barber=${barberSel}` : ""}`;
@@ -301,12 +301,39 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
             );
           })}
         </nav>
+        {!closed && columns.length > 0 && (
+          <div className="hk-kpis ag-kpis" role="list" aria-label="Resumen del día">
+            <div className="hk-kpi" role="listitem">
+              <span className="hk-kpi-l">Citas</span>
+              <span className="hk-kpi-v ruby-num">{busyEvents.length}</span>
+              <span className={`hk-kpi-d ${pendingN ? "is-down" : ""}`}>{pendingN ? `${pendingN} sin confirmar` : "todas confirmadas"}</span>
+            </div>
+            <div className="hk-kpi" role="listitem">
+              <span className="hk-kpi-l">Ocupación</span>
+              <span className="hk-kpi-v ruby-num">{occupancy} %</span>
+              <span className="hk-bar is-green"><i style={{ width: `${occupancy}%` }} /></span>
+            </div>
+            <div className="hk-kpi" role="listitem">
+              <span className="hk-kpi-l">Tiempo libre</span>
+              <span className="hk-kpi-v ruby-num">{fmtMin(freeMin)}</span>
+              <span className="hk-kpi-d">{perms.canCreateBookings ? "toca un hueco para dar cita" : "sin citas en el horario"}</span>
+            </div>
+            {seesMoney && (
+              <div className="hk-kpi" role="listitem">
+                <span className="hk-kpi-l">Previsto</span>
+                <span className="hk-kpi-v ruby-num">{eur(plannedCents)} €</span>
+                <span className="hk-kpi-d">{recovered ? `${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por Ruby` : "según los servicios"}</span>
+              </div>
+            )}
+          </div>
+        )}
         {columns.length > 1 && (
           <nav className="ag-chips" aria-label="Filtrar por profesional">
-            <Link href={`/dashboard/calendar?view=day&date=${anchor}`} className={`ag-chip ${!barberSel ? "is-on" : ""}`}>Todos</Link>
+            <Link href={`/dashboard/calendar?view=day&date=${anchor}`} className={`ag-chip ${!barberSel ? "is-on" : ""}`}>Todos<span className="ag-chip-n">{total}</span></Link>
             {columns.map((c) => (
               <Link key={c.barber.id} href={`/dashboard/calendar?view=day&date=${anchor}&barber=${c.barber.id}`} className={`ag-chip ${barberSel === c.barber.id ? "is-on" : ""}`}>
                 <i style={{ background: operationalColor(c.barber.color) }} />{c.barber.name.split(" ")[0]}
+                <span className="ag-chip-n">{c.offNote ? "libra" : c.events.filter((e) => e.status !== "no_show").length}</span>
               </Link>
             ))}
           </nav>

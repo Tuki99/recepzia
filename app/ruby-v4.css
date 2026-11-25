@@ -806,3 +806,24 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .rb-list { border-radius: 16px; }
 }
 @media (max-width: 1023px) { .rb-inbox:not(.has-thread) .rb-item.is-active { background: transparent; box-shadow: none; } }
+
+/* ---------- Clientes y Agenda (v5) ---------- */
+.cl-tools { align-items: flex-start; }
+.cl-kpis { flex: 1; min-width: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cl-kpi { text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
+.cl-kpi:hover { border-color: #C9B48A; }
+.cl-kpi .hk-kpi-v { font-size: 26px; }
+.cl-kpi.is-on { border-color: var(--ink-800); box-shadow: inset 0 0 0 1px var(--ink-800); }
+.cl-kpi.is-on:not(.is-gold) { background: #FFFDF8; }
+.ag-kpis { margin: 12px 0 4px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ag-kpis .hk-kpi { padding: 10px 14px; }
+.ag-kpis .hk-kpi-v { font-size: 22px; }
+.ag-kpis .hk-bar { margin: 8px 0 2px; }
+.ag-chip-n { margin-left: 6px; font-size: 12px; font-weight: 800; opacity: .7; }
+@media (min-width: 1024px) { .cl-tools { display: flex; gap: 16px; } }
+@media (max-width: 1023px) {
+  .cl-tools { display: flex; flex-direction: column; gap: 10px; }
+  .cl-kpis, .ag-kpis { width: auto; }
+  .cl-kpi { width: 140px; }
+  .ag-kpis .hk-kpi { width: 132px; }
+}
