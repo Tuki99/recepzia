@@ -12,7 +12,7 @@ import { VERTICALS } from "./vertical";
  */
 export function buildNav(
   role: Role,
-  opts: { waUnread?: number; waiting?: number; canCreate?: boolean } = {},
+  opts: { waUnread?: number; waiting?: number; canCreate?: boolean; todayCount?: number; clientCount?: number } = {},
   vertical = "barberia"
 ): {
   nav: NavGroup[];
@@ -30,6 +30,7 @@ export function buildNav(
     href: "/dashboard/calendar",
     label: "Agenda",
     icon: "calendar",
+    count: opts.todayCount,
     match: ["/dashboard/calendar", "/dashboard/bookings"],
     sub: [
       { href: "/dashboard/calendar", label: "Calendario" },
@@ -41,6 +42,7 @@ export function buildNav(
     href: "/dashboard/clients",
     label: "Clientes",
     icon: "users",
+    count: opts.clientCount,
     match: isOwnerPlus ? ["/dashboard/clients", "/dashboard/waitlist"] : ["/dashboard/clients"],
     sub: isOwnerPlus
       ? [

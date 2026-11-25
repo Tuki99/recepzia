@@ -4,19 +4,32 @@ import DelayButton from "@/components/bookings/DelayButton";
 import Onboarding from "@/components/dashboard/Onboarding";
 import { onboardingSteps } from "@/lib/onboarding";
 import { verticalOf } from "@/lib/vertical";
-import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd } from "@/lib/dates";
-import { loyaltyConfig, nextVisitIsReward, stamps } from "@/lib/loyalty";
+import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd, hourInTz } from "@/lib/dates";
+import { recentBookingCounts } from "@/lib/queries";
 import { operationalColor } from "@/lib/brand";
-import { Avatar, Badge, Icon, EmptyState } from "@/components/ui";
+import { Badge, Icon, EmptyState } from "@/components/ui";
 import { fmtTime, eur, WEEKDAYS_ABBR, type Role, type BookingStatus } from "@/lib/constants";
 import Link from "next/link";
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const OPEN = (s: string) => s === "pending" || s === "confirmed";
+
+/** Mini gráfico de línea para las cifras (SVG, sin librerías). */
+function Spark({ data, color }: { data: number[]; color: string }) {
+  if (data.length < 2) return null;
+  const max = Math.max(1, ...data);
+  const pts = data.map((v, i) => `${(i / (data.length - 1)) * 100},${24 - (v / max) * 20}`).join(" ");
+  return (
+    <svg className="hk-spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={pts} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
 
 /**
- * Hoy (v4): lo que pasa en la silla ahora, lo siguiente y el resto del día.
- * Una sola columna en el móvil (las acciones grandes arriba); en el PC, una
- * columna lateral con las cifras del día, Ruby y el equipo.
+ * Hoy (v5 · panel modular): cifras del día, qué hace cada profesional ahora,
+ * la agenda del día en barras y la bandeja de Ruby. En el móvil: cifras
+ * deslizables, «en la silla» deslizable y lo siguiente en filas.
  */
 export default async function HoyPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { session, db, tenant } = await requireTenantContext();
@@ -30,100 +43,88 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
   const selectedYmd = parseYmd(sp.date) ?? todayYmd;
   const isToday = selectedYmd === todayYmd;
   const { start, end } = dayBoundsTz(selectedYmd, tz);
-  const { start: todayStart } = dayBoundsTz(todayYmd, tz);
+  const lastWeek = dayBoundsTz(addDaysYmd(selectedYmd, -7), tz);
   const selDate = new Date(selectedYmd + "T12:00:00Z");
-  const dateLabel = `${WEEKDAYS_ABBR[selDate.getUTCDay()]} ${selDate.getUTCDate()} de ${MONTHS[selDate.getUTCMonth()]}`;
-
-  const barberFilter = isBarber ? { barberId: session.barberId || "__sin_vincular__" } : {};
+  const dow = selDate.getUTCDay();
+  const dateLabel = `${WEEKDAYS_ABBR[dow]} ${selDate.getUTCDate()} de ${MONTHS[selDate.getUTCMonth()]}`;
   const monthStart = dayBoundsTz(todayYmd.slice(0, 8) + "01", tz).start;
 
-  const [todays, barbers, recoveredMonth, waitingCount, humanWaiting, rubyChats, rubyBooked, rubyRecovered] = await Promise.all([
+  const barberScope = isBarber ? { barberId: session.barberId || "__sin_vincular__" } : {};
+
+  const [todays, barbers, lastWeekCount, spark, recoveredMonth, waitingCount, conversations] = await Promise.all([
     db.booking.findMany({
-      where: { startAt: { gte: start, lt: end }, ...barberFilter },
+      where: { startAt: { gte: start, lt: end }, status: { not: "cancelled" }, ...barberScope },
       include: { client: true, barber: true, service: true },
       orderBy: { startAt: "asc" },
     }),
     db.barber.findMany({
-      where: isBarber ? { active: true, id: session.barberId || "__sin_vincular__" } : { active: true },
+      where: { active: true, ...(isBarber ? { id: session.barberId || "__sin_vincular__" } : {}) },
       orderBy: { sortOrder: "asc" },
+      include: { schedules: { where: { weekday: dow } } },
     }),
-    db.booking.aggregate({
-      _count: true,
-      _sum: { priceCents: true },
-      where: { fromWaitlist: true, status: { not: "cancelled" }, startAt: { gte: monthStart }, ...barberFilter },
-    }),
+    db.booking.count({ where: { startAt: { gte: lastWeek.start, lt: lastWeek.end }, status: { not: "cancelled" }, ...barberScope } }),
+    recentBookingCounts(db, 14, barberScope),
+    db.booking.aggregate({ _count: true, _sum: { priceCents: true }, where: { fromWaitlist: true, status: { not: "cancelled" }, startAt: { gte: monthStart }, ...barberScope } }),
     isBarber ? Promise.resolve(0) : db.waitlist.count({ where: { status: { in: ["waiting", "offered"] } } }),
-    isBarber ? Promise.resolve(0) : db.waConversation.count({ where: { botPaused: true, unread: { gt: 0 } } }),
-    isBarber ? Promise.resolve(0) : db.waConversation.count({ where: { messages: { some: { direction: "in", createdAt: { gte: todayStart } } } } }),
-    isBarber ? Promise.resolve(0) : db.booking.count({ where: { source: "whatsapp", fromWaitlist: false, createdAt: { gte: todayStart } } }),
     isBarber
-      ? Promise.resolve({ _count: 0, _sum: { priceCents: 0 } })
-      : db.booking.aggregate({ _count: true, _sum: { priceCents: true }, where: { fromWaitlist: true, status: { not: "cancelled" }, createdAt: { gte: todayStart } } }),
+      ? Promise.resolve([])
+      : db.waConversation.findMany({
+          orderBy: { lastMessageAt: "desc" },
+          take: 5,
+          include: { client: { select: { name: true } }, messages: { orderBy: { createdAt: "desc" }, take: 1 } },
+        }),
   ]);
 
-  const loyalty = loyaltyConfig(tenant);
-  // Primeros pasos: solo el dueño (o admin), solo en el día de hoy.
+  const active = todays.filter((b) => b.status !== "no_show");
+  const plannedCents = active.reduce((s, b) => s + b.priceCents, 0);
+  const doneCents = todays.filter((b) => b.status === "completed").reduce((s, b) => s + b.priceCents, 0);
+  const pending = todays.filter((b) => b.status === "pending").length;
+  const diff = todays.length - lastWeekCount;
+
+  // Capacidad y ocupación con el horario real de cada profesional hoy
+  const minOf = (d: Date) => Math.round(hourInTz(d, tz) * 60);
+  const nowMin = isToday ? minOf(now) : 0;
+  const workMin = barbers.reduce((s, b) => s + b.schedules.reduce((x, r) => x + (r.endMin - r.startMin), 0), 0);
+  const bookedMin = active.reduce((s, b) => s + (b.endAt.getTime() - b.startAt.getTime()) / 60000, 0);
+  const occupancy = workMin > 0 ? Math.min(100, Math.round((bookedMin / workMin) * 100)) : 0;
+  const remainingWork = barbers.reduce((s, b) => s + b.schedules.reduce((x, r) => x + Math.max(0, r.endMin - Math.max(r.startMin, nowMin)), 0), 0);
+  const remainingBooked = active.filter((b) => b.endAt > now).reduce((s, b) => s + (b.endAt.getTime() - Math.max(b.startAt.getTime(), now.getTime())) / 60000, 0);
+  const freeMin = Math.max(0, Math.round(remainingWork - remainingBooked));
+  const freeLabel = freeMin >= 60 ? `${Math.floor(freeMin / 60)} h ${freeMin % 60 ? `${freeMin % 60} min` : ""}`.trim() : `${freeMin} min`;
+
+  // Cada profesional ahora: en la silla (con su progreso) o su siguiente cita
+  const chairs = barbers.map((b) => {
+    const mine = todays.filter((k) => k.barberId === b.id);
+    const inChair = isToday ? mine.find((k) => OPEN(k.status) && k.startAt <= now && k.endAt > now) : undefined;
+    const next = mine.find((k) => OPEN(k.status) && k.startAt > (isToday ? now : start));
+    const works = b.schedules.length > 0;
+    const progress = inChair ? Math.round(((now.getTime() - inChair.startAt.getTime()) / (inChair.endAt.getTime() - inChair.startAt.getTime())) * 100) : 0;
+    const left = inChair ? Math.max(1, Math.round((inChair.endAt.getTime() - now.getTime()) / 60000)) : 0;
+    return { b, inChair, next, works, progress, left };
+  });
+  const upcoming = todays.filter((k) => OPEN(k.status) && (!isToday || k.startAt > now)).slice(0, 6);
+
+  // Agenda en barras: rango del horario del día (9–21 si no hay)
+  const ranges = barbers.flatMap((b) => b.schedules.flatMap((r) => [r.startMin, r.endMin]));
+  const gStart = ranges.length ? Math.floor(Math.min(...ranges) / 60) * 60 : 9 * 60;
+  const gEnd = ranges.length ? Math.ceil(Math.max(...ranges) / 60) * 60 : 21 * 60;
+  const span = gEnd - gStart;
+  const pct = (m: number) => `${Math.max(0, Math.min(100, ((m - gStart) / span) * 100))}%`;
+  const showNow = isToday && nowMin >= gStart && nowMin <= gEnd;
+  const hours: number[] = [];
+  for (let h = gStart / 60; h < gEnd / 60; h++) hours.push(h);
+
+  const humanWaiting = conversations.filter((c) => c.botPaused && c.unread > 0).length;
   const steps = !isBarber && isToday ? await onboardingSteps(db, tenant, verticalOf(tenant).staffPlural.toLowerCase()) : [];
-  const active = todays.filter((b) => b.status !== "cancelled");
-  const open = (s: string) => s === "pending" || s === "confirmed";
-  const pendingCount = active.filter((b) => b.status === "pending").length;
-  const done = active.filter((b) => b.status === "completed");
-  const doneCents = done.reduce((s, b) => s + b.priceCents, 0);
-  const plannedCents = active.filter((b) => b.status !== "no_show").reduce((s, b) => s + b.priceCents, 0);
-
-  // En la silla: la cita abierta que está ocurriendo ahora. Siguiente: la
-  // primera abierta que aún no ha empezado.
-  const inChairAll = isToday ? active.filter((b) => open(b.status) && b.startAt <= now && b.endAt > now) : [];
-  const inChair = inChairAll[0];
-  const alsoInChair = inChairAll.slice(1);
-  const nextUp = isToday ? active.find((b) => open(b.status) && b.startAt > now) : undefined;
-  const rest = active.filter((b) => !inChairAll.some((x) => x.id === b.id) && b.id !== nextUp?.id && (!isToday || b.endAt > now || !open(b.status)));
-  const restUpcoming = isToday ? rest.filter((b) => b.startAt > now) : rest;
-  const restPast = isToday ? rest.filter((b) => b.startAt <= now) : [];
-
-  const minsLeft = inChair ? Math.max(1, Math.round((inChair.endAt.getTime() - now.getTime()) / 60000)) : 0;
-  const minsTo = nextUp ? Math.round((nextUp.startAt.getTime() - now.getTime()) / 60000) : 0;
-  const visitLine = (b: (typeof todays)[number]) => {
-    const parts = [b.service.name];
-    if (seesMoney) parts.push(`${eur(b.priceCents)} €`);
-    if (loyalty.enabled) {
-      parts.push(nextVisitIsReward(b.client.visits, loyalty.target) ? `🎁 ${loyalty.reward || "premio"}` : `${stamps(b.client.visits, loyalty.target) + 1}.º sello de ${loyalty.target}`);
-    } else {
-      parts.push(b.client.visits > 0 ? `${b.client.visits + 1}.ª visita` : "primera visita");
-    }
-    return parts.join(" · ");
-  };
-
-  const summary = active.length === 0
-    ? (isToday ? "Sin citas hoy." : "Sin citas ese día.")
-    : `${active.length} ${active.length === 1 ? "cita" : "citas"}${pendingCount ? ` · ${pendingCount} sin confirmar` : ""}${seesMoney ? ` · ${eur(plannedCents)} € previstos` : ""}`;
-
-  const Row = ({ b, faded = false }: { b: (typeof todays)[number]; faded?: boolean }) => (
-    <div className={`hoy-row ${faded ? "is-faded" : ""}`}>
-      <span className="hoy-row-time ruby-num">{fmtTime(b.startAt)}</span>
-      <span className="hoy-row-bar" style={{ background: operationalColor(b.barber.color) }} />
-      <Link href={`/dashboard/bookings/${b.id}`} className="hoy-row-main">
-        <span className="hoy-row-name">{b.client.name}{b.client.vip ? " ★" : ""}</span>
-        <span className="hoy-row-meta">{b.service.name} · {b.barber.name.split(" ")[0]}{b.source === "whatsapp" ? " · por Ruby" : ""}</span>
-      </Link>
-      <span className="hoy-row-right">
-        {b.fromWaitlist ? <Badge color="gold" size="sm">Recuperada</Badge> : <Badge status={b.status as BookingStatus} size="sm" />}
-        {isToday && open(b.status) && b.startAt <= now && (
-          <QuickStatus bookingId={b.id} clientName={b.client.name.split(" ")[0]} status={b.status} />
-        )}
-      </span>
-    </div>
-  );
 
   return (
-    <div className="ruby-screen hoy">
-      <div className="hoy-head">
+    <div className="ruby-screen hk">
+      <div className="hk-head">
         <div>
-          <p className="hoy-date">{dateLabel} · {tenant.name}</p>
           <h1 className={`ruby-page-title ${isToday ? "is-today" : ""}`}>{isToday ? (isBarber ? "Mi día" : "Hoy") : `Agenda del ${dateLabel}`}</h1>
-          <p className="hoy-summary">{summary}</p>
+          <p className="hk-sub">{dateLabel} · {tenant.name}</p>
         </div>
-        <div className="hoy-daynav">
+        <div className="hk-daynav">
           <Link href={`/dashboard?date=${addDaysYmd(selectedYmd, -1)}`} className="ruby-btn ruby-btn-secondary" aria-label="Día anterior"><Icon name="chevronL" size={16} /></Link>
           {!isToday && <Link href="/dashboard" className="ruby-btn ruby-btn-secondary">Hoy</Link>}
           <Link href={`/dashboard?date=${addDaysYmd(selectedYmd, 1)}`} className="ruby-btn ruby-btn-secondary" aria-label="Día siguiente"><Icon name="chevronR" size={16} /></Link>
@@ -131,131 +132,167 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
       </div>
 
       {humanWaiting > 0 && (
-        <Link href="/dashboard/whatsapp" className="hoy-alert">
+        <Link href="/dashboard/whatsapp" className="hk-alert">
           <Icon name="chat" size={18} />
-          <span><strong>{humanWaiting} {humanWaiting === 1 ? "chat espera" : "chats esperan"} respuesta tuya.</strong> Ruby está en pausa en {humanWaiting === 1 ? "esa conversación" : "esas conversaciones"}.</span>
+          <span><strong>Ruby te necesita:</strong> {humanWaiting} {humanWaiting === 1 ? "chat espera" : "chats esperan"} tu respuesta.</span>
           <Icon name="chevronR" size={16} />
         </Link>
       )}
 
-      <div className="hoy-grid">
-        <div className="hoy-main">
-          {isToday && inChair && (
-            <section className="hoy-now" aria-label="En la silla">
-              <div className="hoy-now-top">
-                <span className="hoy-k">En la silla · {fmtTime(inChair.startAt)}–{fmtTime(inChair.endAt)}</span>
-                <span className="hoy-now-left">quedan {minsLeft} min</span>
-              </div>
-              <Link href={`/dashboard/bookings/${inChair.id}`} className="hoy-now-name">{inChair.client.name}{inChair.client.vip ? " ★" : ""}</Link>
-              <span className="hoy-now-meta">{visitLine(inChair)} · con {inChair.barber.name.split(" ")[0]}</span>
-              <QuickStatus bookingId={inChair.id} clientName={inChair.client.name.split(" ")[0]} status={inChair.status} size="lg" doneLabel="Terminada" />
-              <DelayButton barberId={inChair.barberId} />
-            </section>
-          )}
-
-          {alsoInChair.length > 0 && (
-            <section className="hoy-also" aria-label="También atendiendo">
-              <span className="hoy-k">También en la silla</span>
-              {alsoInChair.map((b) => (
-                <Link key={b.id} href={`/dashboard/bookings/${b.id}`} className="hoy-also-row">
-                  <span className="hoy-row-bar" style={{ background: operationalColor(b.barber.color) }} />
-                  <span className="hoy-row-main">
-                    <span className="hoy-row-name">{b.barber.name.split(" ")[0]} · {b.client.name}</span>
-                    <span className="hoy-row-meta">{b.service.name} · hasta las {fmtTime(b.endAt)}</span>
-                  </span>
-                  <Icon name="chevronR" size={16} />
-                </Link>
-              ))}
-            </section>
-          )}
-
-          {isToday && nextUp && (
-            <section className={`hoy-next ${inChair ? "" : "is-first"}`} aria-label="Siguiente cita">
-              <div className="hoy-now-top">
-                <span className="hoy-k">{minsTo <= 60 ? `En ${Math.max(minsTo, 1)} min` : "Siguiente"} · {fmtTime(nextUp.startAt)}</span>
-                <Badge status={nextUp.status as BookingStatus} size="sm" />
-              </div>
-              <Link href={`/dashboard/bookings/${nextUp.id}`} className="hoy-next-name">{nextUp.client.name}{nextUp.client.vip ? " ★" : ""}</Link>
-              <span className="hoy-next-meta">{visitLine(nextUp)} · con {nextUp.barber.name.split(" ")[0]}</span>
-              {minsTo <= 15 && <QuickStatus bookingId={nextUp.id} clientName={nextUp.client.name.split(" ")[0]} status={nextUp.status} size="lg" doneLabel="Ha venido" />}
-              {!inChair && minsTo <= 30 && <DelayButton barberId={nextUp.barberId} variant="light" />}
-            </section>
-          )}
-
-          {isToday && !inChair && !nextUp && (
-            <section className="hoy-next is-first is-empty">
-              <span className="hoy-k">Hoy</span>
-              <span className="hoy-next-name">{active.length ? "No quedan más citas" : "Día sin citas"}</span>
-              <span className="hoy-next-meta">{done.length ? `${done.length} ${done.length === 1 ? "servicio hecho" : "servicios hechos"}${seesMoney ? ` · ${eur(doneCents)} €` : ""}` : "Cuando entre una reserva, aparecerá aquí."}</span>
-              <Link href="/dashboard/bookings/new" className="ruby-btn ruby-btn-primary"><Icon name="plus" size={16} /> Nueva cita</Link>
-            </section>
-          )}
-
-          {!isBarber && isToday && (
-            <Link href="/dashboard/whatsapp" className="hoy-ruby">
-              <Icon name="sparkle" size={18} />
-              <span><strong>Ruby hoy:</strong> {rubyChats} {rubyChats === 1 ? "chat" : "chats"} · {rubyBooked} {rubyBooked === 1 ? "cita cerrada" : "citas cerradas"} · {rubyRecovered._count} {rubyRecovered._count === 1 ? "hueco recuperado" : "huecos recuperados"}{rubyRecovered._count > 0 && seesMoney ? <strong className="hoy-ruby-eur"> ({eur(rubyRecovered._sum.priceCents ?? 0)} €)</strong> : null}</span>
-              <Icon name="chevronR" size={16} />
-            </Link>
-          )}
-
-          {steps.length > 0 && <Onboarding steps={steps} />}
-
-          <section className="hoy-list" aria-label={isToday ? "Resto del día" : "Citas del día"}>
-            <div className="hoy-list-head">
-              <h2 className="ruby-card-title">{isToday ? "Resto del día" : "Citas"}</h2>
-              <Link href={`/dashboard/calendar?date=${selectedYmd}`} className="hoy-link">Ver en la agenda <Icon name="chevronR" size={14} /></Link>
-            </div>
-            {restUpcoming.length === 0 && restPast.length === 0 ? (
-              <EmptyState compact title={isToday ? "Nada más por hoy" : "Sin citas"}>
-                {isToday ? "Las próximas reservas aparecerán aquí." : "No hay reservas ese día."}
-              </EmptyState>
-            ) : (
-              <div className="hoy-rows">
-                {restUpcoming.map((b) => <Row key={b.id} b={b} />)}
-                {restPast.length > 0 && <div className="hoy-rows-sep">Ya pasadas</div>}
-                {restPast.map((b) => <Row key={b.id} b={b} faded />)}
-              </div>
-            )}
-          </section>
+      {/* Cifras del día */}
+      <div className="hk-kpis" role="list">
+        <div className="hk-kpi" role="listitem">
+          <span className="hk-kpi-l">Citas {isToday ? "hoy" : "ese día"}</span>
+          <span className="hk-kpi-v ruby-num">{todays.length}</span>
+          <Spark data={spark} color="#2C547E" />
+          <span className={`hk-kpi-d ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}`}>{diff === 0 ? "igual que hace una semana" : `${diff > 0 ? "+" : ""}${diff} frente a hace una semana`}{pending ? ` · ${pending} sin confirmar` : ""}</span>
         </div>
+        {seesMoney && (
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Facturación prevista</span>
+            <span className="hk-kpi-v ruby-num">{eur(plannedCents)} €</span>
+            <span className="hk-bar"><i style={{ width: `${plannedCents ? Math.round((doneCents / plannedCents) * 100) : 0}%` }} /></span>
+            <span className="hk-kpi-d">{eur(doneCents)} € ya cobrados</span>
+          </div>
+        )}
+        <div className="hk-kpi is-gold" role="listitem">
+          <span className="hk-kpi-l">Recuperado por Ruby · {MONTHS[now.getMonth()]}</span>
+          <span className="hk-kpi-v ruby-num">{seesMoney ? `${eur(recoveredMonth._sum.priceCents ?? 0)} €` : recoveredMonth._count}</span>
+          <span className="hk-kpi-d">{recoveredMonth._count} {recoveredMonth._count === 1 ? "hueco rescatado" : "huecos rescatados"}{waitingCount ? ` · ${waitingCount} en espera` : ""}</span>
+        </div>
+        <div className="hk-kpi" role="listitem">
+          <span className="hk-kpi-l">Ocupación</span>
+          <span className="hk-kpi-v ruby-num">{occupancy} %</span>
+          <span className="hk-bar is-green"><i style={{ width: `${occupancy}%` }} /></span>
+          <span className="hk-kpi-d">{isToday ? (freeMin > 0 ? `${freeLabel} libres lo que queda de día` : "Sin huecos libres") : `${barbers.filter((b) => b.schedules.length).length} trabajando`}</span>
+        </div>
+      </div>
 
-        <aside className="hoy-side">
-          <div className="hoy-stats">
-            <div className="hoy-stat"><span className="hoy-stat-v ruby-num">{active.length}</span><span className="hoy-stat-l">citas</span></div>
-            <div className="hoy-stat"><span className="hoy-stat-v ruby-num">{pendingCount}</span><span className="hoy-stat-l">sin confirmar</span></div>
-            {seesMoney ? (
-              <div className="hoy-stat is-gold"><span className="hoy-stat-v ruby-num">{eur(recoveredMonth._sum.priceCents ?? 0)} €</span><span className="hoy-stat-l">recuperado este mes</span></div>
-            ) : (
-              <div className="hoy-stat is-gold"><span className="hoy-stat-v ruby-num">{recoveredMonth._count}</span><span className="hoy-stat-l">huecos recuperados</span></div>
+      {/* Cada profesional, ahora */}
+      {barbers.length > 0 && (
+        <section className="hk-chairs" aria-label="Equipo ahora">
+          <h2 className="hk-h2 hk-mobile-only">En la silla</h2>
+          <div className="hk-chairs-row">
+            {chairs.map(({ b, inChair, next, works, progress, left }) =>
+              inChair ? (
+                <article key={b.id} className="hk-chair is-busy" style={{ ["--c" as string]: operationalColor(b.color) } as React.CSSProperties}>
+                  <span className="hk-chair-k">{b.name.split(" ")[0]} · quedan {left} min</span>
+                  <Link href={`/dashboard/bookings/${inChair.id}`} className="hk-chair-name">{inChair.client.name}{inChair.client.vip ? " ★" : ""}</Link>
+                  <span className="hk-chair-meta">{inChair.service.name} · hasta las {fmtTime(inChair.endAt)}</span>
+                  <span className="hk-progress"><i style={{ width: `${progress}%` }} /></span>
+                  <QuickStatus bookingId={inChair.id} clientName={inChair.client.name.split(" ")[0]} status={inChair.status} size="lg" doneLabel="Terminada" />
+                  <DelayButton barberId={b.id} />
+                </article>
+              ) : (
+                <article key={b.id} className="hk-chair is-free">
+                  <span className="hk-chair-k">{b.name.split(" ")[0]} · {works ? "libre" : "no trabaja hoy"}</span>
+                  {next ? (
+                    <>
+                      <Link href={`/dashboard/bookings/${next.id}`} className="hk-chair-name is-next">Siguiente: {fmtTime(next.startAt)}</Link>
+                      <span className="hk-chair-meta">{next.client.name} · {next.service.name}{next.fromWaitlist ? " · recuperada por Ruby" : ""}</span>
+                    </>
+                  ) : (
+                    <span className="hk-chair-meta">{works ? "Nada más por hoy." : "—"}</span>
+                  )}
+                </article>
+              )
             )}
           </div>
+        </section>
+      )}
 
-          {!isBarber && waitingCount > 0 && (
-            <Link href="/dashboard/waitlist" className="hoy-wait">
-              <span><strong>{waitingCount} en lista de espera.</strong> Ruby les ofrecerá el primer hueco que se libere.</span>
-              <Icon name="chevronR" size={16} />
-            </Link>
+      {steps.length > 0 && <Onboarding steps={steps} />}
+
+      <div className="hk-grid">
+        {/* Agenda del día en barras (PC) */}
+        <section className="hk-card hk-gantt hk-desktop-only" aria-label="Agenda del día">
+          <div className="hk-card-head">
+            <h2 className="hk-h2">Agenda {isToday ? "de hoy" : "del día"}</h2>
+            <Link href={`/dashboard/calendar?view=day&date=${selectedYmd}`} className="hk-link">Abrir agenda <Icon name="chevronR" size={14} /></Link>
+          </div>
+          <div className="hk-g-hours" style={{ ["--n" as string]: hours.length } as React.CSSProperties}>
+            <span />
+            <div>{hours.map((h) => <span key={h}>{h}</span>)}</div>
+          </div>
+          {barbers.map((b) => (
+            <div key={b.id} className="hk-g-row">
+              <span className="hk-g-name"><i style={{ background: operationalColor(b.color) }} />{b.name.split(" ")[0]}</span>
+              <div className="hk-g-track" style={{ ["--n" as string]: hours.length } as React.CSSProperties}>
+                {b.schedules.length === 0 && <span className="hk-g-off">No trabaja</span>}
+                {showNow && <i className="hk-g-now" style={{ left: pct(nowMin) }} aria-hidden="true" />}
+                {todays.filter((k) => k.barberId === b.id).map((k) => {
+                  const s = minOf(k.startAt);
+                  const e = minOf(k.endAt) || 24 * 60;
+                  const past = k.status === "completed" || k.status === "no_show" || (isToday && k.endAt <= now);
+                  return (
+                    <Link
+                      key={k.id}
+                      href={`/dashboard/bookings/${k.id}`}
+                      className={`hk-g-bar ${past ? "is-past" : ""} ${k.status === "pending" ? "is-pending" : ""} ${k.fromWaitlist ? "is-rec" : ""} ${k.status === "no_show" ? "is-no" : ""}`}
+                      style={{ left: pct(s), width: `calc(${pct(e)} - ${pct(s)})`, ["--c" as string]: operationalColor(b.color) } as React.CSSProperties}
+                      title={`${fmtTime(k.startAt)}–${fmtTime(k.endAt)} · ${k.client.name} · ${k.service.name}`}
+                    >
+                      <span>{k.client.name.split(" ")[0]}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          <div className="hk-g-legend"><span><i className="l-done" />Hecha</span><span><i className="l-next" />Por venir</span><span><i className="l-pend" />Sin confirmar</span><span><i className="l-rec" />Recuperada por Ruby</span><span><i className="l-now" />Ahora</span></div>
+        </section>
+
+        {/* Lo siguiente (móvil, y en PC para el barbero) */}
+        <section className={`hk-card hk-next ${isBarber ? "" : "hk-mobile-only"}`} aria-label="Lo siguiente">
+          <div className="hk-card-head">
+            <h2 className="hk-h2">Lo siguiente</h2>
+            <Link href={`/dashboard/calendar?view=day&date=${selectedYmd}`} className="hk-link">Agenda <Icon name="chevronR" size={14} /></Link>
+          </div>
+          {upcoming.length === 0 ? (
+            <p className="hk-empty">{isToday ? "Nada más por hoy." : "Sin citas ese día."}</p>
+          ) : (
+            upcoming.map((k) => (
+              <Link key={k.id} href={`/dashboard/bookings/${k.id}`} className="hoy-row hk-row">
+                <span className="hoy-row-time ruby-num">{fmtTime(k.startAt)}</span>
+                <span className="hoy-row-bar" style={{ background: operationalColor(k.barber.color) }} />
+                <span className="hoy-row-main">
+                  <span className="hoy-row-name">{k.client.name}{k.client.vip ? " ★" : ""}</span>
+                  <span className="hoy-row-meta">{k.service.name} · {k.barber.name.split(" ")[0]}</span>
+                </span>
+                <span className="hoy-row-right">{k.fromWaitlist ? <Badge color="gold" size="sm">Recuperada</Badge> : <Badge status={k.status as BookingStatus} size="sm" />}</span>
+              </Link>
+            ))
           )}
+        </section>
 
-          {!isBarber && barbers.length > 1 && (
-            <section className="hoy-team" aria-label="Equipo hoy">
-              <h2 className="ruby-card-title">Equipo hoy</h2>
-              {barbers.map((s) => {
-                const mine = active.filter((b) => b.barberId === s.id);
-                const left = mine.filter((b) => open(b.status) && b.startAt > now).length;
+        {/* Bandeja de Ruby */}
+        {!isBarber && (
+          <section className="hk-card hk-inbox" aria-label="Bandeja de Ruby">
+            <div className="hk-card-head">
+              <h2 className="hk-h2">Bandeja de Ruby</h2>
+              <Link href="/dashboard/whatsapp" className="hk-link">Todo <Icon name="chevronR" size={14} /></Link>
+            </div>
+            {conversations.length === 0 ? (
+              <EmptyState compact image={null} icon="chat" title="Sin conversaciones">Cuando un cliente escriba, aparecerá aquí.</EmptyState>
+            ) : (
+              conversations.map((c) => {
+                const name = c.client?.name || c.phone;
+                const last = c.messages[0];
+                const needs = c.botPaused && c.unread > 0;
                 return (
-                  <div key={s.id} className="hoy-team-row">
-                    <Avatar name={s.name} hue={s.hue} size={34} />
-                    <span className="hoy-team-name">{s.name.split(" ")[0]}</span>
-                    <span className="hoy-team-dot" style={{ background: operationalColor(s.color) }} />
-                    <span className="hoy-team-n ruby-num">{mine.length} {mine.length === 1 ? "cita" : "citas"}{isToday && left ? ` · ${left} por venir` : ""}</span>
-                  </div>
+                  <Link key={c.id} href={`/dashboard/whatsapp/${c.id}`} className={`hk-msg ${needs ? "is-needs" : ""}`}>
+                    <span className="hk-msg-av" aria-hidden="true">{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                    <span className="hk-msg-main">
+                      <span className="hk-msg-name">{name}{c.unread > 0 && <span className="hk-msg-n">{c.unread}</span>}</span>
+                      <span className="hk-msg-prev">{needs ? "Te necesita · " : last?.direction === "out" ? "Ruby: " : ""}{(last?.body || "").replace(/\*/g, "").slice(0, 70)}</span>
+                    </span>
+                    <span className="hk-msg-t">{fmtTime(c.lastMessageAt)}</span>
+                  </Link>
                 );
-              })}
-            </section>
-          )}
-        </aside>
+              })
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

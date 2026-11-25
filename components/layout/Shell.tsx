@@ -13,6 +13,8 @@ export interface NavItem {
   icon: string;
   gold?: boolean;
   badge?: number;
+  /** Cifra discreta junto a la sección (citas de hoy, clientes…). */
+  count?: number;
   /** Activa solo con la ruta exacta (p. ej. «Hoy» = /dashboard). */
   exact?: boolean;
   /** Rutas que pertenecen a esta sección (por defecto, el propio href). */
@@ -50,10 +52,12 @@ interface ShellProps {
   primaryAction?: PrimaryAction;
   /** Sin permiso para crear citas no se ofrece «Nueva cita». */
   hidePrimaryAction?: boolean;
+  /** Estado de Ruby (WhatsApp) en la parte baja del menú lateral. */
+  rubyStatus?: { on: boolean; label: string; detail: string; href: string };
   children: React.ReactNode;
 }
 
-export default function Shell({ shopName, user, nav, mobileTabs, accountItems = [], notifications, showNotifications = true, tz = "Europe/Madrid", primaryAction, hidePrimaryAction = false, children }: ShellProps) {
+export default function Shell({ shopName, user, nav, mobileTabs, accountItems = [], notifications, showNotifications = true, tz = "Europe/Madrid", primaryAction, hidePrimaryAction = false, rubyStatus, children }: ShellProps) {
   const pathname = usePathname();
   const [mOpen, setMOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -135,7 +139,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
                   >
                     <Icon name={item.icon} size={18} stroke={1.7} />
                     <span className="ruby-nav-text">{item.label}</span>
-                    {item.badge ? <span className="ruby-nav-pill">{item.badge}</span> : null}
+                    {item.badge ? <span className="ruby-nav-pill">{item.badge}</span> : item.count != null ? <span className="ruby-nav-count ruby-num">{item.count}</span> : null}
                   </Link>
                 );
               })}
@@ -144,6 +148,12 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
         </nav>
 
         <div className="ruby-sidebar-foot">
+          {rubyStatus && (
+            <Link href={rubyStatus.href} className={`ruby-status-card ${rubyStatus.on ? "is-on" : "is-off"}`}>
+              <span className="ruby-status-title"><i aria-hidden="true" />{rubyStatus.label}</span>
+              <span className="ruby-status-detail">{rubyStatus.detail}</span>
+            </Link>
+          )}
           <div className="ruby-user">
             <Avatar name={user.name} hue={18} size={34} />
             <div className="ruby-user-meta">
