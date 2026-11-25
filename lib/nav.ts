@@ -62,6 +62,7 @@ export function buildNav(
         match: ["/dashboard/whatsapp", "/dashboard/asistente"],
         sub: [
           { href: "/dashboard/whatsapp", label: "Conversaciones" },
+          { href: "/dashboard/whatsapp/probar", label: "Probar a Ruby" },
           { href: "/dashboard/asistente", label: "Asistente" },
         ],
       }

@@ -134,7 +134,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
       </div>
 
       {humanWaiting > 0 && (
-        <Link href="/dashboard/whatsapp" className="hk-alert">
+        <Link href="/dashboard/whatsapp?f=manual" className="hk-alert">
           <Icon name="chat" size={18} />
           <span><strong>Ruby te necesita:</strong> {humanWaiting} {humanWaiting === 1 ? "chat espera" : "chats esperan"} tu respuesta.</span>
           <Icon name="chevronR" size={16} />

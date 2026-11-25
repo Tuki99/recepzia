@@ -21,7 +21,7 @@ const NOTIFIABLE: Record<string, { icon: string; href: string; label: (summary: 
   "gap.recovered": { icon: "bell", href: "/dashboard/waitlist", label: (s) => `Hueco ofrecido a la lista de espera · ${s}` },
   "gap.filled": { icon: "gem", href: "/dashboard/bookings", label: (s) => `💰 Hueco recuperado · ${s}` },
   "waitlist.added": { icon: "clock", href: "/dashboard/waitlist", label: (s) => `Nuevo en lista de espera · ${s.replace(/^Lista de espera por WhatsApp \(IA\) · /, "")}` },
-  "bot.paused": { icon: "pause", href: "/dashboard/whatsapp", label: (s) => `🤚 Un chat espera atención humana · ${s.replace(/^Paso a humano \(IA\) · /, "")}` },
+  "bot.paused": { icon: "pause", href: "/dashboard/whatsapp?f=manual", label: (s) => `🤚 Un chat espera atención humana · ${s.replace(/^Paso a humano \(IA\) · /, "")}` },
   "client.autoblock": { icon: "x", href: "/dashboard/clients", label: (s) => `Cliente bloqueado por faltas de respeto · ${s.replace(/^Bloqueo automático por abuso · /, "")}` },
   "digest.failed": { icon: "bolt", href: "/dashboard/settings", label: (s) => s },
 };

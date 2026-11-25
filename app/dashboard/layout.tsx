@@ -34,7 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ? undefined
     : tenant.waConnected
       ? { on: true, label: "Ruby atendiendo", detail: tenant.waDisplayPhone ? `WhatsApp ${tenant.waDisplayPhone}` : "WhatsApp conectado", href: "/dashboard/whatsapp" }
-      : { on: false, label: "Ruby sin WhatsApp", detail: "Conecta tu número para que conteste", href: "/dashboard/settings" };
+      : { on: false, label: "Ruby sin WhatsApp", detail: "Conecta tu número para que conteste", href: "/dashboard/whatsapp/probar" };
   const canCreate = tenantPerms(tenant, session.role as Role).canCreateBookings;
   const { nav, mobileTabs, accountItems } = buildNav(
     session.role as Role,
