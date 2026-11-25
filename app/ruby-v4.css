@@ -792,7 +792,7 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
 .rb-try { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 
 @media (min-width: 1024px) {
-  .rb-inbox { grid-template-columns: 360px minmax(0, 1fr); height: calc(100vh - 220px); min-height: 520px; }
+  .rb-inbox { grid-template-columns: 360px minmax(0, 1fr); height: calc(100vh - 300px); min-height: 480px; }
   .rb-try { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 @media (max-width: 1023px) {
@@ -805,3 +805,4 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .rb-thread-badges .ruby-badge:last-child { display: inline-flex; }
   .rb-list { border-radius: 16px; }
 }
+@media (max-width: 1023px) { .rb-inbox:not(.has-thread) .rb-item.is-active { background: transparent; box-shadow: none; } }
