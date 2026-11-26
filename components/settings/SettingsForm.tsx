@@ -71,6 +71,9 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
   }));
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(false);
+  // Foto de lo último guardado: así se sabe si hay cambios pendientes.
+  const [base, setBase] = useState(() => JSON.stringify(s));
+  const dirty = JSON.stringify(s) !== base;
 
   const set = <K extends keyof ShopData>(k: K, v: ShopData[K]) => setS((p) => ({ ...p, [k]: v }));
 
@@ -87,6 +90,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
           return;
         }
         setSaved(true);
+        setBase(JSON.stringify(s));
         setTimeout(() => setSaved(false), 2500);
         router.refresh();
       } catch {
@@ -99,19 +103,26 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
     });
 
   const TABS = [
-    { k: "negocio" as const, l: "Negocio" },
-    { k: "recepcionista" as const, l: "Recepcionista" },
-    { k: "preferencias" as const, l: "Avisos y fidelidad" },
-    { k: "telegram" as const, l: "Telegram" },
-    { k: "cuenta" as const, l: "Cuenta" },
+    { k: "negocio" as const, l: "Negocio", d: "Nombre, contacto y colores", i: "home" },
+    { k: "recepcionista" as const, l: "Recepcionista", d: "Cómo habla y cuándo atiende Ruby", i: "sparkle" },
+    { k: "preferencias" as const, l: "Avisos y fidelidad", d: "Recordatorios, reseñas, sellos y permisos", i: "bell" },
+    { k: "telegram" as const, l: "Telegram", d: "Resumen diario en tu móvil", i: "send" },
+    { k: "cuenta" as const, l: "Cuenta", d: "Tu contraseña", i: "shield" },
   ];
   return (
-    <div>
-      <div className="ruby-segmented ruby-settings-tabs" role="tablist">
+    <div className="st-layout">
+      <nav className="st-nav" role="tablist" aria-label="Secciones de ajustes">
         {TABS.map((t) => (
-          <button key={t.k} type="button" role="tab" aria-selected={tab === t.k} className={tab === t.k ? "is-active" : ""} onClick={() => setTab(t.k)}>{t.l}</button>
+          <button key={t.k} type="button" role="tab" aria-selected={tab === t.k} className={`st-tab ${tab === t.k ? "is-active" : ""}`} onClick={() => setTab(t.k)}>
+            <span className="st-tab-i"><Icon name={t.i} size={18} /></span>
+            <span className="st-tab-copy">
+              <span className="st-tab-l">{t.l}</span>
+              <span className="st-tab-d">{t.d}</span>
+            </span>
+          </button>
         ))}
-      </div>
+      </nav>
+      <div className="st-body">
       <section className="ruby-card" style={{ display: tab === "negocio" ? undefined : "none" }}>
         <div className="ruby-card-head">
           <div>
@@ -320,11 +331,20 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
         {cuenta}
       </div>
 
-      <div className="ruby-settings-savebar" style={{ display: tab === "telegram" || tab === "cuenta" ? "none" : undefined }}>
-        <button className="ruby-btn ruby-btn-primary" onClick={save} disabled={pending}>
+      <div className={`ruby-settings-savebar st-savebar ${dirty ? "is-dirty" : ""}`} style={{ display: tab === "telegram" || tab === "cuenta" ? "none" : undefined }}>
+        <span className="st-save-msg" role="status">
+          {saved ? (
+            <span className="st-save-ok"><Icon name="check" size={14} stroke={2.4} /> Guardado</span>
+          ) : dirty ? (
+            "Tienes cambios sin guardar"
+          ) : (
+            "Todo guardado"
+          )}
+        </span>
+        <button className="ruby-btn ruby-btn-primary" onClick={save} disabled={pending || !dirty}>
           {pending ? "Guardando…" : "Guardar cambios"}
         </button>
-        {saved && <span style={{ color: "var(--success)", fontSize: 13, display: "inline-flex", gap: 4, alignItems: "center" }}><Icon name="check" size={14} stroke={2.4} /> Guardado</span>}
+      </div>
       </div>
     </div>
   );

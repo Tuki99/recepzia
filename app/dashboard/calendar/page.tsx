@@ -316,7 +316,7 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
             <div className="hk-kpi" role="listitem">
               <span className="hk-kpi-l">Tiempo libre</span>
               <span className="hk-kpi-v ruby-num">{fmtMin(freeMin)}</span>
-              <span className="hk-kpi-d">{perms.canCreateBookings ? "toca un hueco para dar cita" : "sin citas en el horario"}</span>
+              <span className="hk-kpi-d">{scope.length > 1 ? `sumando a ${scope.length} profesionales` : perms.canCreateBookings ? "toca un hueco para dar cita" : "sin citas en el horario"}</span>
             </div>
             {seesMoney && (
               <div className="hk-kpi" role="listitem">

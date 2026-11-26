@@ -833,3 +833,57 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .ag-kpis .hk-kpi-v { font-size: 18px; white-space: nowrap; }
   .ag-kpis .hk-kpi-d { display: none; }
 }
+
+/* ---------- Negocio y Ajustes (v5) ---------- */
+.ng { gap: 18px; }
+.ng-kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.ng-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ng-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; align-items: end; height: 160px; padding-top: 8px; border-bottom: 1px solid #DCCBA8; }
+.ng-bar { position: relative; height: 100%; display: flex; align-items: flex-end; cursor: default; }
+.ng-bar i { display: block; width: 100%; max-width: 18px; margin: 0 auto; border-radius: 4px 4px 0 0; background: #2C547E; }
+.ng-bar:hover i { background: var(--ink-800); }
+.ng-bar.is-today i { background: #C8922A; }
+.ng-bar.is-future::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 4px; height: 4px; margin-left: -2px; border-radius: 99px; background: #DCCBA8; }
+.ng-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; font-weight: 700; color: #67778A; }
+.ng-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #EDE2CC; }
+.ng-row:first-of-type { border-top: 0; }
+.ng-row-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; font-weight: 700; color: var(--ink-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ng-row-name i { width: 10px; height: 10px; border-radius: 99px; flex: none; }
+.ng-row-bar { display: block; height: 8px; border-radius: 99px; background: #EDE2CC; overflow: hidden; }
+.ng-row-bar i { display: block; height: 100%; border-radius: 99px; background: #2C547E; }
+.ng-row-v { font-size: 14px; font-weight: 800; color: var(--ink-800); text-align: right; }
+.ng-row-n { grid-column: 2 / 4; font-size: 12px; color: #67778A; }
+.ng-doors-title { margin-top: 6px; }
+@media (min-width: 1024px) {
+  .ng-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .ng-days { grid-row: span 2; }
+  .ng-bars { height: 260px; }
+}
+
+.st-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.st-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+.st-nav::-webkit-scrollbar { display: none; }
+.st-tab { flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid #DCCBA8; background: #FBF6EC; color: #3F5266; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
+.st-tab.is-active { background: var(--ink-800); border-color: var(--ink-800); color: #FBF6EC; }
+.st-tab-i, .st-tab-d { display: none; }
+.st-tab-copy { display: flex; flex-direction: column; min-width: 0; }
+.st-body { min-width: 0; }
+.st-savebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.st-save-msg { font-size: 13px; color: #67778A; }
+.st-savebar.is-dirty .st-save-msg { color: #8A5A00; font-weight: 700; }
+.st-save-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-weight: 700; }
+@media (max-width: 767px) {
+  .st-savebar { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+  .st-save-msg { text-align: center; }
+}
+@media (min-width: 1024px) {
+  .st-layout { grid-template-columns: 260px minmax(0, 1fr); }
+  .st-nav { position: sticky; top: 84px; flex-direction: column; gap: 4px; margin: 0; padding: 8px; overflow: visible; background: #FBF6EC; border: 1px solid #DCCBA8; border-radius: 16px; }
+  .st-tab { width: 100%; border: 0; border-radius: 12px; background: transparent; padding: 10px 12px; }
+  .st-tab:hover { background: #F1E6D0; }
+  .st-tab.is-active { background: var(--ink-800); color: #FBF6EC; }
+  .st-tab-i { display: inline-flex; width: 34px; height: 34px; flex: none; align-items: center; justify-content: center; border-radius: 10px; background: #F1E6D0; color: var(--ink-800); }
+  .st-tab.is-active .st-tab-i { background: #1E436A; color: #E3B23E; }
+  .st-tab-d { display: block; font-size: 12px; font-weight: 500; color: #67778A; white-space: normal; }
+  .st-tab.is-active .st-tab-d { color: #C6D4E2; }
+}
