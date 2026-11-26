@@ -888,3 +888,31 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .st-tab.is-active .st-tab-d { color: #C6D4E2; }
 }
 @media (max-width: 767px) { .st-savebar:not(.is-dirty):not(.is-saved) { display: none !important; } }
+
+/* ---------- Ficha de cliente y de cita (v5) ---------- */
+.cf-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.cf-kpis .hk-kpi { background: #FFFDF8; padding: 12px 14px; }
+.cf-kpis .hk-kpi.is-gold { background: #F1E2BE; }
+.cf-kpis .hk-kpi-v { font-size: 22px; }
+.cf-kpi-text { font-size: 17px !important; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk2 { max-width: 1180px; }
+.bk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.bk-main, .bk-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bk-appt { box-shadow: inset 4px 0 0 var(--c, #2C547E), var(--shadow-card); }
+.bk-time { font-family: var(--font-display); font-size: 44px; font-weight: 600; line-height: 1; color: var(--ink-800); }
+.bk-time span { font-size: 22px; color: #67778A; margin-left: 2px; }
+.bk-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-facts > span { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: #F5ECDA; font-size: 13px; font-weight: 700; color: #3F5266; }
+.bk-dot { width: 10px; height: 10px; border-radius: 99px; background: var(--c, #2C547E); }
+.bk-stats > div.is-bad .bk-stat-v { color: var(--danger); }
+.bk-history-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px; min-height: 36px; align-items: center; color: var(--ink-800); text-decoration: none; border-top: 1px solid #EDE2CC; }
+.bk-history-row:hover { color: #2C547E; }
+.bk-history-row .is-bad { color: var(--danger); font-weight: 700; }
+.bk-chat-msgs { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: #F7F0E2; }
+.bk-msg { align-self: flex-start; max-width: 88%; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px 12px 12px 4px; background: #FFFDF8; border: 1px solid #E5D7BB; font-size: 14px; line-height: 1.4; }
+.bk-msg.is-out { align-self: flex-end; border-radius: 12px 12px 4px 12px; background: #16324F; border-color: #16324F; color: #FBF6EC; }
+.bk-msg small { font-size: 11px; opacity: .75; }
+@media (min-width: 1024px) {
+  .bk-grid { grid-template-columns: minmax(0, 1fr) 400px; }
+  .bk-side { position: sticky; top: 84px; }
+}

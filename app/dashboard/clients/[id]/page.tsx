@@ -41,7 +41,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   });
   if (!client) notFound();
 
-  const [history, barbers, privateFields, ownRows] = await Promise.all([
+  const [history, barbers, privateFields, ownRows, visitsDone, conv] = await Promise.all([
     db.booking.findMany({
       where: { clientId: id, ...(ownAgendaOnly ? { barberId: ownBarberId } : {}) },
       include: { barber: true, service: true },
@@ -68,6 +68,14 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           _min: { startAt: true },
         })
       : Promise.resolve([]),
+    // Visitas hechas (las últimas 30) para saber cada cuánto viene y qué pide
+    db.booking.findMany({
+      where: { clientId: id, status: "completed", ...(ownAgendaOnly ? { barberId: ownBarberId } : {}) },
+      select: { startAt: true, service: { select: { name: true } } },
+      orderBy: { startAt: "desc" },
+      take: 30,
+    }),
+    isOwner ? db.waConversation.findFirst({ where: { clientId: id }, select: { id: true } }) : Promise.resolve(null),
   ]);
 
   const loyalty = loyaltyConfig(tenant);
@@ -85,6 +93,20 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   const rewardNext = !ownAgendaOnly && loyalty.enabled && nextVisitIsReward(client.visits, loyalty.target);
 
   const digits = client.phone.replace(/[^\d]/g, "");
+
+  // Ritmo del cliente: media entre visitas, última visita y cuándo le toca
+  const DAY = 86400_000;
+  const lastVisit = visitsDone[0]?.startAt ?? null;
+  const avgEvery = visitsDone.length >= 2
+    ? Math.round((visitsDone[0].startAt.getTime() - visitsDone[visitsDone.length - 1].startAt.getTime()) / DAY / (visitsDone.length - 1))
+    : null;
+  const sinceLast = lastVisit ? Math.floor((Date.now() - lastVisit.getTime()) / DAY) : null;
+  const dueAt = lastVisit && avgEvery ? new Date(lastVisit.getTime() + avgEvery * DAY) : null;
+  const overdue = dueAt != null && sinceLast != null && avgEvery != null && sinceLast > avgEvery + 7;
+  const svcCount = new Map<string, number>();
+  for (const v of visitsDone) svcCount.set(v.service.name, (svcCount.get(v.service.name) ?? 0) + 1);
+  const fav = [...svcCount.entries()].sort((a, z) => z[1] - a[1])[0] ?? null;
+  const agoLabel = (n: number) => (n === 0 ? "hoy" : n === 1 ? "ayer" : n < 31 ? `hace ${n} días` : `hace ${Math.round(n / 30)} ${Math.round(n / 30) === 1 ? "mes" : "meses"}`);
   const upcoming = history.filter((b) => b.startAt > new Date() && (b.status === "pending" || b.status === "confirmed")).reverse();
   const past = history.filter((b) => !upcoming.includes(b));
 
@@ -135,17 +157,48 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <a href={`tel:+${digits}`} className="ruby-btn ruby-btn-secondary"><Icon name="phone" size={18} /> Llamar</a>
             </>
           )}
+          {conv && (
+            <Link href={`/dashboard/whatsapp/${conv.id}`} className="ruby-btn ruby-btn-secondary"><Icon name="chat" size={18} /> Chat con Ruby</Link>
+          )}
         </div>
 
-        <div className="bk-stats">
-          <div><span className="bk-stat-v ruby-num">{displayVisits}</span><span className="bk-stat-l">visitas</span></div>
-          {seesMoney ? (
-            <div><span className="bk-stat-v ruby-num">{eur(displaySpent)} €</span><span className="bk-stat-l">gastado</span></div>
-          ) : (
-            <div><span className="bk-stat-v ruby-num">{ownAgendaOnly ? (ownFirstVisit ? fmtDateShort(ownFirstVisit) : "—") : fmtDateShort(client.createdAt)}</span><span className="bk-stat-l">{ownAgendaOnly ? "primera contigo" : "cliente desde"}</span></div>
+        <div className="hk-kpis cf-kpis" role="list">
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Visitas</span>
+            <span className="hk-kpi-v ruby-num">{displayVisits}</span>
+            <span className="hk-kpi-d">{ownAgendaOnly ? (ownFirstVisit ? `contigo desde ${fmtDateShort(ownFirstVisit)}` : "contigo") : `cliente desde ${fmtDateShort(client.createdAt)}`}</span>
+          </div>
+          <div className={`hk-kpi ${overdue ? "is-gold" : ""}`} role="listitem">
+            <span className="hk-kpi-l">Viene cada</span>
+            <span className="hk-kpi-v ruby-num">{avgEvery ? `${avgEvery} días` : "—"}</span>
+            <span className="hk-kpi-d">
+              {sinceLast == null ? "aún sin visitas" : overdue ? `última ${agoLabel(sinceLast)}: le toca ya` : dueAt && upcoming.length === 0 && dueAt > new Date() ? `última ${agoLabel(sinceLast)} · le toca sobre el ${fmtDateShort(dueAt)}` : `última ${agoLabel(sinceLast)}`}
+            </span>
+          </div>
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Suele pedir</span>
+            <span className="hk-kpi-v cf-kpi-text">{fav ? fav[0] : "—"}</span>
+            <span className="hk-kpi-d">{fav ? `${fav[1]} de sus últimas ${visitsDone.length} visitas` : "sin visitas hechas"}</span>
+          </div>
+          {seesMoney && (
+            <div className="hk-kpi" role="listitem">
+              <span className="hk-kpi-l">Gastado</span>
+              <span className="hk-kpi-v ruby-num">{eur(displaySpent)} €</span>
+              <span className="hk-kpi-d">{displayVisits ? `${eur(Math.round(displaySpent / Math.max(1, displayVisits)))} € por visita` : "—"}</span>
+            </div>
           )}
-          <div className={displayNoShows > 2 ? "is-bad" : ""}><span className="bk-stat-v ruby-num">{displayNoShows}</span><span className="bk-stat-l">no vino</span></div>
-          {!ownAgendaOnly && loyalty.enabled && <div><span className="bk-stat-v ruby-num">{clientStamps}/{loyalty.target}</span><span className="bk-stat-l">sellos</span></div>}
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">No vino</span>
+            <span className="hk-kpi-v ruby-num">{displayNoShows}</span>
+            <span className={`hk-kpi-d ${displayNoShows > 2 ? "is-down" : ""}`}>{displayNoShows > 2 ? "ojo: falta a menudo" : displayNoShows ? "alguna vez" : "nunca ha fallado"}</span>
+          </div>
+          {!ownAgendaOnly && loyalty.enabled && (
+            <div className="hk-kpi" role="listitem">
+              <span className="hk-kpi-l">Sellos</span>
+              <span className="hk-kpi-v ruby-num">{clientStamps}/{loyalty.target}</span>
+              <span className="hk-bar"><i style={{ width: `${(clientStamps / Math.max(1, loyalty.target)) * 100}%` }} /></span>
+            </div>
+          )}
         </div>
 
         {rewardNext && (
