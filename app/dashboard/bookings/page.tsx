@@ -45,6 +45,8 @@ export default async function BookingsPage({
   // "Barberos ven ingresos" (Ajustes): con el toggle OFF, el rol barbero no ve
   // precios ni facturación. Antes el flag se guardaba pero no se aplicaba.
   const seesMoney = role !== "barber" || tenant.barberSeesRevenue;
+  // El barbero ve solo sus citas salvo que el dueño le deje ver todas las agendas.
+  const ownList = role === "barber" && !perms.seesAllCalendars;
   const sp = await searchParams;
   const range = sp.range || "upcoming";
   const status = sp.status || "all";
@@ -60,7 +62,7 @@ export default async function BookingsPage({
   } else if (range === "upcoming") where.startAt = { gte: now };
   else if (range === "past") where.startAt = { lt: now };
   if (status !== "all") where.status = status;
-  if (role === "barber") where.barberId = session.barberId || "__sin_vincular__";
+  if (ownList) where.barberId = session.barberId || "__sin_vincular__";
   else if (barber !== "all") where.barberId = barber;
 
   const [bookings, barbers, counts, services] = await Promise.all([
@@ -77,7 +79,7 @@ export default async function BookingsPage({
       by: ["status"],
       _count: true,
       where: {
-        ...(role === "barber" ? { barberId: session.barberId || "__sin_vincular__" } : {}),
+        ...(ownList ? { barberId: session.barberId || "__sin_vincular__" } : {}),
         OR: [{ status: { notIn: ["pending", "confirmed"] } }, { startAt: { gte: now } }],
       },
     }),
@@ -139,7 +141,7 @@ export default async function BookingsPage({
             ))}
           </div>
         </div>
-        {role !== "barber" && (
+        {!ownList && (
           <div className="ruby-filter-group ruby-filter-group-end">
             <span className="ruby-filter-label">{v.staffSingular}</span>
             <div className="ruby-pills">
@@ -168,7 +170,7 @@ export default async function BookingsPage({
             ))}
           </div>
         </div>
-        {role !== "barber" && (
+        {!ownList && (
           <div className="ruby-filter-group ruby-filter-group-end">
             <span className="ruby-filter-label">{v.staffSingular}</span>
             <div className="ruby-pills">

@@ -24,7 +24,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const { session, db, tenant } = await requireTenantContext();
   const role = session.role as Role;
   const isBarber = role === "barber";
-  const barberFilter = isBarber ? { barberId: session.barberId || "__sin_vincular__" } : {};
+  // Igual que en la vista Día: solo se limita a su agenda si no puede ver las de todos.
+  const ownOnlyRange = isBarber && !tenantPerms(tenant, role).seesAllCalendars;
+  const barberFilter = ownOnlyRange ? { barberId: session.barberId || "__sin_vincular__" } : {};
   const tz = tenant.timezone;
   const sp = await searchParams;
 

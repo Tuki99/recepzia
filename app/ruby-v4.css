@@ -998,3 +998,18 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .cl-kpis .cl-kpi.is-on .hk-kpi-l, .cl-kpis .cl-kpi.is-on .hk-kpi-v { color: #FBF6EC; }
   .ag-chips { flex-wrap: wrap; overflow: visible; }
 }
+
+/* ---------- Coherencia (v5.2) ---------- */
+/* La sección ya la dicen el menú lateral y la barra del móvil: fuera la etiqueta dorada sobre el título */
+.ruby-page-head .ruby-eyebrow { display: none; }
+/* Nueva cita: la barra de reservar tapa lo de debajo con un fondo propio */
+.nb-footer { background: linear-gradient(180deg, rgba(243, 234, 218, 0) 0, var(--bg-0) 14px); padding-top: 16px; }
+/* Ficha de cita: una sola acción (p. ej. «Repetir») ocupa todo el ancho */
+.bk-actions > .bk-act:only-child { grid-column: 1 / -1; }
+@media (max-width: 767px) {
+  .ruby-page-head .ruby-page-title { font-size: 28px; }
+  /* Ficha de cliente: «Nueva cita» arriba a lo ancho y el resto en pares */
+  .cf-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cf-actions > .ruby-btn-primary { grid-column: 1 / -1; }
+  .cf-actions > .ruby-btn-primary ~ :last-child:nth-child(even) { grid-column: 1 / -1; }
+}

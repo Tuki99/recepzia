@@ -178,7 +178,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           <div className="hk-kpi" role="listitem">
             <span className="hk-kpi-l">Suele pedir</span>
             <span className="hk-kpi-v cf-kpi-text">{fav ? fav[0] : "—"}</span>
-            <span className="hk-kpi-d">{fav ? `${fav[1]} de sus últimas ${visitsDone.length} visitas` : "sin visitas hechas"}</span>
+            <span className="hk-kpi-d">{fav ? (fav[1] === visitsDone.length ? (visitsDone.length === 1 ? "en su única visita" : "en todas sus visitas") : `${fav[1]} de sus últimas ${visitsDone.length} visitas`) : "sin visitas hechas"}</span>
           </div>
           {seesMoney && (
             <div className="hk-kpi" role="listitem">

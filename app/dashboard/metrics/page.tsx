@@ -57,13 +57,31 @@ export default async function MetricsPage() {
 
   return (
     <div className="ruby-screen">
-      <PageHead eyebrow="Análisis" title="Métricas" sub={role === "barber" ? "Tu rendimiento" : "Cómo va el negocio"} />
+      <PageHead eyebrow="Análisis" title={role === "barber" ? "Mis números" : "Métricas"} sub={role === "barber" ? "Tus citas de los últimos meses" : "Cómo va el negocio"} />
 
-      <div className="ruby-grid ruby-grid-4 ruby-stagger">
-        <StatTile label="Citas (6 meses)" value={months.reduce((s, m) => s + m.count, 0)} icon="calendar" accent="ruby" sparkData={months.map((m) => m.count)} />
-        {seesMoney && <StatTile label="Ingresos del mes" value={`€${eur(monthRevenue)}`} icon="money" accent="gold" />}
-        <StatTile label="Tasa de no-show" value={`${noShowRate}%`} icon="user" accent={noShowRate > 12 ? "danger" : "success"} deltaLabel="del total" />
-        <StatTile label="% por WhatsApp" value={`${waShare}%`} icon="chat" accent="violet" deltaLabel="de las reservas" />
+      <div className="hk-kpis" role="list">
+        <div className="hk-kpi" role="listitem">
+          <span className="hk-kpi-l">Citas (6 meses)</span>
+          <span className="hk-kpi-v ruby-num">{months.reduce((s, m) => s + m.count, 0)}</span>
+          <span className="hk-kpi-d">{months[months.length - 1]?.count ?? 0} este mes</span>
+        </div>
+        {seesMoney && (
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Ingresos del mes</span>
+            <span className="hk-kpi-v ruby-num">{eur(monthRevenue)} €</span>
+            <span className="hk-kpi-d">servicios de este mes</span>
+          </div>
+        )}
+        <div className="hk-kpi" role="listitem">
+          <span className="hk-kpi-l">No vinieron</span>
+          <span className="hk-kpi-v ruby-num">{noShowRate} %</span>
+          <span className={`hk-kpi-d ${noShowRate > 12 ? "is-down" : ""}`}>{noShowRate > 12 ? "más de lo normal" : "de todas las citas"}</span>
+        </div>
+        <div className="hk-kpi" role="listitem">
+          <span className="hk-kpi-l">Por WhatsApp</span>
+          <span className="hk-kpi-v ruby-num">{waShare} %</span>
+          <span className="hk-kpi-d">de las reservas del mes</span>
+        </div>
       </div>
 
       <div className="ruby-grid ruby-grid-12 ruby-stagger">
@@ -90,7 +108,7 @@ export default async function MetricsPage() {
           </div>
           <div className="ruby-foot-note">
             <Icon name="sparkle" size={14} />
-            <span>Dinero que se habría perdido con una agenda normal: cada cancelación rellenada por Ruby es facturación rescatada.</span>
+            <span>{seesMoney ? "Dinero que se habría perdido con una agenda normal: cada cancelación rellenada por Ruby es facturación rescatada." : "Citas que se habrían perdido: cuando alguien cancela, Ruby ofrece el hueco a quien espera."}</span>
           </div>
         </section>
       </div>
