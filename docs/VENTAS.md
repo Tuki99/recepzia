@@ -40,7 +40,7 @@ Ruta: agrupar por zona y hacer 8–10 visitas seguidas en la misma mañana.
    Ruby le ofrece el hueco al siguiente de la lista de espera. En Wolf ha recuperado [X €] en
    [N] semanas.»
 6. **La oferta (30 s)** — fundadores: 30 días gratis, lo monto yo, precio fijo para siempre
-   [precio fundadores], sin permanencia, y si no te recupera lo que cuesta, no pagas.
+   49 € + IVA al mes (el precio normal será 79 €; solo para los 10 primeros), sin permanencia, y si no te recupera lo que cuesta, no pagas.
 7. **Cierre** — «¿Lo probamos? Te lo dejo funcionando esta semana.» Si duda: dejar la hoja,
    pedir permiso para mandarle el vídeo por WhatsApp o correo y quedar en una fecha para llamar.
    Apuntarlo en Leads (estado y próxima llamada) antes de entrar en la siguiente.
