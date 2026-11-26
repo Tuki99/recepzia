@@ -263,7 +263,7 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
   const occupancy = workMin > 0 ? Math.min(100, Math.round((bookedMin / workMin) * 100)) : 0;
   const pendingN = busyEvents.filter((e) => e.status === "pending").length;
   const plannedCents = busyEvents.reduce((s, e) => s + e.priceCents, 0);
-  const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
+  const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m} min`);
 
   const shown = barberSel && columns.some((c) => c.barber.id === barberSel) ? columns.filter((c) => c.barber.id === barberSel) : columns;
   const closed = columns.length > 0 && columns.every((c) => c.offNote) && total === 0;
