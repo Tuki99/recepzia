@@ -1,3 +1,4 @@
+import { toWhatsAppFormat } from "@/lib/wa/format";
 import { NextResponse } from "next/server";
 import { getValidSession, getActiveTenantId } from "@/lib/auth";
 import { hasRole } from "@/lib/rbac";
@@ -50,7 +51,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "tenant-paused" }, { status: 409 });
   }
   const { replies } = await handleIncomingMessage(tenantId, num, text.trim());
-  return NextResponse.json({ replies });
+  // El simulador enseña lo mismo que llegaría al WhatsApp del cliente.
+  return NextResponse.json({ replies: replies.map((r) => (typeof r === "string" ? toWhatsAppFormat(r) : r)) });
 }
 
 export async function GET(req: Request) {

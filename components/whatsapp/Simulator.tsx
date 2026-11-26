@@ -11,7 +11,7 @@ interface Msg {
 
 // Renderiza *negrita* estilo WhatsApp
 function renderBody(body: string) {
-  const parts = body.split(/(\*[^*]+\*)/g);
+  const parts = body.split(/(\*[^*\n]+\*)/g);
   return parts.map((p, i) =>
     p.startsWith("*") && p.endsWith("*") ? <b key={i}>{p.slice(1, -1)}</b> : <span key={i}>{p}</span>
   );
