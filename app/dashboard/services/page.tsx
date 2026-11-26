@@ -53,12 +53,12 @@ export default async function ServicesPage() {
           <div className="hk-kpi" role="listitem">
             <span className="hk-kpi-l">Ticket medio</span>
             <span className="hk-kpi-v ruby-num">{totalN ? `${eur(Math.round(totalCents / totalN))} €` : "—"}</span>
-            <span className="hk-kpi-d">{totalN} servicios hechos este mes</span>
+            <span className="hk-kpi-d">{totalN} {totalN === 1 ? "servicio hecho" : "servicios hechos"} este mes</span>
           </div>
           <div className="hk-kpi" role="listitem">
             <span className="hk-kpi-l">El más pedido</span>
             <span className="hk-kpi-v cf-kpi-text">{topN ? top.name : "—"}</span>
-            <span className="hk-kpi-d">{topN ? `${topN} veces este mes` : "aún sin servicios hechos"}</span>
+            <span className="hk-kpi-d">{topN ? `${topN} ${topN === 1 ? "vez" : "veces"} este mes` : "aún sin servicios hechos"}</span>
           </div>
         </div>
       )}

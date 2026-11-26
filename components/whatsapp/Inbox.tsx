@@ -86,7 +86,7 @@ export default async function Inbox({ selectedId, filter = "" }: { selectedId: s
                 className={`rb-item ${c.id === activeId ? "is-active" : ""} ${c.unread > 0 ? "is-unread" : ""}`}
                 aria-current={c.id === activeId ? "true" : undefined}
               >
-                <Avatar name={n} size={40} online={!c.botPaused} />
+                <Avatar name={n} initials={c.client?.name ? undefined : c.phone.slice(-2)} size={40} online={!c.botPaused} />
                 <span className="rb-item-main">
                   <span className="rb-item-top">
                     <span className="rb-item-name">{n}</span>
@@ -116,7 +116,7 @@ export default async function Inbox({ selectedId, filter = "" }: { selectedId: s
               <Link href={`/dashboard/whatsapp${qs}`} className="rb-back" aria-label="Volver a las conversaciones">
                 <Icon name="chevronL" size={20} />
               </Link>
-              <Avatar name={name} size={40} online={!conv.botPaused} />
+              <Avatar name={name} initials={conv.client?.name ? undefined : conv.phone.slice(-2)} size={40} online={!conv.botPaused} />
               <div className="rb-thread-who">
                 <span className="rb-thread-name">{name}</span>
                 <span className="rb-thread-sub">

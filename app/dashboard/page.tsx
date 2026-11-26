@@ -219,7 +219,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
                   const needs = c.botPaused && c.unread > 0;
                   return (
                     <Link key={c.id} href={`/dashboard/whatsapp/${c.id}`} className={`hk-msg ${needs ? "is-needs" : ""}`}>
-                      <span className="hk-msg-av" aria-hidden="true">{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+                      <span className="hk-msg-av" aria-hidden="true">{c.client?.name ? name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() : c.phone.slice(-2)}</span>
                       <span className="hk-msg-main">
                         <span className="hk-msg-name">{name}{c.unread > 0 && <span className="hk-msg-n">{c.unread}</span>}</span>
                         <span className="hk-msg-prev">{needs ? "Te necesita · " : last?.direction === "out" ? "Ruby: " : ""}{(last?.body || "").replace(/\*/g, "").slice(0, 70)}</span>

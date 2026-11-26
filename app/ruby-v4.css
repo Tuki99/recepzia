@@ -1013,3 +1013,14 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .cf-actions > .ruby-btn-primary { grid-column: 1 / -1; }
   .cf-actions > .ruby-btn-primary ~ :last-child:nth-child(even) { grid-column: 1 / -1; }
 }
+
+@media (max-width: 1023px) {
+  /* Pestañas: si no caben, bajan a otra línea en vez de cortarse en el borde */
+  .ruby-subtabs, .st-nav { flex-wrap: wrap; overflow: visible; }
+  /* En la silla: quien está ocupado a lo ancho; los libres, en pares */
+  .hk-chairs-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; overflow: visible; }
+  .hk-chair { width: auto; }
+  .hk-chair.is-busy { grid-column: 1 / -1; }
+  .hk-chair.is-free { width: auto; padding: 10px 12px; }
+  .hk-chair.is-free:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
