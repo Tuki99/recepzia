@@ -46,7 +46,6 @@ export async function runReviewRequests(db: TenantDb, tenant: Tenant, now = new 
     take: 100,
   });
   const tpl = parseTemplates(tenant.templates || "{}").review;
-  const cooldownFrom = new Date(now.getTime() - REVIEW_COOLDOWN_DAYS * 86400_000);
   const askedNow = new Set<string>();
   let sent = 0;
 
@@ -57,7 +56,9 @@ export async function runReviewRequests(db: TenantDb, tenant: Tenant, now = new 
     if (claimed.count !== 1) continue;
     const c = b.client;
     if (c.blocked || askedNow.has(c.id)) continue;
-    if (c.lastReviewAskAt && c.lastReviewAskAt >= cooldownFrom) continue;
+    // Una sola petición de reseña por cliente: es plantilla de Marketing (la más cara)
+    // y a quien ya se le pidió no se le vuelve a insistir.
+    if (c.lastReviewAskAt) continue;
     askedNow.add(c.id);
     await db.client.updateMany({ where: { id: c.id }, data: { lastReviewAskAt: now } });
 

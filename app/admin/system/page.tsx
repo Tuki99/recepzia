@@ -70,6 +70,22 @@ export default async function SystemPage() {
   const pOut = Number(settingSync("ai.cost.outputPerMTok") || 0);
   const pCache = Number(settingSync("ai.cost.cachePerMTok") || 0);
   const pricing = pIn > 0 || pOut > 0;
+  // Plantillas de WhatsApp enviadas (las que cobra Meta): utilidad y marketing (reseñas).
+  // Tarifas de Meta para España en 2026 si no se han puesto otras en Ajustes.
+  const waUtility = Number(settingSync("wa.cost.utility") || 0.02);
+  const waMarketing = Number(settingSync("wa.cost.marketing") || 0.0707);
+  const sevenDaysAgo = new Date(Date.now() - 7 * 86400_000);
+  const tplSent = await prisma.waMessage.findMany({
+    where: { kind: "template", direction: "out", createdAt: { gte: sevenDaysAgo } },
+    select: { tenantId: true, meta: true },
+  });
+  const waByTenant = new Map<string, { utility: number; marketing: number }>();
+  for (const m of tplSent) {
+    const row = waByTenant.get(m.tenantId) ?? { utility: 0, marketing: 0 };
+    if (m.meta.includes('"review"')) row.marketing++;
+    else row.utility++;
+    waByTenant.set(m.tenantId, row);
+  }
   const usageRows = usage
     .map((u) => {
       const input = u._sum.inputTokens ?? 0;
@@ -82,6 +98,17 @@ export default async function SystemPage() {
         input, output, cache,
         cost: (input * pIn + output * pOut + cache * pCache) / 1_000_000,
       };
+    })
+    // Barberías que han enviado plantillas aunque Ruby no haya contestado nada
+    .concat(
+      [...waByTenant.keys()]
+        .filter((id) => !usage.some((u) => u.tenantId === id))
+        .map((id) => ({ tenantId: id, name: tenantNames.get(id) ?? id, runs: 0, input: 0, output: 0, cache: 0, cost: 0 })),
+    )
+    .map((u) => {
+      const wa = waByTenant.get(u.tenantId) ?? { utility: 0, marketing: 0 };
+      const waCost = wa.utility * waUtility + wa.marketing * waMarketing;
+      return { ...u, tpl: wa.utility + wa.marketing, waCost, total: u.cost + waCost };
     })
     .sort((a, b) => b.runs - a.runs);
 
@@ -144,20 +171,20 @@ export default async function SystemPage() {
       <section className="ruby-card">
         <div className="ruby-card-head">
           <div>
-            <h2 className="ruby-card-title">Uso de la IA · 7 días</h2>
+            <h2 className="ruby-card-title">Uso y coste por barbería · 7 días</h2>
             <p className="ruby-card-sub">
-              Respuestas de Ruby y tokens por barbería.
-              {pricing ? " Coste estimado con los precios de Ajustes." : " Pon el precio por millón de tokens en Ajustes para ver el coste."}
+              Respuestas de Ruby (IA) y plantillas de WhatsApp enviadas, que son las que cobra Meta.
+              {pricing ? " Coste estimado con los precios de Ajustes." : " Pon el precio por millón de tokens en Ajustes para ver el coste de la IA."}
             </p>
           </div>
         </div>
         {usageRows.length === 0 ? (
-          <p className="sy-empty">Sin uso de la IA esta semana.</p>
+          <p className="sy-empty">Sin uso de la IA ni plantillas enviadas esta semana.</p>
         ) : (
           <div className="ruby-table-wrap">
             <table className="ruby-table">
               <thead>
-                <tr><th>Barbería</th><th className="ruby-num-cell">Respuestas</th><th className="ruby-num-cell">Entrada</th><th className="ruby-num-cell">Caché</th><th className="ruby-num-cell">Salida</th>{pricing && <th className="ruby-num-cell">Coste</th>}</tr>
+                <tr><th>Barbería</th><th className="ruby-num-cell">Respuestas</th><th className="ruby-num-cell">Entrada</th><th className="ruby-num-cell">Caché</th><th className="ruby-num-cell">Salida</th>{pricing && <th className="ruby-num-cell">Coste IA</th>}<th className="ruby-num-cell">Plantillas WA</th><th className="ruby-num-cell">Coste WA</th><th className="ruby-num-cell">Total</th></tr>
               </thead>
               <tbody>
                 {usageRows.map((u) => (
@@ -168,6 +195,9 @@ export default async function SystemPage() {
                     <td className="ruby-num-cell ruby-num">{fmtK(u.cache)}</td>
                     <td className="ruby-num-cell ruby-num">{fmtK(u.output)}</td>
                     {pricing && <td className="ruby-num-cell ruby-num">{u.cost.toFixed(2)} $</td>}
+                    <td className="ruby-num-cell ruby-num">{u.tpl}</td>
+                    <td className="ruby-num-cell ruby-num">{u.waCost.toFixed(2)} $</td>
+                    <td className="ruby-num-cell ruby-num"><b>{u.total.toFixed(2)} $</b></td>
                   </tr>
                 ))}
               </tbody>

@@ -28,7 +28,7 @@ model Tenant {
   city          String   @default("")
   openingHours  String   @default("[]")
   slotStepMin   Int      @default(15)
-  reminderHours String   @default("[24,2]")
+  reminderHours String   @default("[24]")
   waitlistEnabled   Boolean @default(true)
   depositEnabled    Boolean @default(false)
   barberSeesRevenue Boolean @default(false)

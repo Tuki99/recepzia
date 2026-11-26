@@ -19,6 +19,8 @@ export const SETTING_ENV: Record<string, string> = {
   "ai.cost.inputPerMTok": "RUBY_AI_COST_INPUT",
   "ai.cost.outputPerMTok": "RUBY_AI_COST_OUTPUT",
   "ai.cost.cachePerMTok": "RUBY_AI_COST_CACHE",
+  "wa.cost.utility": "RUBY_WA_COST_UTILITY",
+  "wa.cost.marketing": "RUBY_WA_COST_MARKETING",
   "billing.trialDays": "RUBY_TRIAL_DAYS",
   "ai.key.anthropic": "ANTHROPIC_API_KEY",
   "ai.key.openai": "OPENAI_API_KEY",

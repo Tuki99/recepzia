@@ -27,6 +27,8 @@ async function buildSettings(): Promise<SettingView[]> {
     { key: "ai.cost.inputPerMTok", label: "Precio IA: entrada ($ por millón de tokens, para estimar el coste)", placeholder: "consulta la tarifa del modelo" },
     { key: "ai.cost.outputPerMTok", label: "Precio IA: salida ($ por millón de tokens)", placeholder: "consulta la tarifa del modelo" },
     { key: "ai.cost.cachePerMTok", label: "Precio IA: lectura de caché ($ por millón de tokens)", placeholder: "consulta la tarifa del modelo" },
+    { key: "wa.cost.utility", label: "Precio WhatsApp: plantilla de utilidad ($ por mensaje, España)", placeholder: "0.02 (tarifa de Meta, 2026)" },
+    { key: "wa.cost.marketing", label: "Precio WhatsApp: plantilla de marketing ($ por mensaje, España)", placeholder: "0.0707 (tarifa de Meta, 2026)" },
     { key: "ai.key.anthropic", label: "Clave Anthropic", secret: true },
     { key: "ai.key.openai", label: "Clave OpenAI", secret: true },
     { key: "smtp.host", label: "Servidor (host)", placeholder: "mail.privateemail.com" },

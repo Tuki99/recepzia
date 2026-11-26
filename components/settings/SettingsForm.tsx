@@ -198,7 +198,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
               </div>
               <div className="ruby-field">
                 <label>Recordatorios de cita (horas antes, separadas por coma)</label>
-                <input className="ruby-input" placeholder="24,2" value={s.reminderHours} onChange={(e) => set("reminderHours", e.target.value)} />
+                <input className="ruby-input" placeholder="24 (o 24,2 para dos avisos)" value={s.reminderHours} onChange={(e) => set("reminderHours", e.target.value)} />
               </div>
             </div>
           )}

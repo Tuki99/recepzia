@@ -52,14 +52,14 @@ describe("petición de reseña en Google", () => {
     expect(await runReviewRequests(tenantDb(t.id), t, NOW)).toBe(0);
   });
 
-  it("un cliente al que ya se le pidió hace poco no recibe otra", async () => {
+  it("a un cliente se le pide la reseña una sola vez, aunque pase mucho tiempo", async () => {
     const { t, client, book } = await setup();
     await prisma.client.update({ where: { id: client.id }, data: { lastReviewAskAt: new Date(NOW.getTime() - 10 * 86400000) } });
     await book(120);
     expect(await runReviewRequests(tenantDb(t.id), t, NOW)).toBe(0);
     await prisma.client.update({ where: { id: client.id }, data: { lastReviewAskAt: new Date(NOW.getTime() - (REVIEW_COOLDOWN_DAYS + 1) * 86400000) } });
     await book(110);
-    expect(await runReviewRequests(tenantDb(t.id), t, NOW)).toBe(1);
+    expect(await runReviewRequests(tenantDb(t.id), t, NOW)).toBe(0);
   });
 
   it("dos citas del mismo cliente el mismo día: un solo mensaje", async () => {

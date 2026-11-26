@@ -82,7 +82,7 @@ export async function createTenantFull(input: NewTenantInput): Promise<NewTenant
         plan: "ruby",
         mrrCents: 4900,
         waVerifyToken: "ruby-verify-" + crypto.randomBytes(8).toString("hex"),
-        reminderHours: "[24,2]",
+        reminderHours: "[24]",
       },
     });
 
