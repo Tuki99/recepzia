@@ -887,3 +887,4 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .st-tab-d { display: block; font-size: 12px; font-weight: 500; color: #67778A; white-space: normal; }
   .st-tab.is-active .st-tab-d { color: #C6D4E2; }
 }
+@media (max-width: 767px) { .st-savebar:not(.is-dirty):not(.is-saved) { display: none !important; } }

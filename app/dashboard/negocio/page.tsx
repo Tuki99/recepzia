@@ -86,7 +86,7 @@ export default async function NegocioPage() {
           <span className="hk-kpi-l">Facturado</span>
           <span className="hk-kpi-v ruby-num">{eur(doneCents)} €</span>
           <span className={`hk-kpi-d ${revDelta != null && revDelta > 0 ? "is-up" : revDelta != null && revDelta < 0 ? "is-down" : ""}`}>
-            {revDelta == null ? `${done.length} servicios hechos` : `${revDelta > 0 ? "+" : ""}${revDelta} % vs. ${lastMonthName} · ${done.length} servicios`}
+            {revDelta == null ? `${done.length} servicios hechos` : (Math.abs(revDelta) <= 200 ? `${revDelta > 0 ? "+" : ""}${revDelta} % vs. ${lastMonthName}` : `${eur(lastCents)} € en ${lastMonthName}`) + ` · ${done.length} servicios`}
           </span>
         </div>
         <div className="hk-kpi is-gold" role="listitem">

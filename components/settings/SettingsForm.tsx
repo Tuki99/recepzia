@@ -331,7 +331,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
         {cuenta}
       </div>
 
-      <div className={`ruby-settings-savebar st-savebar ${dirty ? "is-dirty" : ""}`} style={{ display: tab === "telegram" || tab === "cuenta" ? "none" : undefined }}>
+      <div className={`ruby-settings-savebar st-savebar ${dirty ? "is-dirty" : ""} ${saved ? "is-saved" : ""}`} style={{ display: tab === "telegram" || tab === "cuenta" ? "none" : undefined }}>
         <span className="st-save-msg" role="status">
           {saved ? (
             <span className="st-save-ok"><Icon name="check" size={14} stroke={2.4} /> Guardado</span>
