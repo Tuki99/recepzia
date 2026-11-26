@@ -1024,3 +1024,5 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .hk-chair.is-free { width: auto; padding: 10px 12px; }
   .hk-chair.is-free:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+/* Nueva cita: barra de reservar opaca y separada del contenido */
+.nb-footer { background: var(--bg-0); border-top: 1px solid #DCCBA8; box-shadow: 0 -8px 16px -10px rgba(22, 50, 79, .25); padding-top: 10px; }
