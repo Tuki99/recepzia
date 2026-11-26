@@ -993,3 +993,8 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .ruby-day-free-t { font-size: 10px; }
   .ruby-day-free-cta { display: none; }
 }
+@media (max-width: 1023px) {
+  .cl-kpis .cl-kpi.is-on, .cl-kpis .cl-kpi.is-on:not(.is-gold) { background: var(--ink-800); border-color: var(--ink-800); box-shadow: none; }
+  .cl-kpis .cl-kpi.is-on .hk-kpi-l, .cl-kpis .cl-kpi.is-on .hk-kpi-v { color: #FBF6EC; }
+  .ag-chips { flex-wrap: wrap; overflow: visible; }
+}
