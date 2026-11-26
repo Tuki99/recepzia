@@ -1,62 +1,117 @@
 import { requireRoleInTenant } from "@/lib/ctx";
-import { PageHead, Avatar, Icon, EmptyState } from "@/components/ui";
+import { PageHead, Avatar, EmptyState } from "@/components/ui";
 import { ToggleServiceButton, NewServiceForm } from "@/components/services/ServiceControls";
+import ServiceEditor from "@/components/services/ServiceEditor";
 import { eur } from "@/lib/constants";
 import { operationalColor } from "@/lib/brand";
 
+/**
+ * Servicios (v5): cifras del mes arriba y una fila por servicio con precio y
+ * duración editables en el sitio, lo que ha rendido este mes y quién lo hace.
+ */
 export default async function ServicesPage() {
   const { db } = await requireRoleInTenant("owner");
-  const services = await db.service.findMany({
-    include: { barbers: { include: { barber: true } } },
-    orderBy: { sortOrder: "asc" },
-  });
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const [services, monthRows] = await Promise.all([
+    db.service.findMany({
+      include: { barbers: { include: { barber: true } } },
+      orderBy: [{ active: "desc" }, { sortOrder: "asc" }],
+    }),
+    db.booking.groupBy({
+      by: ["serviceId"],
+      where: { status: "completed", startAt: { gte: monthStart, lt: now } },
+      _count: { _all: true },
+      _sum: { priceCents: true },
+    }),
+  ]);
+
+  const month = new Map(monthRows.map((r) => [r.serviceId, { n: r._count._all, cents: r._sum.priceCents ?? 0 }]));
+  const active = services.filter((s) => s.active);
+  const totalN = monthRows.reduce((s, r) => s + r._count._all, 0);
+  const totalCents = monthRows.reduce((s, r) => s + (r._sum.priceCents ?? 0), 0);
+  const top = [...services].sort((a, z) => (month.get(z.id)?.n ?? 0) - (month.get(a.id)?.n ?? 0))[0];
+  const topN = top ? month.get(top.id)?.n ?? 0 : 0;
+  const maxCents = Math.max(1, ...monthRows.map((r) => r._sum.priceCents ?? 0));
 
   return (
-    <div className="ruby-screen">
+    <div className="ruby-screen sv">
       <PageHead
         eyebrow="Gestión"
         title="Servicios"
-        sub={`${services.filter((s) => s.active).length} activos de ${services.length}`}
+        sub="Lo que ofreces y lo que Ruby puede reservar. Cambia el precio o la duración y pulsa Guardar."
         actions={<NewServiceForm />}
       />
 
-      {services.length === 0 && (
+      {services.length > 0 && (
+        <div className="hk-kpis" role="list">
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Servicios activos</span>
+            <span className="hk-kpi-v ruby-num">{active.length}</span>
+            <span className="hk-kpi-d">{services.length - active.length ? `${services.length - active.length} desactivados` : "todos activos"}</span>
+          </div>
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Ticket medio</span>
+            <span className="hk-kpi-v ruby-num">{totalN ? `${eur(Math.round(totalCents / totalN))} €` : "—"}</span>
+            <span className="hk-kpi-d">{totalN} servicios hechos este mes</span>
+          </div>
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">El más pedido</span>
+            <span className="hk-kpi-v cf-kpi-text">{topN ? top.name : "—"}</span>
+            <span className="hk-kpi-d">{topN ? `${topN} veces este mes` : "aún sin servicios hechos"}</span>
+          </div>
+        </div>
+      )}
+
+      {services.length === 0 ? (
         <div className="ruby-card">
           <EmptyState image={null} icon="scissors" title="Aún no hay servicios">
             Crea el primero (corte, barba, tinte…) para que Ruby pueda ofrecerlo y agendar por WhatsApp.
           </EmptyState>
         </div>
-      )}
-      <div className="ruby-grid ruby-grid-3 ruby-stagger">
-        {services.map((s) => (
-          <div key={s.id} className="ruby-card" style={{ opacity: s.active ? 1 : 0.55 }}>
-            <div className="ruby-card-head">
-              <div className="ruby-card-head-side">
-                <div style={{ width: 12, height: 44, borderRadius: 6, background: operationalColor(s.color) }} />
-                <div>
-                  <h3 className="ruby-card-title" style={{ fontSize: 19 }}>{s.name}</h3>
-                  <p className="ruby-card-sub">{s.category}</p>
-                </div>
-              </div>
-              <ToggleServiceButton id={s.id} active={s.active} />
-            </div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 14, margin: "8px 0 14px" }}>
-              <span style={{ fontFamily: "var(--font-display)", fontSize: 34, color: "var(--gold-text)" }}>€{eur(s.priceCents)}</span>
-              <span className="ruby-badge ruby-badge-muted"><Icon name="clock" size={12} /> {s.durationMin} min</span>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
-              <span style={{ fontSize: 11, color: "var(--fg-2)", textTransform: "uppercase", letterSpacing: "0.08em" }}>Lo hacen</span>
-              <div style={{ display: "flex", marginLeft: 4 }}>
-                {s.barbers.slice(0, 5).map((bs, i) => (
-                  <div key={bs.barberId} style={{ marginLeft: i ? -8 : 0 }}>
-                    <Avatar name={bs.barber.name} hue={bs.barber.hue} size={26} />
-                  </div>
-                ))}
-              </div>
-            </div>
+      ) : (
+        <section className="hk-card sv-list" aria-label="Servicios">
+          <div className="sv-row sv-row-head" aria-hidden="true">
+            <span>Servicio</span>
+            <span>Precio y duración</span>
+            <span>Este mes</span>
+            <span>Lo hacen</span>
+            <span>Activo</span>
           </div>
-        ))}
-      </div>
+          {services.map((s) => {
+            const m = month.get(s.id) ?? { n: 0, cents: 0 };
+            return (
+              <div key={s.id} className={`sv-row ${s.active ? "" : "is-off"}`}>
+                <span className="sv-name">
+                  <i style={{ background: operationalColor(s.color) }} />
+                  <span>
+                    <b>{s.name}</b>
+                    <small>{s.category}{s.active ? "" : " · desactivado: Ruby no lo ofrece"}</small>
+                  </span>
+                </span>
+                <ServiceEditor id={s.id} name={s.name} priceCents={s.priceCents} durationMin={s.durationMin} />
+                <span className="sv-month">
+                  <b className="ruby-num">{eur(m.cents)} €</b>
+                  <small>{m.n} {m.n === 1 ? "vez" : "veces"}</small>
+                  <span className="sv-month-bar"><i style={{ width: `${(m.cents / maxCents) * 100}%` }} /></span>
+                </span>
+                <span className="sv-who">
+                  {s.barbers.length === 0 ? (
+                    <small className="sv-warn">Nadie lo tiene asignado</small>
+                  ) : (
+                    s.barbers.slice(0, 5).map((bs, i) => (
+                      <span key={bs.barberId} style={{ marginLeft: i ? -8 : 0 }} title={bs.barber.name}>
+                        <Avatar name={bs.barber.name} hue={bs.barber.hue} size={28} />
+                      </span>
+                    ))
+                  )}
+                </span>
+                <span className="sv-toggle"><ToggleServiceButton id={s.id} active={s.active} /></span>
+              </div>
+            );
+          })}
+        </section>
+      )}
     </div>
   );
 }

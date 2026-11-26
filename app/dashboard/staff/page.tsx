@@ -37,7 +37,9 @@ export default async function StaffPage() {
   const monthOf = (id: string) => monthCounts.find((m) => m.barberId === id)?._count || 0;
   const serviceOptions = services.map((s) => ({ id: s.id, name: s.name }));
   const withAccess = barbers.filter((barber) => !!barber.user).length;
-  const withoutSchedule = barbers.filter((barber) => barber.schedules.length === 0).length;
+  const withoutSchedule = barbers.filter((barber) => barber.active && barber.schedules.length === 0).length;
+  const activeCount = barbers.filter((b) => b.active).length;
+  const teamMonth = monthCounts.reduce((s, m) => s + m._count, 0);
 
   return (
     <div className="ruby-screen">
@@ -49,10 +51,32 @@ export default async function StaffPage() {
       />
 
       {barbers.length > 0 && (
-        <div className="ruby-staff-overview" aria-label="Resumen del equipo">
-          <span><b>{barbers.length}</b> profesionales</span>
-          <span><b>{withAccess}</b> con acceso al panel</span>
-          <span><b>{withoutSchedule}</b> sin horario configurado</span>
+        <div className="hk-kpis" role="list" aria-label="Resumen del equipo">
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">En activo</span>
+            <span className="hk-kpi-v ruby-num">{activeCount}</span>
+            <span className="hk-kpi-d">{barbers.length - activeCount ? `${barbers.length - activeCount} de baja` : `de ${barbers.length} ${v.staffPlural.toLowerCase()}`}</span>
+          </div>
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Citas este mes</span>
+            <span className="hk-kpi-v ruby-num">{teamMonth}</span>
+            <span className="hk-kpi-d">confirmadas o hechas</span>
+          </div>
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Con acceso al panel</span>
+            <span className="hk-kpi-v ruby-num">{withAccess}</span>
+            <span className="hk-kpi-d">{barbers.length - withAccess ? `${barbers.length - withAccess} sin usuario` : "todos pueden entrar"}</span>
+          </div>
+          <div className={`hk-kpi ${withoutSchedule ? "is-gold" : ""}`} role="listitem">
+            <span className="hk-kpi-l">Sin horario</span>
+            <span className="hk-kpi-v ruby-num">{withoutSchedule}</span>
+            <span className="hk-kpi-d">{withoutSchedule ? "Ruby no puede darles citas" : "todos con horario"}</span>
+          </div>
+          <div className="hk-kpi" role="listitem">
+            <span className="hk-kpi-l">Libranzas próximas</span>
+            <span className="hk-kpi-v ruby-num">{exceptions.length}</span>
+            <span className="hk-kpi-d">{exceptions[0] ? `la primera, ${fmtDateShort(exceptions[0].date)}` : "ninguna apuntada"}</span>
+          </div>
         </div>
       )}
 

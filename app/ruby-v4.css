@@ -916,3 +916,38 @@ body { background: var(--bg-0); font-size: var(--fs-base); }
   .bk-grid { grid-template-columns: minmax(0, 1fr) 400px; }
   .bk-side { position: sticky; top: 84px; }
 }
+
+/* ---------- Equipo y Servicios (v5) ---------- */
+.sv-list { padding: 6px 16px; }
+.sv-row { display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(250px, 1.4fr) minmax(130px, 1fr) 140px 60px; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid #EDE2CC; }
+.sv-row:first-child, .sv-row-head + .sv-row { border-top: 0; }
+.sv-row-head { padding: 8px 0; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #8C6B22; border-bottom: 1px solid #EDE2CC; }
+.sv-row.is-off { opacity: .6; }
+.sv-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sv-name i { width: 6px; height: 40px; border-radius: 6px; flex: none; }
+.sv-name > span { display: flex; flex-direction: column; min-width: 0; }
+.sv-name b { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--ink-800); }
+.sv-name small, .sv-month small { font-size: 12px; color: #67778A; }
+.sv-edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.sv-field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 700; color: #67778A; }
+.sv-input-wrap { position: relative; display: inline-flex; align-items: center; }
+.sv-input { width: 104px; min-height: 40px; padding-right: 38px; font-weight: 700; }
+.sv-unit { position: absolute; right: 10px; font-size: 12px; font-weight: 700; color: #67778A; pointer-events: none; }
+.sv-actions { display: inline-flex; gap: 6px; }
+.sv-month { display: flex; flex-direction: column; gap: 2px; }
+.sv-month b { font-size: 15px; color: var(--ink-800); }
+.sv-month-bar { display: block; height: 6px; margin-top: 4px; border-radius: 99px; background: #EDE2CC; overflow: hidden; }
+.sv-month-bar i { display: block; height: 100%; border-radius: 99px; background: #2C547E; }
+.sv-who { display: flex; align-items: center; }
+.sv-warn { font-size: 12px; font-weight: 700; color: #8A5A00; }
+.sv-toggle { justify-self: end; }
+@media (max-width: 1023px) {
+  .sv-row-head { display: none; }
+  .sv-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name toggle" "edit edit" "month who"; gap: 10px 12px; }
+  .sv-name { grid-area: name; }
+  .sv-toggle { grid-area: toggle; }
+  .sv-edit { grid-area: edit; }
+  .sv-month { grid-area: month; }
+  .sv-who { grid-area: who; justify-self: end; }
+  .sv-input { width: 112px; min-height: 44px; }
+}
