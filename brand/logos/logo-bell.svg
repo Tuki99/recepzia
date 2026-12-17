@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" role="img" aria-labelledby="title">
+  <title id="title">Recepzia — campana de recepción</title>
+  <!-- Pomo + cuello (navy) -->
+  <rect x="100" y="26" width="40" height="18" rx="9" fill="#16324F"/>
+  <rect x="115" y="42" width="10" height="16" rx="5" fill="#16324F"/>
+  <!-- Cúpula (oro/latón) -->
+  <path d="M58 122 A62 62 0 0 1 182 122" fill="none" stroke="#E3B23E" stroke-width="14" stroke-linecap="round"/>
+  <!-- Base (navy, pill hueca) -->
+  <rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="#16324F" stroke-width="12"/>
+</svg>

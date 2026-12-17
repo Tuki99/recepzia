@@ -1,0 +1,18 @@
+/* Generado desde brand/tokens.json: no editar a mano. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-var.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --navy: #16324F;
+  --tinta: #0F2233;
+  --navy-mid: #2C5378;
+  --oro: #E3B23E;
+  --oro-deep: #C8922A;
+  --crema: #F5EDDD;
+  --crema-hi: #FCF8F0;
+  --crema-2: #ECE1CB;
+  --humo: #5A6674;
+  --lino: #D9D2C4;
+  --blanco: #FFFFFF;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-body: "Hanken Grotesk", sans-serif;
+}
