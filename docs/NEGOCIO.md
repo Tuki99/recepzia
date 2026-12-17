@@ -39,7 +39,9 @@ Prospectos: unos 350 leads en `Admin → Leads` (datos fuera de git, en `~/recep
 
 Booksy (34,99 €/mes + comisiones de marketplace), Treatwell (25 % por cliente nuevo y 12 meses de permanencia), Fresha (19,95 €/mes; recepcionista IA desde 28,95 €), Bewe, Koibox; en clínicas, Doctoralia y Clinic Cloud. Detalle y fuentes en `PRECIOS-COMPETENCIA.md`.
 
-**Por dónde se diferencia** (a validar con clientes): IA en el WhatsApp del propio negocio, sin marketplace ni comisión por cliente, y recuperación automática de huecos.
+**Competidor nuevo y directo: Meta Business Agent** (desde jun-2026). Es el agente de Meta que responde a los clientes de un negocio en WhatsApp, Instagram y Messenger: gratis hasta cierto uso en la app WhatsApp Business y ≈4-5 céntimos por mensaje por API. Disponibilidad en España POR CONFIRMAR. Muse, el agente personal de Meta, es otra cosa: un asistente para el propio usuario (ver `docs/CAPTACION.md`).
+
+**Por dónde se diferencia** (a validar con clientes). «Contestar WhatsApp con IA» ya no basta: IA en el WhatsApp del propio negocio, sin marketplace ni comisión por cliente, y recuperación automática de huecos.
 
 ## Objetivos
 
