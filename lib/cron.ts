@@ -28,8 +28,9 @@ async function runReminderField(db: TenantDb, tenant: Tenant, field: "reminded24
   const dueBy = new Date(now.getTime() + hours * 3600000);
   const where =
     field === "reminded24"
-      ? { status: { in: [...OCCUPYING] }, startAt: { gt: now, lte: dueBy }, reminded24: false }
-      : { status: { in: [...OCCUPYING] }, startAt: { gt: now, lte: dueBy }, reminded2: false };
+      ? { status: { in: [...OCCUPYING] }, startAt: { gt: now, lte: dueBy }, reminded24: false, client: { waOptOutAt: null } }
+      : { status: { in: [...OCCUPYING] }, startAt: { gt: now, lte: dueBy }, reminded2: false, client: { waOptOutAt: null } };
+  // client.waOptOutAt: quien escribió BAJA no recibe recordatorios.
 
   const bookings = await db.booking.findMany({ where, include: { client: true, barber: true, service: true } });
 

@@ -29,6 +29,7 @@ prisma/dev.db-journal
 *.tgz
 *.tar.gz
 *.sql
+!prisma/changes/*.sql
 # ...pero SÍ versionar los constraints que Prisma no modela (se aplican en el arranque)
 !prisma/constraints.sql
 

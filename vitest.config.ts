@@ -32,6 +32,9 @@ export default defineConfig({
       DATABASE_URL: TEST_DB,
       RUBY_TEST_DATABASE_URL: TEST_DB,
       NODE_ENV: "test",
+      // El aviso de IA del primer mensaje se prueba en bot-ai-notice.test.ts;
+      // apagado en el resto para no reescribir sus aserciones de texto.
+      BOT_AI_NOTICE: "off",
     },
     fileParallelism: false,
   },

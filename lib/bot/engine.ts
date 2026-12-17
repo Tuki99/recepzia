@@ -1,5 +1,5 @@
 import "server-only";
-import { greetingFor, isBotOpen, closedMessageFor, canCancelBooking } from "../receptionist";
+import { greetingFor, isBotOpen, closedMessageFor, canCancelBooking, aiNoticeFor } from "../receptionist";
 import { verticalOf } from "../vertical";
 import { tenantDb, type TenantDb } from "../tenant-db";
 import { getTenant } from "../tenant";
@@ -8,7 +8,7 @@ import { availableSlots } from "../booking/slots";
 import { createBookingSafe } from "../booking/create";
 import { acceptWaitlistOffer, recoverGapForBooking, expireStaleOffers, addToWaitlist } from "../waitlist";
 import { logAudit } from "../audit";
-import { detectIntent, detectIntentRules, isOfferAcceptance, cleanClientName, type Intent } from "./nlu";
+import { detectIntent, detectIntentRules, isOfferAcceptance, cleanClientName, detectOptOut, type Intent } from "./nlu";
 import { tryAgentTurn, botProviderEnabled } from "./agent";
 
 // Re-export: tests y otros módulos la importaban de aquí antes de moverla a nlu.ts.
@@ -73,7 +73,29 @@ export async function handleIncomingMessage(
   // fallo y continúa, en vez de propagarlo — a diferencia de cron.ts o
   // waitlist.ts, que SÍ llaman a sendWa directamente (sin pasar por say) y
   // SÍ necesitan la excepción real para poder revertir su propio estado.
+  // Aviso de IA (Reglamento de IA, art. 50): va delante de la PRIMERA respuesta
+  // del bot en cada conversación, sea cual sea (saludo, cerrado, agente…). El
+  // CAS sobre aiNoticeAt garantiza que se manda una sola vez aunque lleguen
+  // dos mensajes a la vez. BOT_AI_NOTICE=off lo desactiva (solo para los tests
+  // que comprueban textos exactos).
+  let noticeChecked = !!conv.aiNoticeAt || process.env.BOT_AI_NOTICE === "off";
+  const sendRaw = async (msg: string) => {
+    try {
+      await sendWa(tenantId, phone, msg, { clientId: client?.id });
+    } catch (e) {
+      console.error(`bot: fallo enviando WhatsApp a ${phone} (tenant ${tenantId})`, e);
+    }
+    replies.push(msg);
+  };
   const say: Say = async (msg) => {
+    if (!noticeChecked) {
+      noticeChecked = true;
+      const claimed = await db.waConversation.updateMany({ where: { id: conv.id, aiNoticeAt: null }, data: { aiNoticeAt: new Date() } });
+      if (claimed.count === 1) {
+        const t = await getTenant(tenantId);
+        await sendRaw(aiNoticeFor({ name: t?.name || "el negocio", botName: t?.botName || "Ruby" }));
+      }
+    }
     try {
       await sendWa(tenantId, phone, msg, { clientId: client?.id });
     } catch (e) {
@@ -88,6 +110,20 @@ export async function handleIncomingMessage(
   // el bot no responde — la despedida ya se le envió al bloquearlo, y el
   // dueño puede desbloquearlo desde su ficha.
   if (client?.blocked) return { replies: [] };
+
+  // BAJA / ALTA de recordatorios y reseñas: antes que el horario y que el
+  // agente, para que funcione siempre y sin gastar IA.
+  const opt = detectOptOut(text);
+  if (opt) {
+    if (client) {
+      await db.client.updateMany({ where: { id: client.id }, data: { waOptOutAt: opt === "out" ? new Date() : null } });
+      await logAudit({ tenantId, actor: "bot", action: opt === "out" ? "client.optout" : "client.optin", entity: "client", entityId: client.id, summary: opt === "out" ? "Baja de recordatorios por WhatsApp" : "Alta de recordatorios por WhatsApp" });
+    }
+    await say(opt === "out"
+      ? "Hecho ✅ No te enviaremos más recordatorios ni mensajes automáticos. Si quieres volver a recibirlos, escribe *ALTA*. Puedes seguir escribiéndonos cuando quieras."
+      : "Hecho ✅ Volverás a recibir los recordatorios de tus citas. Escribe *BAJA* si cambias de idea.");
+    return { replies };
+  }
 
   // Horario de atención de la recepcionista (A3): fuera de horario responde
   // el mensaje de cerrado — una vez cada 2h por conversación, sin spamear.

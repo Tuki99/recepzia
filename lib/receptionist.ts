@@ -61,6 +61,24 @@ export function greetingFor(tenant: Pick<ReceptionistTenant, "name" | "botName" 
   return `${hi} Soy *${tenant.botName || "Ruby"}*, la recepcionista de ${tenant.name}. Puedo ayudarte a:\n\n1️⃣ Reservar una cita\n2️⃣ Ver tus citas\n3️⃣ Cancelar o cambiar\n4️⃣ Horario y precios\n\nDime qué necesitas o escríbeme directamente (ej. "quiero un corte el viernes").`;
 }
 
+/** Página de privacidad a la que remite el aviso. POR CONFIRMAR: una por negocio. */
+export const PRIVACY_URL = "https://recepzia.com/privacidad";
+
+/**
+ * Aviso del primer contacto (Reglamento de IA, art. 50, y RGPD, art. 13): que es
+ * una IA, quién trata los datos, cómo hablar con una persona y cómo darse de
+ * baja. Texto de `docs/legal/AVISO-IA-Y-PRIVACIDAD.md`, pendiente de asesor.
+ * No empieza por "Soy …" para no confundirse con el saludo.
+ */
+export function aiNoticeFor(tenant: Pick<ReceptionistTenant, "name" | "botName">): string {
+  const bot = tenant.botName || "Ruby";
+  return (
+    `ℹ️ Te atiende *${bot}*, el asistente virtual con inteligencia artificial de ${tenant.name}.\n` +
+    `Tus datos (nombre, teléfono y mensajes) los trata ${tenant.name} para gestionar tus citas, con la ayuda de Recepzia (Soluciones Internet S.L.). Más info y tus derechos: ${PRIVACY_URL}\n` +
+    `Escribe *PERSONA* para hablar con alguien del equipo o *BAJA* si no quieres recordatorios.`
+  );
+}
+
 /** Mensaje de cerrado: el del dueño o uno digno por defecto. */
 export function closedMessageFor(tenant: Pick<ReceptionistTenant, "name" | "botName" | "botClosedMessage">): string {
   if (tenant.botClosedMessage.trim()) return tenant.botClosedMessage.trim();

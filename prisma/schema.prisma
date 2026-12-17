@@ -270,6 +270,7 @@ model Client {
   preferredBarberId String?
   lastVisitAt       DateTime?
   lastReviewAskAt   DateTime?
+  waOptOutAt        DateTime? // escribió BAJA: sin recordatorios ni peticiones de reseña
   createdAt         DateTime @default(now())
 
   bookings      Booking[]
@@ -353,6 +354,7 @@ model WaConversation {
   state         String   @default("IDLE")
   context       String   @default("{}")
   botPaused     Boolean  @default(false)
+  aiNoticeAt    DateTime? // cuándo se le avisó de que habla con una IA (Reglamento de IA, art. 50)
   unread        Int      @default(0)
   lastMessageAt DateTime @default(now())
   createdAt     DateTime @default(now())

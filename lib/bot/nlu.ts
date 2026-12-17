@@ -73,6 +73,20 @@ export function isOfferAcceptance(text: string): boolean {
 }
 
 /**
+ * Baja / alta de los mensajes automáticos (recordatorios y reseñas). Se mira
+ * ANTES que el resto de intenciones: "no quiero recordatorios" contiene
+ * "quiero" y las reglas generales lo tomarían por una reserva.
+ */
+export function detectOptOut(text: string): "out" | "in" | null {
+  const t = strip(text);
+  if (!t) return null;
+  if (/^(baja|stop|darme de baja|dame de baja)$/.test(t)) return "out";
+  if (/\b(darme de baja|no (quiero|me mandes|me envies) (mas )?(recordatorios|avisos|mensajes))\b/.test(t)) return "out";
+  if (/^(alta|darme de alta|quiero recordatorios)$/.test(t)) return "in";
+  return null;
+}
+
+/**
  * Extrae un nombre razonable de la respuesta a "¿a nombre de quién?". El caso
  * real que lo motivó: "A nombre de Alberto, el martes a las 17:00" quedó
  * guardado ENTERO como nombre del cliente. Devuelve null si no parece un nombre

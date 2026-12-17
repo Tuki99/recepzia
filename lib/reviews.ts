@@ -55,7 +55,7 @@ export async function runReviewRequests(db: TenantDb, tenant: Tenant, now = new 
     const claimed = await db.booking.updateMany({ where: { id: b.id, reviewRequested: false }, data: { reviewRequested: true } });
     if (claimed.count !== 1) continue;
     const c = b.client;
-    if (c.blocked || askedNow.has(c.id)) continue;
+    if (c.blocked || c.waOptOutAt || askedNow.has(c.id)) continue;
     // Una sola petición de reseña por cliente: es plantilla de Marketing (la más cara)
     // y a quien ya se le pidió no se le vuelve a insistir.
     if (c.lastReviewAskAt) continue;
