@@ -34,7 +34,7 @@ Preparada el 17-dic-2026. Objetivo: cambiar **todos** los secretos que han estad
 2. Alberto genera la clave nueva de Anthropic y la contraseña de SMTP y las pega donde se le indique (KeePass + chat o archivo temporal, según se decida).
 3. Claude genera `POSTGRES_PASSWORD`, `AUTH_SECRET`, `CRON_SECRET` y `ENCRYPTION_KEY` nuevos directamente en el servidor (sin mostrarlos).
 4. `ALTER USER ruby PASSWORD …` en Postgres y nuevo `.env.production` (sin `WA_*`).
-5. Volver a cifrar los secretos de BD con la clave nueva (script probado antes en una copia).
+5. Volver a cifrar los secretos de BD con la clave nueva: `scripts/rotate-encryption-key.ts`. Simula por defecto y escribe con `--apply`. Va todo o nada y es idempotente. Se probó el 17-dic con una copia real: 7 valores recifrados y 7 que descifran con la clave nueva. La BD de producción no está publicada en el host, así que el script se ejecuta en un contenedor `node:22` unido a la red de compose (POR CONFIRMAR el nombre de la red con `docker network ls`), con el código de `~/ruby-dev` y `ENCRYPTION_KEY_OLD` y `ENCRYPTION_KEY_NEW` como variables de entorno.
 6. Reiniciar `web` (`docker compose -f docker-compose.host.yml up -d web`) y actualizar `~/.ruby-cron-secret`.
 7. Comprobar: `/api/health`, siguiente cron, `/admin/system`, prueba de email y de Telegram.
 8. Revocar lo viejo (Anthropic, Telegram) y **borrar** los 5 `.env.production.bak*` y `.env`.
