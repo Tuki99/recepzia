@@ -1,13 +1,13 @@
 # Recepzia
 
-> Recepcionista virtual con IA para negocios de citas en España. Atiende WhatsApp y chat web 24/7, agenda citas y recupera los huecos cancelados ofreciéndolos a la lista de espera por afinidad. Producto de Soluciones Internet S.L. (Zaragoza, España).
+> Recepcionista virtual con IA para negocios de citas en España. Atiende WhatsApp con un asistente de IA que avisa de que lo es, agenda citas y ofrece los huecos cancelados a la lista de espera. Producto de Soluciones Internet S.L. (Zaragoza, España).
 
 Datos clave (verificados por el propio sitio):
 
-- Qué es: una recepción automatizada con IA que contesta, agenda, confirma y recuerda citas, y deriva a una persona los casos delicados.
+- Qué es: una recepción automatizada con IA que contesta, agenda y confirma citas, y deriva a una persona los casos delicados.
 - Función diferencial: cuando un cliente cancela, reofrece el hueco a la lista de espera según servicio, profesional y disponibilidad de cada cliente ("rescate por afinidad").
-- Precios (públicos, +IVA, sin permanencia): plan Ruby 49 €/mes (WhatsApp y chat web, agenda incluida) · plan Ruby Pro 79 €/mes (llamadas 24/7, próximamente) · puesta en marcha única desde 199 € (249 € con migración de datos).
-- Sectores: en producción para barberías; clínicas dentales y fisioterapia anunciadas como "muy pronto". No afirmar otros sectores como operativos.
+- Precios: por decidir. Ruby Pro (llamadas) llegará más adelante, sin precio todavía.
+- Sectores: disponible para barberías; clínicas dentales, fisioterapia y otros sectores en lista de espera. No afirmar otros sectores como operativos.
 - Contacto: hola@recepzia.com · +34 611 43 91 61 · https://recepzia.com/contacto
 - Empresa: Soluciones Internet S.L. (Solunet), CIF B50736222, La Puebla de Alfindén (Zaragoza), España.
 - "RecepcIA" (recepcia.app / recepcia.health) es una empresa distinta con nombre parecido.
@@ -17,7 +17,7 @@ Datos clave (verificados por el propio sitio):
 - [Inicio](https://recepzia.com/): qué hace Recepzia y cómo funciona una reserva de principio a fin.
 - [Qué es una recepcionista virtual](https://recepzia.com/recepcionista-virtual): definición, comparación persona en remoto vs IA, precios y casos de uso.
 - [Precios](https://recepzia.com/precios): catálogo completo y condiciones.
-- [Barbería](https://recepzia.com/barberia): el sector donde Recepzia está en producción.
+- [Barbería](https://recepzia.com/barberia): el sector donde Recepzia está disponible.
 - [Recepzia vs RecepcIA](https://recepzia.com/recepzia-vs-recepcia): comparativa honesta entre ambas empresas.
 - [Preguntas frecuentes](https://recepzia.com/faq)
 

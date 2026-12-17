@@ -1,0 +1,92 @@
+/*
+  Recepzia · capa de marca común a todas las páginas (rediseño 2026-12).
+  Se carga después de /_astro/*.css, así que solo corrige y unifica: no duplica la maqueta.
+
+  Fuente única de colores y tipografías: ~/recepzia/brand/tokens.json
+  (tokens.css se genera con brand/generar-css.mjs). Los valores de abajo son
+  una copia de esos tokens; si cambian allí, se copian aquí.
+
+  Regla de contraste: el oro (#E3B23E) y el oro-deep (#C8922A) no llegan a 3:1
+  sobre crema. El oro se usa solo como subrayado, filete, borde o relleno con
+  texto navy encima, o como color de texto sobre navy.
+*/
+:root {
+  --navy: #16324F;
+  --tinta: #0F2233;
+  --navy-mid: #2C5378;
+  --oro: #E3B23E;
+  --oro-deep: #C8922A;
+  --crema: #F5EDDD;
+  --crema-hi: #FCF8F0;
+  --crema-2: #ECE1CB;
+  --humo: #5A6674;
+  --lino: #D9D2C4;
+  --blanco: #FFFFFF;
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* 1. Punto final de los titulares: navy sobre crema; oro solo sobre fondo navy. */
+.dot { color: var(--navy); }
+.site-footer .dot, .setup .dot { color: var(--oro); }
+
+/* 2. Textos en oro-deep sobre crema → navy-mid con subrayado de oro. */
+.more,
+.face.alive em,
+.m-links a[aria-current="page"],
+.channels a:hover {
+  /* !important: las reglas de Astro llevan atributos data-astro-cid y ganan en especificidad. */
+  color: var(--navy-mid) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--oro);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.face.alive em { color: var(--navy) !important; font-weight: 700; }
+
+/* 3. Indicadores que transmiten estado (desplegable de la FAQ, marcas de lista
+      de los planes): necesitan 3:1 → navy-mid. */
+.chev { border-right-color: var(--navy-mid) !important; border-bottom-color: var(--navy-mid) !important; }
+.plan li::before { border-left-color: var(--navy-mid) !important; border-bottom-color: var(--navy-mid) !important; }
+
+/* 4. Pie: enlaces en hover sobre navy pueden ir en oro (contraste > 6:1). */
+.site-footer a:hover { color: var(--oro); }
+
+/* 5. Marcas de borrador: lo que decide Alberto o falta por comprobar.
+      Se ven a propósito; se quitan al cerrar cada decisión. */
+mark.rz-pendiente {
+  background: var(--crema-2);
+  color: var(--tinta);
+  border: 1px dashed var(--navy-mid);
+  border-radius: 6px;
+  padding: 0 .35em;
+  font-weight: 600;
+  font-size: .92em;
+  white-space: nowrap;
+}
+.price mark.rz-pendiente, .setup-price mark.rz-pendiente { font-size: 1rem; white-space: normal; }
+.setup mark.rz-pendiente { background: var(--crema-hi); }
+
+/* 6. Aviso de IA y RGPD del pie (todas las páginas). */
+.site-footer .legal .rz-aviso-ia {
+  flex-basis: 100%;
+  order: -1;
+  color: #c7d3df;
+  font-size: .82rem;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.site-footer .legal .rz-aviso-ia a { color: var(--crema-hi); text-decoration: underline; text-decoration-color: var(--oro); }
+
+/* 7. Bloque de aviso de IA en el cuerpo (inicio y barbería). */
+.rz-ia {
+  background: var(--navy);
+  color: var(--crema-hi);
+  border-radius: var(--r-md, 14px);
+  padding: 22px 24px;
+  display: grid;
+  gap: 6px;
+}
+.rz-ia strong { color: var(--oro); font-family: var(--font-display); font-size: 1.1rem; }
+.rz-ia p { color: #dbe3ec; margin: 0; }
+.rz-ia a { color: var(--crema-hi); text-decoration-color: var(--oro); }
