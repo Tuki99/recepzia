@@ -1,0 +1,64 @@
+# Recepzia / Ruby — integración continua.
+# Replica las comprobaciones de scripts/deploy.sh (tipos + tests + imagen) en
+# cada push y pull request, para que nada roto llegue al servidor.
+# PENDIENTE: fijar cada acción por SHA en vez de por etiqueta (POR CONFIRMAR
+# los SHA en el momento de subir; Dependabot los mantendrá después).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobaciones:
+    name: Tipos, Prisma y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Validar esquemas de Prisma
+        env:
+          DATABASE_URL: file:/tmp/ci.db
+        run: |
+          npx prisma validate --schema=prisma/schema.prisma
+          DATABASE_URL=postgresql://ci:ci@localhost:5432/ci npx prisma validate --schema=prisma/schema.postgres.prisma
+      - run: npx prisma generate
+      - name: TypeScript
+        run: npx tsc --noEmit -p .
+      - name: Tests
+        run: npx vitest run --reporter=dot
+
+  imagen:
+    name: Imagen Docker
+    runs-on: ubuntu-latest
+    needs: comprobaciones
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build (sin publicar)
+        run: docker build --build-arg RUBY_COMMIT=${GITHUB_SHA::7} -t ruby-web:ci .
+
+  secretos:
+    name: Búsqueda de secretos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
