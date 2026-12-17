@@ -49,6 +49,7 @@ Cambios de esquema: SQL en `prisma/changes/` (nunca `prisma db push` en producci
 - [docs/DECISIONES.md](docs/DECISIONES.md): registro de decisiones
 - [docs/NEGOCIO.md](docs/NEGOCIO.md): oferta, precios, clientes, objetivos
 - [docs/CAPTACION.md](docs/CAPTACION.md): canales de captación, límites legales (LSSI, Meta), Muse y propuesta para 3 meses
+- [docs/CONTENIDO-INSTAGRAM.md](docs/CONTENIDO-INSTAGRAM.md): sistema de contenido para Instagram (Flow, HyperFrames, Postiz) y cómo conectar la cuenta
 - [docs/META-WHATSAPP.md](docs/META-WHATSAPP.md): crear la cuenta de Meta y conectar WhatsApp paso a paso
 - [docs/legal/](docs/legal/): borradores RGPD (encargo, subencargados, registro), aviso de IA, condiciones de Meta y facturación (VERI*FACTU). Sin revisar por asesor
 - [docs/MARCA.md](docs/MARCA.md): logo, colores, tipografías, tono y componentes (recursos en `docs/marca/`)
