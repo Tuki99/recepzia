@@ -132,6 +132,9 @@ function css(tokensCss, ancho, alto) {
 html, body { width: ${ancho}px; height: ${alto}px; overflow: hidden; background: var(--crema); }
 #root { position: relative; width: ${ancho}px; height: ${alto}px; font-family: var(--font-body); color: var(--tinta); }
 .clip { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 200px 130px 560px; }
+.el { display: flex; flex-direction: column; position: relative; }
+.cta .el { align-items: center; }
+.imagen .el { margin-top: auto; }
 .claro { background: var(--crema); } .arena { background: var(--crema-2); } .oscuro { background: var(--navy); }
 .eyebrow { font: 700 32px var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--navy-mid); display: flex; align-items: center; gap: 22px; }
 .eyebrow::before { content: ""; width: 64px; height: 6px; background: var(--oro); border-radius: 3px; }
@@ -155,7 +158,7 @@ p { font: 500 46px/1.35 var(--font-body); margin-top: 40px; max-width: 820px; }
 .velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,34,51,.15) 0%, rgba(15,34,51,.75) 75%); }
 .imagen h1 { position: relative; color: var(--crema-hi); margin-top: auto; }
 .imagen em { color: var(--oro); box-shadow: none; }
-.hueco { position: absolute; inset: 120px; border: 6px dashed var(--lino); border-radius: 40px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 60px; font: 600 36px/1.35 var(--font-body); color: var(--humo); }
+.hueco { position: absolute; inset: 120px 120px 760px; border: 6px dashed var(--lino); border-radius: 40px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 60px; font: 600 36px/1.35 var(--font-body); color: var(--humo); }
 .cta { align-items: center; text-align: center; }
 .logo { width: 680px; }
 .boton { margin-top: 90px; background: var(--oro); color: var(--tinta); font: 800 48px var(--font-display); padding: 34px 56px; border-radius: 999px; }
@@ -189,7 +192,7 @@ function timeline(plan) {
     const { els, inicio, dur, e } = p;
     // Movimiento continuo suave: ningún plano queda quieto (regla quietoMax).
     if (e.tipo === "imagen" && p.imagenOk) L.push(`tl.fromTo("#f${i}", { scale: 1.0 }, { scale: 1.08, duration: ${dur}, ease: "none" }, ${inicio});`);
-    else L.push(`tl.fromTo("#s${i}", { y: 0 }, { y: -36, duration: ${dur}, ease: "none" }, ${inicio});`);
+    else L.push(`tl.fromTo("#s${i}", { scale: 1 }, { scale: 1.035, duration: ${dur}, ease: "none" }, ${inicio});`);
     for (const el of els) {
       if (el.at === 0 && el.fijo) continue; // visible desde el primer fotograma (miniatura)
       const desde = el.entrada === "izq" ? "{ opacity: 0, x: -80 }" : el.entrada === "der" ? "{ opacity: 0, x: 80 }" : "{ opacity: 0, y: 50 }";
