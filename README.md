@@ -31,7 +31,9 @@ npm run dev       # http://localhost:3000
 
 > `npm run db:reset` reinicia la BD y vuelve a sembrar.
 
-### Accesos de demo (contraseña `ruby1234`)
+### Accesos de demo (solo entorno local)
+
+La semilla local (`npm run setup`) crea estos usuarios con la contraseña de `lib/seed-data.ts`. **Nunca en producción.**
 
 | Rol | Email |
 |-----|-------|

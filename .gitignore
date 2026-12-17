@@ -41,3 +41,33 @@ Thumbs.db
 
 # --- config local de Claude Code ---
 .claude/
+
+# --- añadido en la organización (17-dic-2026) ---
+# claves y certificados
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.kdbx
+*.rev
+*.asc.bak*
+*.asc.old*
+# volcados y copias
+*.dump
+*.dump.gpg
+*.bundle
+*.bak
+*.bak-*
+*.bak.*
+# datos de terceros (prospectos): viven en ~/recepzia-privado, nunca en git
+scripts/leads-*.json
+scripts/leads_*.json
+scripts/cmd_*.sh
+scripts/scrape*.md
+scripts/scraped_*.md
+# secretos sueltos
+telegram.env
+*.secret
+.ruby-cron-secret

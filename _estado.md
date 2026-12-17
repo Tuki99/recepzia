@@ -104,5 +104,5 @@ No ejecutar el `seed` con el dev server levantado: SQLite serializa escrituras y
 - DNS A record en Namecheap. OPENAI_API_KEY con saldo (o decidir Ollama-only). Specs del server (RAM/GPU) para elegir modelo Ollama. Confirmar usuario SSH y ejecutar deploy. **Rotar la contraseña SSH/sudo tras desplegar** (se pasó en texto plano en el chat) + pasar a clave SSH.
 - Conectar el número de Meta (webhook a /api/wa/webhook).
 
-## Accesos demo (`ruby1234`)
+## Accesos demo (solo semilla local; en producción las contraseñas se cambiaron)
 admin@recepzia.com · dueno@klasse.com · jhon@klasse.com · said@klasse.com
