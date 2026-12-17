@@ -1,5 +1,5 @@
 # Ruby — imagen de producción (Next.js + Prisma/Postgres)
-FROM node:20-slim AS base
+FROM node:26-slim AS base
 # Prisma necesita openssl; tzdata para que TZ funcione (node:20-slim no trae
 # /usr/share/zoneinfo, sin él la var TZ se ignora en silencio y Date corre en UTC).
 RUN apt-get update -y && apt-get install -y openssl ca-certificates tzdata && rm -rf /var/lib/apt/lists/*
