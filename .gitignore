@@ -72,3 +72,9 @@ scripts/scraped_*.md
 telegram.env
 *.secret
 .ruby-cron-secret
+
+# reels: el proyecto generado y los medios no van a git
+contenido/reels/*/proyecto/
+contenido/reels/*/media/
+contenido/reels/*/voz.*
+contenido/reels/*/musica.*
