@@ -18,6 +18,12 @@ Preparado el 17-dic-2026. Objetivo: publicaciones y reels de la **máxima calida
 
 Descartadas por ahora: Canva Pro, CapCut Pro, Predis y similares de pago. Hacen lo mismo que lo anterior con menos control de la marca.
 
+### Decisiones de Alberto (17-dic-2026)
+
+- **Sin automatización total.** Alberto interviene en todo momento para que el resultado no sea genérico. Claude propone, prepara y ejecuta lo mecánico; el criterio y la selección son de Alberto.
+- **Google Flow con Claude in Chrome:** en lugar de copiar prompts a mano, Claude maneja Flow en el Chrome de Alberto (con su sesión de Google) mientras él mira y corrige. Primero Alberto enseña cómo lo usa, en una sesión guiada en la que Claude ve la pantalla, o con capturas y pasos escritos. Claude no puede ver un vídeo grabado. Con eso se escribe una guía `flow-procedimiento.md` que Claude sigue. Hay que revisar si las condiciones de Google permiten usar Flow de forma automatizada (POR CONFIRMAR); en cualquier caso, siempre con Alberto presente, nunca desatendido.
+- **Los mensajes privados los llevará Muse.** No está confirmado que Muse pueda gestionar la bandeja de una cuenta de Empresa de Instagram: es un agente personal y no hay pruebas de que envíe DM por terceros (POR CONFIRMAR al probarlo). Si no puede, el plan B es la bandeja de Meta Business Suite, con Muse como asistente para redactar.
+
 ## 2. Flujo de trabajo (con los puntos de decisión de Alberto)
 
 ```mermaid
@@ -52,7 +58,7 @@ Límites que hay que conocer: hasta 100 publicaciones por API cada 24 h (un carr
 Cómo actuará Claude:
 - **Fase 1:** prepara los archivos y textos finales; Alberto los programa en Business Suite.
 - **Fase 2:** con Postiz y su MCP, Claude deja las publicaciones **programadas en borrador**; Alberto las aprueba. **Cada publicación necesita su OK explícito.**
-- Mensajes directos: solo para responder a quien escribe o interactúa (ventana de 24 h de Meta). Nada de DM masivos en frío (ver `CAPTACION.md`).
+- Mensajes directos: los lleva **Muse** (ver arriba), solo para responder a quien escribe o interactúa (ventana de 24 h de Meta). Nada de DM masivos en frío (ver `CAPTACION.md`).
 - Para los anuncios hay un MCP oficial, Meta Ads MCP (beta). Meta menciona también un «Instagram Business MCP», pero falta confirmar su alcance.
 
 ## 4. Cosas que no hay que olvidar
@@ -63,6 +69,12 @@ Cómo actuará Claude:
 - **Seguridad:** verificación en dos pasos en Instagram, Facebook y Meta Business, con las credenciales en KeePass.
 - **Dónde se trabaja:** nada instalado en este PC. El render se hace en el servidor (contenedor), y Flow y Business Suite van en el navegador de cualquier equipo.
 - **Medición:** Insights cada semana (alcance, guardados, compartidos, clics en el enlace o en WhatsApp, mensajes). Se mantiene lo que funciona.
+- **Banco de estilo para no ser genérico:** 15-20 publicaciones de referencia que a Alberto le gusten, y otras tantas que no, con una línea de por qué. Es lo que más mejora el resultado.
+- **Cara visible:** en un producto para negocios locales, que salga el fundador (Alberto) suele funcionar mejor que el contenido sin rostro. Decisión de Alberto.
+- **Comentarios públicos:** hay que decidir quién los contesta (¿Muse? ¿Alberto?). No son lo mismo que los DM.
+- **Perfil:** nombre de usuario, biografía, foto con el logotipo y un enlace único (web o demo por WhatsApp cuando exista). Destacados: «Cómo funciona», «Precios» (cuando estén decididos) y «Preguntas».
+- **Dónde se guardan los originales:** una carpeta en el servidor (fuera de git, porque son archivos grandes) con copia en la nube personal de Alberto.
+- **Datos de los DM:** los mensajes con posibles clientes son datos personales. Si los gestiona Muse, Meta es quien los trata; hay que mencionarlo en la política de privacidad (ver `docs/legal/`).
 - **Coherencia con la web:** no prometer en Instagram nada que el producto no haga (ver `docs/externos/CONTRADICCIONES.md`); precios solo cuando estén decididos (D-08).
 
 ## 5. Primeros pasos propuestos
