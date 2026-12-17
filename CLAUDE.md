@@ -48,4 +48,7 @@ Cambios de esquema: SQL en `prisma/changes/` (nunca `prisma db push` en producci
 - [docs/OPERACIONES.md](docs/OPERACIONES.md): desplegar, copias, restaurar, incidencias
 - [docs/DECISIONES.md](docs/DECISIONES.md): registro de decisiones
 - [docs/NEGOCIO.md](docs/NEGOCIO.md): oferta, precios, clientes, objetivos
+- [docs/MARCA.md](docs/MARCA.md): logo, colores, tipografías, tono y componentes (recursos en `docs/marca/`)
+- [docs/externos/](docs/externos/): guía de alta, manual del panel, FAQ y contradicciones entre la web y el producto
+- [docs/PRECIOS-COMPETENCIA.md](docs/PRECIOS-COMPETENCIA.md) y [docs/HERRAMIENTAS.md](docs/HERRAMIENTAS.md): análisis de precios y de herramientas (17-dic-2026)
 - Históricos (pueden estar desfasados): `_estado.md`, `README-OPERACION.md`, `deploy/DEPLOY.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`
