@@ -44,10 +44,10 @@ const RUIDO = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' w
 function tokens() {
   const t = JSON.parse(readFileSync(join(BRAND, "tokens.json"), "utf8"));
   return [
-    `@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,300..600,0..100,0..1&family=JetBrains+Mono:wght@500;700&display=block");`,
+    `@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,300..600,0..100,0..1&family=JetBrains+Mono:wght@500;700&family=Inter+Tight:wght@500..800&family=Inter:wght@400..700&family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..800&family=Geist:wght@400..800&family=Instrument+Serif:ital@0;1&display=block");`,
     `@font-face { font-family:"${t.font.display.familia}"; src:url("assets/${t.font.display.archivo}") format("woff2"); font-weight:${t.font.display.pesos}; }`,
     `@font-face { font-family:"${t.font.body.familia}"; src:url("assets/${t.font.body.archivo}") format("woff2"); font-weight:${t.font.body.pesos}; }`,
-    ":root {", ...Object.entries(t.color).map(([k, v]) => `--${k}:${v};`), `--font-display:"${t.font.display.familia}", sans-serif; --font-body:"${t.font.body.familia}", sans-serif; --serif:"Fraunces", serif; --mono:"JetBrains Mono", monospace; }`,
+    ":root {", ...Object.entries(t.color).map(([k, v]) => `--${k}:${v};`), `--font-display:"${t.font.display.familia}", sans-serif; --font-body:"${t.font.body.familia}", sans-serif; --serif:"Fraunces", serif; --mono:"JetBrains Mono", monospace; --font-label:var(--font-body); }`,
   ].join("\n");
 }
 
@@ -57,19 +57,19 @@ html, body { width:1080px; height:1440px; overflow:hidden; background:var(--tint
 #root { position:relative; width:1080px; height:1440px; overflow:hidden; font-family:var(--font-body); }
 .dia { position:absolute; inset:0; overflow:hidden; visibility:hidden; }
 .dia > * { position:absolute; }
-.navy { color:var(--crema-hi); --tx2:rgba(236,225,203,.72); --ac:var(--oro); --regla:rgba(236,225,203,.16); --pie-bg:#0F2233;
+.navy { color:var(--crema-hi); --tx2:rgba(236,225,203,.9); --ac:var(--oro); --regla:rgba(236,225,203,.3); --pie-bg:#0F2233;
   background:radial-gradient(ellipse 90% 60% at 85% 0%, rgba(44,83,120,.55), rgba(44,83,120,0) 70%), radial-gradient(ellipse 70% 50% at 0% 100%, rgba(227,178,62,.07), rgba(227,178,62,0) 70%), var(--tinta); }
-.crema { color:var(--tinta); --tx2:#4a5866; --ac:var(--navy-mid); --regla:rgba(15,34,51,.14); --pie-bg:#F3EADA;
+.crema { color:var(--tinta); --tx2:#2c3a48; --ac:var(--navy-mid); --regla:rgba(15,34,51,.26); --pie-bg:#F3EADA;
   background:radial-gradient(ellipse 90% 60% at 100% 0%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%), radial-gradient(ellipse 100% 70% at 0% 100%, rgba(200,146,42,.10), rgba(200,146,42,0) 70%), #F3EADA; }
 .grano { inset:0; opacity:.07; mix-blend-mode:overlay; background-image:url("${RUIDO}"); pointer-events:none; z-index:40; }
 .crema .grano { opacity:.16; mix-blend-mode:multiply; }
 
 /* Sistema */
-.memb { left:84px; right:84px; top:60px; display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:2px solid var(--regla); font:500 21px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--tx2); z-index:30; }
+.memb { left:84px; right:84px; top:60px; display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:2px solid var(--regla); font:600 21px var(--font-label); letter-spacing:.16em; text-transform:uppercase; color:var(--tx2); z-index:30; }
 .memb .pt { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--oro); margin-right:12px; vertical-align:1px; }
-.k { left:84px; font:700 24px var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--ac); z-index:10; }
+.k { left:84px; font:700 24px var(--font-label); letter-spacing:.16em; text-transform:uppercase; color:var(--ac); z-index:10; }
 .navy .k { color:var(--oro); }
-.t1 { left:84px; right:84px; font-family:var(--font-display); font-weight:700; letter-spacing:-.04em; line-height:.98; z-index:10; }
+.t1 { left:84px; right:84px; font-family:var(--font-display); font-weight:var(--tw, 700); font-stretch:var(--tst, 100%); letter-spacing:var(--tls, -.04em); line-height:.98; z-index:10; }
 .p { left:84px; width:820px; font:500 38px/1.38 var(--font-body); color:var(--tx2); z-index:10; }
 .hero { left:66px; right:60px; font-family:var(--serif); font-style:italic; font-weight:400; font-variation-settings:"opsz" 144, "SOFT" 30, "WONK" 1; letter-spacing:-.025em; line-height:1; white-space:nowrap; z-index:10; }
 .mk { white-space:nowrap; }
@@ -79,7 +79,7 @@ html, body { width:1080px; height:1440px; overflow:hidden; background:var(--tint
 .pie { left:0; right:0; bottom:0; height:150px; padding:0 84px 50px; display:flex; align-items:flex-end; justify-content:space-between; z-index:30; background:linear-gradient(180deg, transparent, var(--pie-bg) 60%); }
 .pie img { height:34px; }
 .prog { display:flex; gap:8px; margin-bottom:10px; } .prog i { width:30px; height:12px; border-radius:6px; border:2px solid currentColor; opacity:.3; } .prog i.on { width:54px; border-color:var(--oro); background:var(--oro); opacity:1; }
-.desl { font:700 21px var(--mono); letter-spacing:.12em; text-transform:uppercase; padding:9px 20px; border:2px solid var(--regla); border-radius:40px; color:var(--tx2); }
+.desl { font:700 21px var(--font-label); letter-spacing:.12em; text-transform:uppercase; padding:9px 20px; border:2px solid var(--regla); border-radius:40px; color:var(--tx2); }
 .desl b { color:var(--oro); }
 
 /* WhatsApp */
@@ -90,12 +90,12 @@ html, body { width:1080px; height:1440px; overflow:hidden; background:var(--tint
 .b.mal { opacity:.62; } .b.mal .t { text-decoration:line-through; text-decoration-color:var(--oro); text-decoration-thickness:4px; }
 .b.bien { box-shadow:0 0 0 4px var(--oro); }
 .panel { background:#0B141A; border-radius:40px; padding:44px 36px; display:flex; flex-direction:column; gap:22px; box-shadow:0 30px 60px rgba(8,18,28,.35); z-index:8; }
-.panel .cab { font:700 22px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:#8696A0; margin-bottom:4px; }
+.panel .cab { font:700 22px var(--font-label); letter-spacing:.14em; text-transform:uppercase; color:#8696A0; margin-bottom:4px; }
 
 /* C · Editorial */
 .hw { position:relative; display:inline-block; } .tacha { position:absolute; left:-3%; width:106%; top:34%; height:.4em; overflow:visible; }
 .nota { background:#FFFDF7; color:#1b2733; border-radius:22px; padding:30px 34px 32px; box-shadow:0 26px 44px rgba(10,20,30,.28); z-index:9; }
-.nota .meta { font:700 20px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:#6A7682; margin-bottom:10px; }
+.nota .meta { font:700 20px var(--font-label); letter-spacing:.14em; text-transform:uppercase; color:#6A7682; margin-bottom:10px; }
 .nota .tx { font:500 36px/1.3 var(--font-body); }
 .cinta { position:absolute; width:150px; height:42px; top:-20px; left:50%; margin-left:-75px; transform:rotate(-4deg); background:rgba(227,178,62,.5); }
 .menos { font:800 360px/.82 var(--font-display); letter-spacing:-.07em; color:transparent; -webkit-text-stroke:5px var(--oro); z-index:5; }
@@ -123,7 +123,7 @@ html, body { width:1080px; height:1440px; overflow:hidden; background:var(--tint
 .ln .hh { opacity:.55; }
 .ln.tot { font-weight:700; font-size:32px; }
 .zona { height:150px; }
-.sello { position:absolute; z-index:7; font:800 58px var(--font-display); letter-spacing:.03em; text-transform:uppercase; padding:8px 26px; border:7px solid currentColor; border-radius:999px; opacity:.82; mix-blend-mode:multiply; filter:url(#tinta-sello); white-space:nowrap; }
+.sello { position:absolute; z-index:7; font:800 58px var(--font-display); letter-spacing:.03em; text-transform:uppercase; padding:8px 26px; border:7px solid currentColor; border-radius:999px; opacity:.96; white-space:nowrap; }
 .sello.malo { color:#B23A22; } .sello.bueno { color:#2C5378; }
 `;
 
@@ -135,7 +135,7 @@ function editorialPortada(tema) {
   return `${memb("Recepción · nº 2147", "jue · 23:10")}
   <div class="k" style="top:178px">Le contestaste a Marcos:</div>
   <div class="hero fit" style="top:212px;font-size:206px"><span class="hw">«Llámame»<svg class="tacha" viewBox="0 0 968 110" preserveAspectRatio="none"><path d="M14 74 C 260 46, 560 84, 954 30" fill="none" stroke="${ORO}" stroke-width="18" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></div>
-  ${arco("left:560px;top:540px;width:470px", claro ? 0.22 : 0.16, 6)}
+  ${arco("left:560px;top:540px;width:470px", claro ? 0.75 : 0.6, 6)}
   <div class="nota" style="left:84px;top:630px;width:540px;transform:rotate(-2.5deg)"><div class="cinta"></div><div class="meta">WhatsApp · Marcos · 21:47</div><div class="tx">¿Tenéis hueco mañana por la tarde?</div></div>
   <div style="left:430px;top:500px;z-index:12">${campana({ claro, pose: "dormida", ancho: 150 })}</div>
   <div class="menos" style="right:76px;top:600px">−1</div>
@@ -148,7 +148,7 @@ function editorialInterior(tema) {
   return `${memb("Regla 01 / 05", "Lo que sí funciona")}
   <div class="k" style="top:178px">Regla nº 1</div>
   <div class="hero" style="top:214px;font-size:196px">Dos horas</div>
-  ${arco("left:740px;top:640px;width:250px", claro ? 0.35 : 0.25, 6)}
+  ${arco("left:740px;top:640px;width:250px", claro ? 0.8 : 0.65, 6)}
   <div class="t1" style="top:430px;font-size:118px"><span class="mk">concretas.</span></div>
   <div class="p" style="top:590px">Nada de «llámame». Dale dos opciones y que solo tenga que elegir.</div>
   <div class="panel" style="left:84px;right:84px;top:800px"><div class="cab">Marcos · 21:47</div>${burb("e", "¿Tenéis hueco mañana por la tarde?", "21:47")}${burb("s", "¡Claro! Mañana a las 17:00 o a las 18:30. ¿Cuál te va?", "21:47", "bien")}</div>
@@ -203,7 +203,7 @@ function ticketPortada(tema, opts = {}) {
   return `${memb("Recepción · ticket nº 2147", "jue · 23:11")}
   <div class="k" style="top:178px">La cuenta de contestar</div>
   <div class="t1" style="top:220px;font-size:112px"><span class="mk">«Llámame»</span></div>
-  ${arco("left:-90px;top:1060px;width:420px", tema === "crema" ? 0.3 : 0.2, 6)}
+  ${arco("left:-90px;top:1060px;width:420px", tema === "crema" ? 0.75 : 0.6, 6)}
   <div class="ticket-s" style="top:400px">${ticketHtml(false, opts)}</div>
   ${pie(0, N, tema)}`;
 }
@@ -218,7 +218,7 @@ function ticketInterior(tema) {
 function cierre(tema) {
   const claro = tema === "crema";
   return `${memb("Recepzia", "Recepción 24 h")}
-  ${arco("left:250px;top:150px;width:580px", claro ? 0.35 : 0.25, 5)}
+  ${arco("left:250px;top:150px;width:580px", claro ? 0.8 : 0.65, 5)}
   <div style="left:300px;top:230px;z-index:6">${campana({ claro, pose: "suena", ancho: 320 })}</div>
   <div class="t1" style="top:670px;font-size:96px">¿Y si esto lo contestara <span class="mk">alguien por ti?</span></div>
   <div class="p" style="top:990px">Recepzia contesta tu WhatsApp en segundos y a cualquier hora, mirando tu agenda.</div>
@@ -336,5 +336,25 @@ const colocar = (p) => ({ raw: [`tl.set(${POS}, { x: ${p.x}, y: ${p.y}, scale: $
     ], S: [{ t: 2.6, sfx: "whoosh-short", vol: 0.2 }, { t: 3.3, sfx: "impact-bass-1", vol: 0.35 }, { t: 4.1, sfx: "whoosh-short", vol: 0.16 }] },
     { hacer: "campana-brilla", t: 5.0, duracion: 1.8 },
   ], 7.2);
+}
+
+// ---------- lámina de pares tipográficos (18-dic-2026) ----------
+// Alberto descarta la mono y Bricolage en los carruseles; elige viendo. El ticket conserva su mono
+// porque imita un ticket impreso.
+const PARES = [
+  ["1-inter-tight-fraunces", "--font-display:'Inter Tight'; --font-body:'Inter'; --tw:700; --tls:-.045em;"],
+  ["2-archivo-ancha-fraunces", "--font-display:'Archivo'; --font-body:'Hanken Grotesk'; --tw:800; --tst:118%; --tls:-.03em;"],
+  ["3-newsreader-todo-serif", "--font-display:'Newsreader'; --font-body:'Inter'; --serif:'Newsreader'; --tw:600; --tls:-.025em;"],
+  ["4-geist-instrument-serif", "--font-display:'Geist'; --font-body:'Geist'; --serif:'Instrument Serif'; --tw:700; --tls:-.05em;"],
+];
+{
+  const dir = join(OUT, "lamina");
+  preparar(dir);
+  const L = [];
+  for (const [n, vars] of PARES) for (const [tema, html, q] of [["navy", editorialPortada("navy"), "portada-azul"], ["crema", editorialInterior("crema"), "interior-crema"], ["crema", mostradorInterior("crema"), "mostrador-crema"]]) L.push({ nombre: `${n}-${q}`, tema, html, vars });
+  const cuerpos = L.map((d, i) => `<section class="dia ${d.tema}" id="d${i}" style="${d.vars}">${SELLO_SVG}${d.html}<div class="grano"></div></section>`).join("\n");
+  const script = L.map((_, i) => `tl.set("#d${i}", { visibility: "visible" }, ${i}); tl.set("#d${i}", { visibility: "hidden" }, ${i + 1});`).join("\n");
+  writeFileSync(join(dir, "index.html"), documento(cuerpos, L.length, "", "", script));
+  writeFileSync(join(dir, "nombres.json"), JSON.stringify(L.map((d) => d.nombre)));
 }
 console.log(`${diap.length} estáticos: ${diap.map((d) => d.nombre).join(", ")}`);
