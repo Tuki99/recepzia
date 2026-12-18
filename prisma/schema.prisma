@@ -17,7 +17,7 @@ datasource db {
 model Tenant {
   id            String   @id @default(cuid())
   name          String   @default("Barbería")
-  vertical      String   @default("barberia") // barberia|peluqueria|estetica|dental|fisio|tatuaje|taller|clinica|otro
+  vertical      String   @default("barberia") // barberia|peluqueria|estetica|unas|cejas|dental|fisio|podologia|tatuaje|taller|veterinaria|peluqueria_canina|clinica|otro (ver lib/vertical.ts)
   slug          String   @unique
   tagline       String   @default("Gestión inteligente")
   primaryColor  String   @default("#16324F")

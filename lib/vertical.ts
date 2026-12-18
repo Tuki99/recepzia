@@ -47,6 +47,26 @@ export const VERTICALS: Record<string, VerticalDef> = {
       { name: "Depilación", durationMin: 30, priceEur: 15 },
     ],
   }),
+  unas: V({
+    key: "unas", label: "Salón de uñas", staffSingular: "Manicurista", staffPlural: "Manicuristas",
+    staffTitleDefault: "Manicurista", serviceCategoryDefault: "Uñas", emoji: "💅", icon: "sparkle",
+    serviceExamples: "(manicura, semipermanente, uñas de gel…)",
+    wizardServices: [
+      { name: "Manicura semipermanente", durationMin: 45, priceEur: 20 },
+      { name: "Uñas de gel", durationMin: 90, priceEur: 35 },
+      { name: "Relleno", durationMin: 60, priceEur: 25 },
+    ],
+  }),
+  cejas: V({
+    key: "cejas", label: "Cejas y pestañas", staffSingular: "Técnica", staffPlural: "Técnicas",
+    staffTitleDefault: "Técnica de cejas y pestañas", serviceCategoryDefault: "Tratamiento", emoji: "👁️", icon: "eye",
+    serviceExamples: "(diseño de cejas, lifting, extensiones…)",
+    wizardServices: [
+      { name: "Diseño de cejas", durationMin: 30, priceEur: 15 },
+      { name: "Lifting de pestañas", durationMin: 60, priceEur: 40 },
+      { name: "Extensiones de pestañas", durationMin: 120, priceEur: 60 },
+    ],
+  }),
   dental: V({
     key: "dental", label: "Clínica dental", staffSingular: "Doctor/a", staffPlural: "Equipo médico",
     staffTitleDefault: "Odontólogo/a", serviceCategoryDefault: "Tratamiento", emoji: "🦷", icon: "shield",
@@ -67,6 +87,16 @@ export const VERTICALS: Record<string, VerticalDef> = {
       { name: "Primera valoración", durationMin: 60, priceEur: 45 },
     ],
   }),
+  podologia: V({
+    key: "podologia", label: "Podología", staffSingular: "Podólogo/a", staffPlural: "Podólogos",
+    staffTitleDefault: "Podólogo/a", serviceCategoryDefault: "Consulta", emoji: "🦶", icon: "heart",
+    serviceExamples: "(quiropodia, estudio de la pisada, plantillas…)",
+    wizardServices: [
+      { name: "Quiropodia", durationMin: 30, priceEur: 30 },
+      { name: "Estudio de la pisada", durationMin: 45, priceEur: 50 },
+      { name: "Revisión", durationMin: 20, priceEur: 25 },
+    ],
+  }),
   tatuaje: V({
     key: "tatuaje", label: "Estudio de tatuaje", staffSingular: "Artista", staffPlural: "Artistas",
     staffTitleDefault: "Tatuador/a", serviceCategoryDefault: "Sesión", emoji: "🖋️", icon: "pencil",
@@ -85,6 +115,26 @@ export const VERTICALS: Record<string, VerticalDef> = {
       { name: "Revisión general", durationMin: 60, priceEur: 60 },
       { name: "Cambio de aceite", durationMin: 45, priceEur: 45 },
       { name: "Pre-ITV", durationMin: 30, priceEur: 30 },
+    ],
+  }),
+  veterinaria: V({
+    key: "veterinaria", label: "Clínica veterinaria", staffSingular: "Veterinario/a", staffPlural: "Veterinarios",
+    staffTitleDefault: "Veterinario/a", serviceCategoryDefault: "Consulta", emoji: "🐾", icon: "shield",
+    serviceExamples: "(consulta, vacuna, revisión…)",
+    wizardServices: [
+      { name: "Consulta", durationMin: 30, priceEur: 35 },
+      { name: "Vacunación", durationMin: 15, priceEur: 30 },
+      { name: "Revisión anual", durationMin: 30, priceEur: 40 },
+    ],
+  }),
+  peluqueria_canina: V({
+    key: "peluqueria_canina", label: "Peluquería canina", staffSingular: "Peluquero/a canino", staffPlural: "Peluqueros caninos",
+    staffTitleDefault: "Peluquero/a canino", serviceCategoryDefault: "Servicio", emoji: "🐶", icon: "scissors",
+    serviceExamples: "(baño, corte, deslanado…)",
+    wizardServices: [
+      { name: "Baño y secado", durationMin: 60, priceEur: 25 },
+      { name: "Baño y corte", durationMin: 90, priceEur: 40 },
+      { name: "Deslanado", durationMin: 90, priceEur: 45 },
     ],
   }),
   clinica: V({
