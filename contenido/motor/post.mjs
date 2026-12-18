@@ -10,8 +10,14 @@
 // se monta un hueco marcado con lo que va y cuánto dura (lista en PLANOS.md).
 //
 // Efectos (acciones con {en, hacer}): sonido {sfx, vol} · temblor · flash · glitch · zoom · apagon · rebobinar
+// Criterio (v4): montaje sobrio. Cortes limpios en la palabra; fundido solo en saltos de lugar o
+// tiempo; un único efecto firma por reel (el rebobinado real, en montaje.mjs). flash, glitch y
+// zoom quedan para casos concretos, no como recurso habitual.
 const r2 = (n) => Math.round(n * 1000) / 1000;
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Duración del fundido (s).
+export const FUNDE = 0.45;
 
 export const FUENTES = { veo: "Generar con Veo", grabar: "Grabar con el móvil", pantalla: "Grabación de pantalla", archivo: "Archivo" };
 
@@ -21,7 +27,8 @@ export const css = `
 #planos { position:absolute; inset:0; overflow:hidden; background:#08131f; transform-origin:50% 50%; }
 .plano { position:absolute; inset:0; overflow:hidden; visibility:hidden; }
 .lente { position:absolute; inset:0; transform-origin:50% 50%; }
-.lente video, .lente img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:contrast(1.08) saturate(.86) brightness(.94); }
+.lente video, .lente img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.lente img { filter:contrast(1.04) saturate(.9) brightness(.95); }
 .en-movil .fondo { filter:blur(22px) brightness(.45); transform:scale(1.15); }
 .telefono { position:absolute; left:250px; top:600px; width:580px; height:1180px; border-radius:76px; background:#0F2233; border:14px solid #0b1826; box-shadow:0 50px 140px rgba(0,0,0,.6), inset 0 0 0 3px #2C5378; overflow:hidden; }
 .telefono .pant { position:absolute; inset:0; overflow:hidden; border-radius:62px; }
@@ -36,11 +43,11 @@ export const css = `
 .falta .cod { font:800 30px var(--font-body); letter-spacing:.12em; color:var(--oro); text-transform:uppercase; }
 .falta .desc { margin-top:12px; font:600 36px/1.3 var(--font-body); color:var(--crema-hi); }
 .falta .dur { margin-top:12px; font:600 28px var(--font-body); color:var(--crema-2); }
-#tono { position:absolute; inset:0; background:linear-gradient(180deg, rgba(22,50,79,.45) 0%, rgba(15,34,51,.2) 55%, rgba(200,146,42,.16) 100%); mix-blend-mode:soft-light; pointer-events:none; }
+#tono { position:absolute; inset:0; background:linear-gradient(180deg, rgba(22,50,79,.22) 0%, rgba(15,34,51,.08) 55%, rgba(200,146,42,.08) 100%); mix-blend-mode:soft-light; pointer-events:none; }
 #apagon { position:absolute; inset:0; background:#05090f; opacity:0; }
 #post { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-#grano { position:absolute; left:0; top:0; width:2160px; height:3840px; opacity:.09; mix-blend-mode:overlay; background-image:url("${RUIDO}"); }
-#vineta { position:absolute; inset:0; background:radial-gradient(ellipse 85% 72% at 50% 47%, rgba(5,12,20,0) 52%, rgba(5,12,20,.62) 100%); }
+#grano { position:absolute; left:0; top:0; width:2160px; height:3840px; opacity:.045; mix-blend-mode:overlay; background-image:url("${RUIDO}"); }
+#vineta { position:absolute; inset:0; background:radial-gradient(ellipse 85% 72% at 50% 47%, rgba(5,12,20,0) 58%, rgba(5,12,20,.42) 100%); }
 #vhs { position:absolute; inset:0; opacity:0; background:repeating-linear-gradient(0deg, rgba(236,225,203,.08) 0 3px, rgba(0,0,0,0) 3px 8px); }
 #vhs .rw { position:absolute; left:80px; top:640px; display:flex; align-items:center; gap:18px; font:800 60px var(--font-display); color:var(--crema-hi); letter-spacing:.04em; text-shadow:0 4px 20px rgba(0,0,0,.6); }
 #destello { position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse 70% 55% at 50% 50%, rgba(255,246,222,.95) 0%, rgba(227,178,62,.55) 45%, rgba(227,178,62,0) 85%); mix-blend-mode:screen; }
@@ -62,7 +69,7 @@ export function efecto(a, T, st) {
       S.push({ t: T, sfx: a.sfx, vol: a.vol ?? 0.4 });
       break;
     case "temblor":
-      for (let k = 0; k < 8; k++) L.push(`tl.to("#planos", { x: ${k % 2 ? -14 : 14}, y: ${k % 3 ? 6 : -6}, duration: 0.045 }, ${r2(T + k * 0.05)});`);
+      for (let k = 0; k < 8; k++) L.push(`tl.to("#planos", { x: ${k % 2 ? -4 : 4}, y: ${k % 3 ? 2 : -2}, duration: 0.045 }, ${r2(T + k * 0.05)});`);
       L.push(`tl.to("#planos", { x: 0, y: 0, duration: 0.06 }, ${r2(T + 0.4)});`);
       break;
     case "flash":
@@ -103,12 +110,14 @@ export function hueco(p, dur) {
 export function movimiento(sel, p, t0, dur) {
   const L = [];
   const m = p.mov || "acercar";
-  const v = { acercar: [{ scale: 1 }, { scale: 1.12 }], alejar: [{ scale: 1.14 }, { scale: 1 }], izq: [{ scale: 1.14, x: 50 }, { scale: 1.14, x: -50 }], der: [{ scale: 1.14, x: -50 }, { scale: 1.14, x: 50 }], fijo: null }[m];
+  const v = { acercar: [{ scale: 1 }, { scale: 1.05 }], alejar: [{ scale: 1.06 }, { scale: 1 }], izq: [{ scale: 1.06, x: 24 }, { scale: 1.06, x: -24 }], der: [{ scale: 1.06, x: -24 }, { scale: 1.06, x: 24 }], fijo: null }[m];
   if (v) L.push(`tl.fromTo("${sel} .lente", ${JSON.stringify(v[0])}, { ...${JSON.stringify(v[1])}, duration: ${r2(dur)}, ease: "none", immediateRender: false }, ${t0});`);
   if (p.marco === "movil") L.push(`tl.fromTo("${sel} .telefono", { y: 1300, rotation: 5 }, { y: 0, rotation: 0, duration: 0.6, ease: "power3.out", immediateRender: false }, ${t0});`);
   switch (p.entra) {
     case "barrido": L.push(`tl.fromTo("${sel}", { x: 1080 }, { x: 0, duration: 0.32, ease: "power3.out", immediateRender: false }, ${t0});`); break;
     case "zoom": L.push(`tl.fromTo("${sel}", { scale: 1.4, filter: "blur(14px)" }, { scale: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out", immediateRender: false }, ${t0});`); break;
+    // Fundido: solo para saltos de lugar o de tiempo. El plano anterior sigue debajo mientras entra.
+    case "funde": L.push(`tl.fromTo("${sel}", { opacity: 0 }, { opacity: 1, duration: ${FUNDE}, ease: "sine.inOut", immediateRender: false }, ${t0});`); break;
   }
   return L;
 }

@@ -1,370 +1,390 @@
 {
-    "titulo":  "Episodio 1 · Barbería · 21:47 (piloto con la campana)",
-    "serie":  "Serie por sectores (cada episodio, un negocio distinto)",
-    "objetivo":  "Que un barbero vea en 35 s qué pasa con el mensaje que llega cuando ya ha cerrado, y que Recepzia lo resuelve sola. La campana duerme mientras no hay Recepzia y despierta cuando entra.",
-    "estilo":  "Noche, cine de 35 mm, luces cálidas de tungsteno contra sombras azul marino, grano fino. Planos cortos (1-3 s) que cortan en la palabra. Reloj de cámara de seguridad que corre y se rebobina cuando entra Recepzia.",
-    "escenario":  "rodaje",
-    "voz":  {
-                "voz":  "ef_dora",
-                "velocidad":  1.05
-            },
-    "agenda":  [
-                   {
-                       "hora":  "10:00",
-                       "texto":  "Javi · Corte"
-                   },
-                   {
-                       "hora":  "11:30",
-                       "texto":  "Dani · Barba"
-                   },
-                   {
-                       "hora":  "16:00",
-                       "texto":  "Sergio · Corte"
-                   },
-                   {
-                       "hora":  "17:00",
-                       "libre":  true
-                   },
-                   {
-                       "hora":  "18:30",
-                       "libre":  true
-                   },
-                   {
-                       "hora":  "19:30",
-                       "texto":  "Luis · Corte"
-                   }
-               ],
-    "beats":  [
-                  {
-                      "texto":  "*21:47.* El móvil vibra.",
-                      "dice":  "Nueve y cuarenta y siete. El móvil vibra.",
-                      "planos":  [
-                                     {
-                                         "id":  "P01",
-                                         "fuente":  "veo",
-                                         "mov":  "acercar",
-                                         "desc":  "Móvil boca arriba vibrando sobre el mostrador de madera de una barbería a oscuras; la pantalla ilumina el mostrador",
-                                         "prompt":  "Vertical 9:16. Extreme close-up of a smartphone lying face up on a worn wooden barbershop counter at night, the shop is dark, the phone screen lights up and the phone vibrates, its glow spilling on the wood and on a pair of scissors and a comb. Cinematic, shot on 35mm, shallow depth of field, warm tungsten practical light against deep navy blue shadows, subtle film grain. Slow push-in. No text, no logos, no people."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "hacer":  "campana-aparece"
-                                       },
-                                       {
-                                           "hacer":  "crono",
-                                           "desde":  "21:47:03"
-                                       },
-                                       {
-                                           "en":  "vibra",
-                                           "hacer":  "temblor"
-                                       },
-                                       {
-                                           "en":  "vibra",
-                                           "hacer":  "sonido",
-                                           "sfx":  "notification",
-                                           "vol":  0.5
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "La barbería ya está *cerrada.*",
-                      "planos":  [
-                                     {
-                                         "id":  "P02",
-                                         "fuente":  "veo",
-                                         "mov":  "alejar",
-                                         "entra":  "corte",
-                                         "desc":  "Plano general de una barbería pequeña cerrada de noche: sillones vacíos, espejos, luz de la calle entrando por el escaparate",
-                                         "prompt":  "Vertical 9:16. Wide shot inside a small classic barbershop closed at night, two empty barber chairs, mirrors, the lights are off, only bluish street light and a warm sign glow come through the shop window, dust in the air. Cinematic, 35mm, deep navy shadows with warm amber highlights, subtle film grain, very slow dolly back. No text, no people."
-                                     },
-                                     {
-                                         "en":  "cerrada",
-                                         "id":  "P03",
-                                         "fuente":  "veo",
-                                         "mov":  "fijo",
-                                         "entra":  "corte",
-                                         "desc":  "Cartel de «Cerrado» colgado en la puerta de cristal, que aún se balancea",
-                                         "prompt":  "Vertical 9:16. Close-up of a small hanging sign on the glass door of a barbershop at night, the sign still swinging gently after being flipped, blurred street lights behind the glass. The sign reads CERRADO in simple serif letters. Cinematic, 35mm, warm interior light against navy night, subtle film grain. No other text."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "hacer":  "campana-duerme",
-                                           "en":  "cerrada",
-                                           "ciclos":  14
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Es Marcos. Quiere cita para mañana.",
-                      "planos":  [
-                                     {
-                                         "en":  "Marcos",
-                                         "id":  "P04",
-                                         "fuente":  "veo",
-                                         "mov":  "acercar",
-                                         "entra":  "barrido",
-                                         "desc":  "Un chico de unos 25 años en el sofá de su casa, de noche, escribiendo en el móvil; la pantalla le ilumina la cara",
-                                         "prompt":  "Vertical 9:16. A man in his mid twenties sitting on a sofa in his living room at night, typing a message on his phone, his face lit by the phone screen, a TV glowing softly in the background. Natural, candid, cinematic 35mm, warm lamp light and cool navy shadows, shallow depth of field, subtle film grain. Slow push-in. No text on screen, no logos."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "en":  "Marcos",
-                                           "hacer":  "noti",
-                                           "de":  "Marcos",
-                                           "texto":  "¡Buenas! ¿Tenéis hueco mañana por la tarde?"
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Pero nadie contesta.",
-                      "planos":  [
-                                     {
-                                         "id":  "P05",
-                                         "fuente":  "veo",
-                                         "mov":  "fijo",
-                                         "entra":  "corte",
-                                         "desc":  "El móvil sobre el mostrador vacío: la pantalla se apaga sola; nadie en la barbería",
-                                         "prompt":  "Vertical 9:16. Medium shot of an empty dark barbershop counter with a smartphone lying on it, the phone screen glows for a moment and then turns off, leaving the counter in darkness, an empty barber chair out of focus behind. Static camera, cinematic 35mm, navy shadows, faint warm practical light, subtle film grain. No people, no text."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "en":  "nadie",
-                                           "hacer":  "esperando",
-                                           "hasta":  12,
-                                           "duracion":  2.2
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Y Marcos no espera: reserva en la barbería de *enfrente.*",
-                      "planos":  [
-                                     {
-                                         "en":  "reserva",
-                                         "id":  "P06",
-                                         "fuente":  "veo",
-                                         "mov":  "der",
-                                         "entra":  "flash",
-                                         "desc":  "Al otro lado de la calle, otra barbería con la luz encendida y el letrero iluminado",
-                                         "prompt":  "Vertical 9:16. Night street seen from inside a dark shop window: across the street another barbershop is brightly lit and open, warm light pouring onto the wet pavement, a glowing barber pole turning. Slow lateral pan to the right. Cinematic 35mm, navy night, warm amber glow, reflections on the glass, subtle film grain. No readable text, no logos."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "en":  "enfrente",
-                                           "hacer":  "glitch"
-                                       },
-                                       {
-                                           "en":  "enfrente",
-                                           "hacer":  "perdido",
-                                           "texto":  "1 cliente menos"
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Ahora, la misma noche… *con Recepzia.*",
-                      "dice":  "Ahora, la misma noche, con Recepzia.",
-                      "pausaAntes":  0.6,
-                      "planos":  [
-                                     {
-                                         "id":  "P01",
-                                         "fuente":  "veo",
-                                         "mov":  "alejar",
-                                         "entra":  "rebobinar",
-                                         "desc":  "Se repite el móvil vibrando sobre el mostrador (P01)"
-                                     },
-                                     {
-                                         "en":  "Recepzia",
-                                         "id":  "P07",
-                                         "fuente":  "pantalla",
-                                         "marco":  "movil",
-                                         "fondo":  "P02",
-                                         "producto":  true,
-                                         "mov":  "acercar",
-                                         "entra":  "corte",
-                                         "desc":  "Grabación de pantalla del WhatsApp de la barbería de prueba: llega el mensaje de Marcos y el asistente contesta con las horas libres; Marcos elige las 17:00 y el asistente confirma",
-                                         "como":  "Graba la pantalla del móvil (vertical) con una conversación de prueba en la barbería de pruebas, con nombres inventados: «¡Buenas! ¿Tenéis hueco mañana por la tarde?» → respuesta del asistente → «A las 17:00» → confirmación. Que no se vea el nombre del asistente. Nada de datos de clientes reales. Unos 12 s seguidos; el montaje recorta."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "hacer":  "limpiar"
-                                       },
-                                       {
-                                           "hacer":  "crono-a",
-                                           "seg":  78423,
-                                           "duracion":  0.9
-                                       },
-                                       {
-                                           "hacer":  "campana-despierta",
-                                           "en":  "Recepzia"
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Recepzia le contesta en segundos, por WhatsApp…",
-                      "acciones":  [
-                                       {
-                                           "duracion":  2.4,
-                                           "hacer":  "campana-brilla",
-                                           "en":  "contesta"
-                                       },
-                                       {
-                                           "en":  "segundos",
-                                           "hacer":  "zoom"
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "…mirando tu *agenda de verdad.*",
-                      "dice":  "mirando tu agenda de verdad.",
-                      "acciones":  [
-                                       {
-                                           "en":  "agenda",
-                                           "hacer":  "agenda",
-                                           "campana":  true
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Marcos elige las cinco…",
-                      "planos":  [
-                                     {
-                                         "en":  "Marcos",
-                                         "id":  "P08",
-                                         "fuente":  "veo",
-                                         "mov":  "acercar",
-                                         "entra":  "corte",
-                                         "desc":  "Primer plano del pulgar de Marcos tocando la pantalla del móvil para elegir la hora",
-                                         "prompt":  "Vertical 9:16. Extreme close-up of a thumb tapping a reply on a smartphone screen in a dim living room at night, the screen light reflecting on the skin, shallow depth of field. Cinematic 35mm, warm lamp light and navy shadows, subtle film grain. The screen content is blurred and unreadable."
-                                     },
-                                     {
-                                         "en":  "cinco",
-                                         "id":  "P07",
-                                         "fuente":  "pantalla",
-                                         "marco":  "movil",
-                                         "fondo":  "P02",
-                                         "continua":  true,
-                                         "mov":  "fijo",
-                                         "entra":  "corte",
-                                         "desc":  "Sigue la grabación de pantalla (P07)"
-                                     }
-                                 ]
-                  },
-                  {
-                      "texto":  "…y la cita entra *sola* en tu agenda.",
-                      "dice":  "y la cita entra sola en tu agenda.",
-                      "acciones":  [
-                                       {
-                                           "en":  "cita",
-                                           "hacer":  "cita",
-                                           "hueco":  3,
-                                           "texto":  "Marcos · Corte",
-                                           "campana":  true
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Tú, mientras, apagas la luz y te vas a casa.",
-                      "planos":  [
-                                     {
-                                         "id":  "P09",
-                                         "fuente":  "veo",
-                                         "mov":  "fijo",
-                                         "entra":  "corte",
-                                         "desc":  "La mano del barbero apaga el interruptor de la luz de la barbería",
-                                         "prompt":  "Vertical 9:16. Close-up of a barber\u0027s hand, with a few tattoos and a silver ring, pressing an old light switch on a tiled wall; the warm light of the barbershop goes off. Cinematic 35mm, warm tungsten turning to navy darkness, subtle film grain. No face visible, no text."
-                                     },
-                                     {
-                                         "en":  "vas",
-                                         "id":  "P10",
-                                         "fuente":  "veo",
-                                         "mov":  "acercar",
-                                         "entra":  "corte",
-                                         "desc":  "El barbero baja la persiana y se va andando por la calle, de espaldas, con las manos en los bolsillos",
-                                         "prompt":  "Vertical 9:16. Night street, a barber seen from behind pulls down the metal shutter of his small barbershop and walks away calmly with his hands in his pockets, street lamps glowing, wet pavement reflections. Cinematic 35mm, navy night, warm amber lamps, subtle film grain, slow push-in. No faces, no readable text."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "hacer":  "limpiar"
-                                       },
-                                       {
-                                           "en":  "apagas",
-                                           "hacer":  "apagon"
-                                       },
-                                       {
-                                           "duracion":  1.6,
-                                           "hacer":  "campana-brilla",
-                                           "en":  "casa"
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "¿Cuántos mensajes se te quedan *sin contestar* cada noche?",
-                      "planos":  [
-                                     {
-                                         "id":  "P11",
-                                         "fuente":  "veo",
-                                         "mov":  "acercar",
-                                         "entra":  "zoom",
-                                         "desc":  "Un móvil en una mesilla de noche, a oscuras, que se ilumina una y otra vez con notificaciones",
-                                         "prompt":  "Vertical 9:16. A smartphone on a bedside table in a dark bedroom at night, the screen lighting up again and again with incoming notifications, each flash illuminating the table and a glass of water, someone asleep out of focus in the background. Cinematic 35mm, navy darkness, cold screen light with a warm lamp off to the side, subtle film grain. No readable text."
-                                     }
-                                 ],
-                      "acciones":  [
-                                       {
-                                           "en":  "mensajes",
-                                           "hacer":  "lluvia",
-                                           "total":  "5 sin contestar",
-                                           "mensajes":  [
-                                                            [
-                                                                "Laura",
-                                                                "¿Mañana a las 10 puede ser?"
-                                                            ],
-                                                            [
-                                                                "Iván",
-                                                                "¿Hacéis arreglo de barba?"
-                                                            ],
-                                                            [
-                                                                "Nuria",
-                                                                "¿Tenéis hueco el sábado?"
-                                                            ],
-                                                            [
-                                                                "Pablo",
-                                                                "¿Cuánto cuesta el corte?"
-                                                            ],
-                                                            [
-                                                                "Sergio",
-                                                                "¿Puedo cambiar mi cita?"
-                                                            ]
-                                                        ]
-                                       }
-                                   ]
-                  },
-                  {
-                      "texto":  "Comenta *CITA* y te enseño cómo funciona.",
-                      "acciones":  [
-                                       {
-                                           "variante":  "4b-encaje",
-                                           "hacer":  "logo",
-                                           "en":  "Comenta",
-                                           "pide":  "Comenta CITA",
-                                           "pideEn":  4.7
-                                       },
-                                       {
-                                           "en":  "Comenta",
-                                           "escala":  1.6,
-                                           "hacer":  "campana-firma",
-                                           "y":  470,
-                                           "retraso":  2.5,
-                                           "suenaEn":  0.75
-                                       }
-                                   ]
-                  }
-              ],
-    "cola":  3.35
+  "titulo": "Episodio 1 · Barbería · 21:47 (piloto con la campana)",
+  "serie": "Serie por sectores (cada episodio, un negocio distinto)",
+  "objetivo": "Que un barbero vea en 35 s qué pasa con el mensaje que llega cuando ya ha cerrado, y que Recepzia lo resuelve sola. La campana duerme mientras no hay Recepzia y despierta cuando entra.",
+  "estilo": "Noche, cine de 35 mm, luces cálidas de tungsteno contra sombras azul marino, grano fino. Planos cortos (1-3 s) que cortan en la palabra. Reloj de cámara de seguridad que corre y se rebobina cuando entra Recepzia.",
+  "escenario": "rodaje",
+  "voz": {
+    "voz": "ef_dora",
+    "velocidad": 1.05
+  },
+  "agenda": [
+    {
+      "hora": "10:00",
+      "texto": "Javi · Corte"
+    },
+    {
+      "hora": "11:30",
+      "texto": "Dani · Barba"
+    },
+    {
+      "hora": "16:00",
+      "texto": "Sergio · Corte"
+    },
+    {
+      "hora": "17:00",
+      "libre": true
+    },
+    {
+      "hora": "18:30",
+      "libre": true
+    },
+    {
+      "hora": "19:30",
+      "texto": "Luis · Corte"
+    }
+  ],
+  "beats": [
+    {
+      "texto": "*21:47.* El móvil vibra.",
+      "dice": "Nueve y cuarenta y siete. El móvil vibra.",
+      "planos": [
+        {
+          "id": "P01",
+          "fuente": "veo",
+          "mov": "acercar",
+          "desc": "Móvil boca arriba vibrando sobre el mostrador de madera de una barbería a oscuras; la pantalla ilumina el mostrador",
+          "prompt": "Vertical 9:16. Extreme close-up of a smartphone lying face up on a worn wooden barbershop counter at night, the shop is dark, the phone screen lights up and the phone vibrates, its glow spilling on the wood and on a pair of scissors and a comb. Cinematic, shot on 35mm, shallow depth of field, warm tungsten practical light against deep navy blue shadows, subtle film grain. Slow push-in. No text, no logos, no people.",
+          "amb": "local",
+          "porque": "Abre en el detalle: el móvil es el protagonista y se entiende sin contexto."
+        }
+      ],
+      "acciones": [
+        {
+          "hacer": "campana-aparece"
+        },
+        {
+          "hacer": "crono",
+          "desde": "21:47:03"
+        },
+        {
+          "en": "vibra",
+          "hacer": "sonido",
+          "sfx": "notification",
+          "vol": 0.35
+        }
+      ]
+    },
+    {
+      "texto": "La barbería ya está *cerrada.*",
+      "planos": [
+        {
+          "id": "P02",
+          "fuente": "veo",
+          "mov": "fijo",
+          "entra": "corte",
+          "desc": "Plano general de una barbería pequeña cerrada de noche: sillones vacíos, espejos, luz de la calle entrando por el escaparate",
+          "prompt": "Vertical 9:16. Wide shot inside a small classic barbershop closed at night, two empty barber chairs, mirrors, the lights are off, only bluish street light and a warm sign glow come through the shop window, dust in the air. Cinematic, 35mm, deep navy shadows with warm amber highlights, subtle film grain, very slow dolly back. No text, no people.",
+          "desde": 0,
+          "amb": "local",
+          "porque": "El propio clip avanza despacio entre los sillones; corto antes de que entre la columna en primer término (2,5 s del clip)."
+        },
+        {
+          "en": "cerrada",
+          "id": "P03",
+          "fuente": "veo",
+          "mov": "fijo",
+          "entra": "corte",
+          "desc": "Cartel de «Cerrado» colgado en la puerta de cristal, que aún se balancea",
+          "prompt": "Vertical 9:16. Close-up of a small hanging sign on the glass door of a barbershop at night, the sign still swinging gently after being flipped, blurred street lights behind the glass. The sign reads CERRADO in simple serif letters. Cinematic, 35mm, warm interior light against navy night, subtle film grain. No other text.",
+          "amb": "local"
+        }
+      ],
+      "acciones": [
+        {
+          "hacer": "campana-duerme",
+          "en": "cerrada",
+          "ciclos": 14
+        }
+      ]
+    },
+    {
+      "texto": "Es Marcos. Quiere cita para mañana.",
+      "planos": [
+        {
+          "en": "Marcos",
+          "id": "P04",
+          "fuente": "veo",
+          "mov": "acercar",
+          "entra": "corte",
+          "desc": "Un chico de unos 25 años en el sofá de su casa, de noche, escribiendo en el móvil; la pantalla le ilumina la cara",
+          "prompt": "Vertical 9:16. A man in his mid twenties sitting on a sofa in his living room at night, typing a message on his phone, his face lit by the phone screen, a TV glowing softly in the background. Natural, candid, cinematic 35mm, warm lamp light and cool navy shadows, shallow depth of field, subtle film grain. Slow push-in. No text on screen, no logos.",
+          "desde": 0.15,
+          "amb": "salon",
+          "porque": "Escribe mirando el móvil. A partir de 2,8 s sonríe y levanta la vista, que no encaja con alguien que aún espera respuesta."
+        }
+      ],
+      "acciones": [
+        {
+          "en": "Marcos",
+          "hacer": "noti",
+          "de": "Marcos",
+          "texto": "¡Buenas! ¿Tenéis hueco mañana por la tarde?"
+        }
+      ]
+    },
+    {
+      "texto": "Pero nadie contesta.",
+      "planos": [
+        {
+          "id": "P05",
+          "fuente": "veo",
+          "mov": "fijo",
+          "entra": "corte",
+          "desc": "El móvil sobre el mostrador vacío: la pantalla se apaga sola; nadie en la barbería",
+          "prompt": "Vertical 9:16. Medium shot of an empty dark barbershop counter with a smartphone lying on it, the phone screen glows for a moment and then turns off, leaving the counter in darkness, an empty barber chair out of focus behind. Static camera, cinematic 35mm, navy shadows, faint warm practical light, subtle film grain. No people, no text.",
+          "amb": "local"
+        }
+      ],
+      "acciones": [
+        {
+          "en": "nadie",
+          "hacer": "esperando",
+          "hasta": 12,
+          "duracion": 2.2
+        }
+      ]
+    },
+    {
+      "texto": "Y Marcos no espera: reserva en la barbería de *enfrente.*",
+      "planos": [
+        {
+          "en": "reserva",
+          "id": "P06",
+          "fuente": "veo",
+          "mov": "der",
+          "entra": "corte",
+          "desc": "Al otro lado de la calle, otra barbería con la luz encendida y el letrero iluminado",
+          "prompt": "Vertical 9:16. Night street seen from inside a dark shop window: across the street another barbershop is brightly lit and open, warm light pouring onto the wet pavement, a glowing barber pole turning. Slow lateral pan to the right. Cinematic 35mm, navy night, warm amber glow, reflections on the glass, subtle film grain. No readable text, no logos.",
+          "amb": "calle"
+        }
+      ],
+      "acciones": [
+        {
+          "en": "enfrente",
+          "hacer": "perdido",
+          "texto": "1 cliente menos"
+        }
+      ]
+    },
+    {
+      "texto": "Ahora, la misma noche… *con Recepzia.*",
+      "dice": "Ahora, la misma noche, con Recepzia.",
+      "pausaAntes": 1.3,
+      "planos": [
+        {
+          "id": "P01",
+          "fuente": "veo",
+          "mov": "alejar",
+          "entra": "rebobinar",
+          "desc": "El mismo móvil del principio: la noche vuelve a empezar",
+          "rebobinado": 1,
+          "amb": "local"
+        },
+        {
+          "en": "Recepzia",
+          "id": "P07",
+          "fuente": "pantalla",
+          "marco": "movil",
+          "fondo": "P02",
+          "producto": true,
+          "mov": "acercar",
+          "entra": "corte",
+          "desc": "Grabación de pantalla del WhatsApp de la barbería de prueba: llega el mensaje de Marcos y el asistente contesta con las horas libres; Marcos elige las 17:00 y el asistente confirma",
+          "como": "Graba la pantalla del móvil (vertical) con una conversación de prueba en la barbería de pruebas, con nombres inventados: «¡Buenas! ¿Tenéis hueco mañana por la tarde?» → respuesta del asistente → «A las 17:00» → confirmación. Que no se vea el nombre del asistente. Nada de datos de clientes reales. Unos 12 s seguidos; el montaje recorta."
+        }
+      ],
+      "acciones": [
+        {
+          "hacer": "limpiar",
+          "retraso": -1
+        },
+        {
+          "hacer": "crono-a",
+          "seg": 78423,
+          "duracion": 1,
+          "retraso": -1
+        },
+        {
+          "hacer": "campana-despierta",
+          "en": "Recepzia"
+        }
+      ]
+    },
+    {
+      "texto": "Recepzia le contesta en segundos, por WhatsApp…",
+      "acciones": [
+        {
+          "duracion": 2.4,
+          "hacer": "campana-brilla",
+          "en": "contesta"
+        }
+      ]
+    },
+    {
+      "texto": "…mirando tu *agenda de verdad.*",
+      "dice": "mirando tu agenda de verdad.",
+      "acciones": [
+        {
+          "en": "agenda",
+          "hacer": "agenda",
+          "campana": true
+        }
+      ]
+    },
+    {
+      "texto": "Marcos elige las cinco…",
+      "planos": [
+        {
+          "en": "Marcos",
+          "id": "P08",
+          "fuente": "veo",
+          "mov": "acercar",
+          "entra": "corte",
+          "desc": "Primer plano del pulgar de Marcos tocando la pantalla del móvil para elegir la hora",
+          "prompt": "Vertical 9:16. Extreme close-up of a thumb tapping a reply on a smartphone screen in a dim living room at night, the screen light reflecting on the skin, shallow depth of field. Cinematic 35mm, warm lamp light and navy shadows, subtle film grain. The screen content is blurred and unreadable.",
+          "amb": "salon"
+        },
+        {
+          "en": "cinco",
+          "id": "P07",
+          "fuente": "pantalla",
+          "marco": "movil",
+          "fondo": "P02",
+          "continua": true,
+          "mov": "fijo",
+          "entra": "corte",
+          "desc": "Sigue la grabación de pantalla (P07)"
+        }
+      ]
+    },
+    {
+      "texto": "…y la cita entra *sola* en tu agenda.",
+      "dice": "y la cita entra sola en tu agenda.",
+      "acciones": [
+        {
+          "en": "cita",
+          "hacer": "cita",
+          "hueco": 3,
+          "texto": "Marcos · Corte",
+          "campana": true
+        }
+      ]
+    },
+    {
+      "texto": "Tú, mientras, apagas la luz y te vas a casa.",
+      "planos": [
+        {
+          "id": "P09",
+          "fuente": "veo",
+          "mov": "fijo",
+          "entra": "corte",
+          "desc": "La mano del barbero apaga el interruptor de la luz de la barbería",
+          "prompt": "Vertical 9:16. Close-up of a barber's hand, with a few tattoos and a silver ring, pressing an old light switch on a tiled wall; the warm light of the barbershop goes off. Cinematic 35mm, warm tungsten turning to navy darkness, subtle film grain. No face visible, no text.",
+          "amb": "local"
+        },
+        {
+          "en": "vas",
+          "id": "P10",
+          "fuente": "veo",
+          "mov": "acercar",
+          "entra": "corte",
+          "desc": "El barbero baja la persiana y se va andando por la calle, de espaldas, con las manos en los bolsillos",
+          "prompt": "Vertical 9:16. Night street, a barber seen from behind pulls down the metal shutter of his small barbershop and walks away calmly with his hands in his pockets, street lamps glowing, wet pavement reflections. Cinematic 35mm, navy night, warm amber lamps, subtle film grain, slow push-in. No faces, no readable text.",
+          "amb": "calle"
+        }
+      ],
+      "acciones": [
+        {
+          "hacer": "limpiar"
+        },
+        {
+          "duracion": 1.6,
+          "hacer": "campana-brilla",
+          "en": "casa"
+        }
+      ]
+    },
+    {
+      "texto": "¿Cuántos mensajes se te quedan *sin contestar* cada noche?",
+      "planos": [
+        {
+          "id": "P11",
+          "fuente": "veo",
+          "mov": "acercar",
+          "entra": "funde",
+          "desc": "Un móvil en una mesilla de noche, a oscuras, que se ilumina una y otra vez con notificaciones",
+          "prompt": "Vertical 9:16. A smartphone on a bedside table in a dark bedroom at night, the screen lighting up again and again with incoming notifications, each flash illuminating the table and a glass of water, someone asleep out of focus in the background. Cinematic 35mm, navy darkness, cold screen light with a warm lamp off to the side, subtle film grain. No readable text.",
+          "amb": "dormitorio",
+          "porque": "Salto a otra casa y a otra noche: el único fundido del reel. Las notificaciones encienden la pantalla una y otra vez; el clip se usa entero.",
+          "bucle": "idavuelta"
+        }
+      ],
+      "acciones": [
+        {
+          "en": "mensajes",
+          "hacer": "lluvia",
+          "total": "5 sin contestar",
+          "mensajes": [
+            [
+              "Laura",
+              "¿Mañana a las 10 puede ser?"
+            ],
+            [
+              "Iván",
+              "¿Hacéis arreglo de barba?"
+            ],
+            [
+              "Nuria",
+              "¿Tenéis hueco el sábado?"
+            ],
+            [
+              "Pablo",
+              "¿Cuánto cuesta el corte?"
+            ],
+            [
+              "Sergio",
+              "¿Puedo cambiar mi cita?"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Comenta *CITA* y te enseño cómo funciona.",
+      "acciones": [
+        {
+          "variante": "4b-encaje",
+          "hacer": "logo",
+          "en": "Comenta",
+          "pide": "Comenta CITA",
+          "pideEn": 4.7
+        },
+        {
+          "en": "Comenta",
+          "escala": 1.6,
+          "hacer": "campana-firma",
+          "y": 470,
+          "retraso": 2.5,
+          "suenaEn": 0.75
+        }
+      ]
+    }
+  ],
+  "cola": 3.35,
+  "musica": {
+    "archivo": "musica-piloto",
+    "vol": 0.1
+  },
+  "montaje": {
+    "notas": [
+      "Cortes secos en la palabra. Un solo fundido, en el salto a otra noche (P11).",
+      "Un único efecto firma: el rebobinado con el propio metraje, sin glitch ni rayas.",
+      "Fuera el temblor, el destello, el glitch, el golpe de zoom y el apagón: lo que cuentan ya lo cuenta la imagen.",
+      "Color igualado entre clips antes de montar (todos hacia el mismo azul noche con luces cálidas) y menos grano, viñeta y velo.",
+      "Movimientos de cámara del montaje a la mitad (5 %) y quietos donde el clip ya se mueve.",
+      "Cada clip arranca en su mejor tramo; se evitan los primeros y últimos fotogramas, que en los clips generados suelen fallar.",
+      "Ambiente propio de cada sitio bajo la voz y música muy baja (pendientes de elegir)."
+    ]
+  }
 }
