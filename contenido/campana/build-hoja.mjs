@@ -16,8 +16,8 @@ const f = tokens.font;
 
 // Rótulos: [inicio, texto]
 const rotulos = [
-  [0.0, "Aparece"], [1.3, "En reposo: respira"], [2.6, "Suena: llega un mensaje"], [4.2, "Brilla: está contestando"],
-  [6.2, "Duerme: el negocio ha cerrado"], [8.2, "Se despierta: entra un mensaje de noche"], [10.0, "Vive arriba a la izquierda"],
+  [0.0, "Aparece"], [1.7, "En reposo: respira"], [2.6, "Suena: llega un mensaje"], [4.2, "Brilla: está contestando"],
+  [6.2, "Duerme: el negocio ha cerrado"], [8.4, "Se despierta: entra un mensaje de noche"], [10.0, "Vive arriba a la izquierda"],
   [10.9, "De ella salen las tarjetas"], [13.0, "Y vuelven a ella"], [14.3, "Firma final"],
 ];
 const L = [], S = [], st = {};
@@ -29,9 +29,11 @@ L.push(`tl.set("#cb-pos", { x: ${540 - 120 * 2.6}, y: 620, scale: 2.6 }, 0);`);
 A("campana-aparece", 0.1);
 A("campana-suena", 2.7);
 A("campana-suena", 3.25, { vol: 0.3 });
-A("campana-brilla", 4.3, { duracion: 1.6 });
-A("campana-duerme", 6.3, { ciclos: 2 });
-A("campana-despierta", 8.4);
+A("campana-brilla", 4.3, { duracion: 1.8 });
+// El entorno se apaga mientras duerme
+L.push(`tl.to("#noche", { opacity: 1, duration: 1.0, ease: "power1.inOut" }, 6.7); tl.to("#noche", { opacity: 0, duration: 0.25 }, 8.5);`);
+A("campana-duerme", 6.3, { ciclos: 1 });
+A("campana-despierta", 8.5);
 A("campana-casa", 10.0);
 // Tarjetas que salen de ella
 L.push(...C.sacar("#noti", 11.0, S));
@@ -74,7 +76,8 @@ const html = `<!doctype html>
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { width:1080px; height:1920px; overflow:hidden; background:#16324F; }
 #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:radial-gradient(120% 70% at 50% 40%, #1d3d60 0%, #16324F 55%, #0F2233 100%); font-family:"${f.body.familia}"; }
-.rot { position:absolute; left:80px; right:80px; top:1380px; text-align:center; font:800 58px/1.15 "${f.display.familia}"; color:#FCF8F0; letter-spacing:-.02em; opacity:0; }
+#noche { position:absolute; inset:0; z-index:2; background:radial-gradient(90% 60% at 50% 40%, rgba(4,10,18,.35), rgba(4,10,18,.75)); opacity:0; }
+.rot { z-index:4; position:absolute; left:80px; right:80px; top:1380px; text-align:center; font:800 58px/1.15 "${f.display.familia}"; color:#FCF8F0; letter-spacing:-.02em; opacity:0; }
 .rot b { color:#E3B23E; font-weight:800; }
 #noti { position:absolute; left:90px; right:90px; top:620px; background:rgba(252,248,240,.97); border-radius:40px; padding:28px 34px; box-shadow:0 30px 90px rgba(0,0,0,.5); opacity:0; }
 #noti .app { font:700 26px "${f.body.familia}"; color:#2C5378; text-transform:uppercase; letter-spacing:.06em; }
@@ -90,6 +93,7 @@ ${C.css}
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="1080" data-height="1920">
+      <div id="noche"></div>
       <div id="noti"><div class="app">WhatsApp · ahora</div><div class="de">Marcos</div><div class="txt">¡Buenas! ¿Tenéis hueco mañana por la tarde?</div></div>
       <div id="agenda"><div class="h"><b>16:00</b>Sergio · Corte</div><div class="h si"><b>17:00</b>Marcos · Corte</div><div class="h"><b>18:30</b>Libre</div></div>
       ${marca}
