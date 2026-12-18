@@ -37,7 +37,7 @@ Se puede grabar todo junto con lo de la semana del 21. Un archivo por reel.
 **Reel 5 · «"Un bot no entiende a mis clientes"»** (unos 40 s)
 > «Un bot no entiende a mis clientes». Vale. Mira. «Ey, ¿tienes un huequito mañana pa' un degradado?». «¡Claro! Mañana a las 11:30 o a las 17:00. ¿Cuál te va mejor?». Otro: «¿Me podéis mirar un ruidito que hace el coche al frenar?». «Sí: el jueves a las 9:00 tenemos hueco para revisarlo. ¿Te lo apunto?». Entiende el huequito, el degradado y el ruidito. Y si algo no lo tiene claro, te lo pasa a ti. Comenta CITA y pruébalo tú.
 
-POR CONFIRMAR: que el asistente pase la conversación al dueño cuando no entiende algo. Si no está en producción, se quita esa frase.
+Comprobado el 18-dic en el código de producción: el asistente pasa la conversación a una persona (herramienta `pasar_con_humano`) si el cliente lo pide, está molesto o no se resuelve en dos intentos.
 
 ## 3. Imágenes que faltan
 

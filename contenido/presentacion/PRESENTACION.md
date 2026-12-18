@@ -31,6 +31,19 @@ Esa semana el reel del lunes 21 pasa a ser el segundo post de la cuenta y el pos
 
 POR CONFIRMAR: las medidas exactas cambian con la versión de la app. Están redondeadas hacia el lado seguro.
 
+## Lo que dicen los textos, comprobado en el código de producción (18-dic)
+
+| Lo que decimos | Estado |
+|---|---|
+| Ofrece horas libres y apunta la cita | Sí: busca huecos reales en la agenda y crea la cita, también con un profesional concreto |
+| Recuerda la cita el día antes | Sí, 24 h antes por defecto (cada negocio lo puede cambiar). Fuera de la ventana de 24 h de WhatsApp necesita la plantilla «reminder» aprobada por Meta |
+| Avisa a la lista de espera si alguien cancela | Sí, activada por defecto: ofrece el hueco y, si caduca la oferta, se lo ofrece al siguiente |
+| Pide la reseña | Existe, pero viene apagada: cada negocio la activa y pone su enlace. Por eso los textos dicen «si quieres» o «puede» |
+| Pasa la conversación a una persona | Sí: si el cliente lo pide, está molesto o no se resuelve en dos intentos |
+| A cualquier hora | Sí, con un tope diario de respuestas con IA por negocio; pasado el tope contesta con respuestas básicas hasta el día siguiente |
+| En segundos | POR CONFIRMAR: no está medido |
+| **Contesta tu WhatsApp** | **Aún no con clientes reales**: sin cuenta de Meta, el bot solo funciona en el simulador (F2 de `docs/ESTADO.md`). Las demos se hacen con el simulador |
+
 ## Pregunta abierta: el enlace de la biografía
 
 La web que está publicada hoy en recepzia.com promete cosas que no existen o no cuadran: llamadas, «24/7» sin cupo y precios «muy pronto» (punto F9 de `docs/ESTADO.md`). Mandar ahí a quien llega desde Instagram es un riesgo comercial y legal.
