@@ -7,6 +7,7 @@ import type { TenantDb } from "./tenant-db";
 import { sendWa, sendWaTemplate } from "./wa/send";
 import { parseTemplates } from "./tenant";
 import { logAudit } from "./audit";
+import { verticalOf } from "./vertical";
 
 /** Minutos tras la hora de fin de la cita antes de pedir la reseña. */
 export const REVIEW_DELAY_MIN = 90;
@@ -28,9 +29,9 @@ export function cleanReviewUrl(raw: string): string | null {
   }
 }
 
-export function reviewMessage(firstName: string, shopName: string, url: string): string {
+export function reviewMessage(firstName: string, shopName: string, url: string, emoji = "💈"): string {
   const hi = firstName ? `¡Gracias por venir, ${firstName}!` : "¡Gracias por venir!";
-  return `${hi} 💈 Esperamos que te haya gustado. Si tienes un minuto, una reseña nos ayuda muchísimo:\n${url}\n\n⭐ ${shopName}`;
+  return `${hi} ${emoji} Esperamos que te haya gustado. Si tienes un minuto, una reseña nos ayuda muchísimo:\n${url}\n\n⭐ ${shopName}`;
 }
 
 export async function runReviewRequests(db: TenantDb, tenant: Tenant, now = new Date()): Promise<number> {
@@ -63,7 +64,7 @@ export async function runReviewRequests(db: TenantDb, tenant: Tenant, now = new 
     await db.client.updateMany({ where: { id: c.id }, data: { lastReviewAskAt: now } });
 
     const firstName = (c.name || "").trim().split(/\s+/)[0] || "";
-    const text = reviewMessage(firstName, tenant.name, tenant.reviewUrl);
+    const text = reviewMessage(firstName, tenant.name, tenant.reviewUrl, verticalOf(tenant).emoji);
     try {
       if (tpl) await sendWaTemplate(tenant.id, c.phone, tpl, [firstName || "cliente", tenant.name, tenant.reviewUrl], text, { clientId: c.id, meta: { review: b.id } });
       else await sendWa(tenant.id, c.phone, text, { kind: "system", clientId: c.id, meta: { review: b.id } });

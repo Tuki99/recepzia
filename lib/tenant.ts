@@ -1,6 +1,7 @@
 import "server-only";
 import type { Tenant } from "@prisma/client";
 import { prisma } from "./db";
+import { verticalOf } from "./vertical";
 
 export interface OpeningHour {
   d: number;
@@ -14,6 +15,11 @@ export async function getTenant(tenantId: string): Promise<Tenant | null> {
   } catch {
     return null;
   }
+}
+
+/** Emoji del sector del negocio para los mensajes al cliente (💈, 🦷, 🐾…). */
+export async function tenantEmoji(tenantId: string): Promise<string> {
+  return verticalOf((await getTenant(tenantId)) ?? {}).emoji;
 }
 
 /** Branding/identidad por defecto (login, fallback, build sin BD). */

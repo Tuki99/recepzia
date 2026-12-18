@@ -138,6 +138,13 @@ describe("textos del bot según el sector", () => {
     expect(formatWeekly("Klasse", s)).toContain("Ruby atendió 3 conversaciones");
   });
 
+  it("la petición de reseña lleva el emoji del sector", async () => {
+    const { reviewMessage } = await import("@/lib/reviews");
+    expect(reviewMessage("Ana", "Vet Luna", "https://g.page/x", "🐾")).toContain("🐾");
+    expect(reviewMessage("Ana", "Vet Luna", "https://g.page/x", "🐾")).not.toContain("💈");
+    expect(reviewMessage("Ana", "Klasse", "https://g.page/x")).toContain("💈");
+  });
+
   it("el tono usa el emoji del sector", () => {
     expect(toneInstruction("cercano")).toContain("💈");
     expect(toneInstruction("cercano", "🦷")).toContain("🦷");

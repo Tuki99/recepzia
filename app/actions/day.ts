@@ -8,6 +8,7 @@ import { logAudit } from "@/lib/audit";
 import { rescheduleSafe } from "@/lib/booking/create";
 import { sendWaSmart } from "@/lib/wa/smart";
 import { fmtTime, WEEKDAYS, type Role } from "@/lib/constants";
+import { verticalOf } from "@/lib/vertical";
 import { dayBoundsTz, ymdInTz } from "@/lib/dates";
 
 type Ctx = Awaited<ReturnType<typeof getTenantContextStrict>>;
@@ -50,7 +51,7 @@ export async function rescheduleBooking(input: { bookingId: string; barberId: st
   let notified: "sent" | "failed" | "skipped" = "skipped";
   if (input.notify) {
     const first = b.client.name.split(" ")[0];
-    const msg = `Hola ${first} 👋 Hemos cambiado tu cita de *${b.service.name}*: ahora es ${label}. Si no te va bien, respóndenos por aquí y lo arreglamos. 💈`;
+    const msg = `Hola ${first} 👋 Hemos cambiado tu cita de *${b.service.name}*: ahora es ${label}. Si no te va bien, respóndenos por aquí y lo arreglamos. ${verticalOf(tenant).emoji}`;
     try {
       await sendWaSmart(tenantId, b.client.phone, msg, { key: "change", params: [first, b.service.name, label, tenant.name] }, { kind: "system", clientId: b.clientId, meta: { bookingId: b.id, rescheduled: true } });
       notified = "sent";
@@ -88,7 +89,7 @@ export async function previewDelay(barberId: string) {
 
 export async function sendDelay(barberId: string, minutes: number) {
   const ctx = await getTenantContextStrict();
-  const { tenantId, session, db } = ctx;
+  const { tenantId, session, db, tenant } = ctx;
   if (!canTouch(ctx, barberId)) return { ok: false as const, error: "No puedes avisar por otra persona" };
   const mins = [5, 10, 15, 20, 30, 45].includes(minutes) ? minutes : 15;
   const barber = await db.barber.findFirst({ where: { id: barberId }, select: { name: true } });
@@ -97,7 +98,7 @@ export async function sendDelay(barberId: string, minutes: number) {
   let failed = 0;
   for (const r of rows) {
     const later = new Date(r.startAt.getTime() + mins * 60_000);
-    const msg = `Hola ${r.client.name.split(" ")[0]} 👋 ${barber?.name.split(" ")[0] ?? "Tu barbero"} va con unos ${mins} minutos de retraso. Tu cita de las ${fmtTime(r.startAt)} empezará hacia las ${fmtTime(later)}. ¡Perdona las molestias! 💈`;
+    const msg = `Hola ${r.client.name.split(" ")[0]} 👋 ${barber?.name.split(" ")[0] ?? `Tu ${verticalOf(tenant).staffSingular.toLowerCase()}`} va con unos ${mins} minutos de retraso. Tu cita de las ${fmtTime(r.startAt)} empezará hacia las ${fmtTime(later)}. ¡Perdona las molestias! ${verticalOf(tenant).emoji}`;
     try {
       await sendWaSmart(
         tenantId,

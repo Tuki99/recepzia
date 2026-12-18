@@ -9,6 +9,7 @@ import { normalizePhone } from "../phone";
 import { logAudit } from "../audit";
 import { sendWa } from "../wa/send";
 import { WEEKDAYS, fmtDateShort } from "../constants";
+import { tenantEmoji } from "../tenant";
 
 export interface ToolCtx {
   role: string;
@@ -519,7 +520,7 @@ export const ACTION_TOOLS: AiTool[] = [
       const booking = res.booking;
       await settleWaitlistForBooking(db, client.id, service.id).catch(() => null); // su espera de este servicio queda satisfecha
       await logAudit({ tenantId, actor, action: "booking.created", entity: "booking", entityId: booking.id, summary: `Asistente IA · ${client.name} · ${service.name} con ${barber.name.split(" ")[0]} · ${hhmm(start)}` });
-      if (client.phone) await sendWa(tenantId, client.phone, `¡Cita confirmada! ✅ ${service.name} con ${barber.name.split(" ")[0]} el ${WEEKDAYS[start.getDay()]} ${fmtDateShort(start)} a las ${hhmm(start)}. 💈`, { clientId: client.id }).catch(() => {});
+      if (client.phone) await sendWa(tenantId, client.phone, `¡Cita confirmada! ✅ ${service.name} con ${barber.name.split(" ")[0]} el ${WEEKDAYS[start.getDay()]} ${fmtDateShort(start)} a las ${hhmm(start)}. ${await tenantEmoji(tenantId)}`, { clientId: client.id }).catch(() => {});
       return { ok: true, cita: { cliente: client.name, servicio: service.name, barbero: barber.name.split(" ")[0], dia: ymd(start), hora: hhmm(start), eur: e(service.priceCents) } };
     },
   },
@@ -565,7 +566,7 @@ export const ACTION_TOOLS: AiTool[] = [
         return { ok: false, error: "esa hora no está libre", alternativas: slots.slice(0, 6).map((s) => s.label) };
       }
       await logAudit({ tenantId, actor, action: "booking.rescheduled", entity: "booking", entityId: b.id, summary: `Asistente IA · ${b.client.name} → ${ymd(newStart)} ${hhmm(newStart)}` });
-      if (b.client.phone) await sendWa(tenantId, b.client.phone, `Tu cita se ha movido ✅ ${b.service.name} con ${barber.name.split(" ")[0]} el ${WEEKDAYS[newStart.getDay()]} ${fmtDateShort(newStart)} a las ${hhmm(newStart)}. 💈`, { clientId: b.clientId }).catch(() => {});
+      if (b.client.phone) await sendWa(tenantId, b.client.phone, `Tu cita se ha movido ✅ ${b.service.name} con ${barber.name.split(" ")[0]} el ${WEEKDAYS[newStart.getDay()]} ${fmtDateShort(newStart)} a las ${hhmm(newStart)}. ${await tenantEmoji(tenantId)}`, { clientId: b.clientId }).catch(() => {});
       return { ok: true, reprogramada: { cliente: b.client.name, nuevo_dia: ymd(newStart), nueva_hora: hhmm(newStart), barbero: barber.name.split(" ")[0] } };
     },
   },

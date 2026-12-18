@@ -4,7 +4,7 @@ import { isSlotFree, createBookingSafe } from "./booking/create";
 import { withSerializableRetry } from "./db-retry";
 import { sendWa, sendWaTemplate } from "./wa/send";
 import { normalizePhone } from "./phone";
-import { parseTemplates } from "./tenant";
+import { parseTemplates, tenantEmoji } from "./tenant";
 import { prisma } from "./db";
 import { logAudit } from "./audit";
 import { fmtTime, fmtDateShort, WEEKDAYS } from "./constants";
@@ -119,7 +119,7 @@ async function offerGap(tenantId: string, barberId: string, barberName: string, 
 
   const when = `${WEEKDAYS[startAt.getDay()].toLowerCase()} ${fmtDateShort(startAt)} a las ${fmtTime(startAt)}`;
   const msg =
-    `¡Hola ${picked.client.name.split(" ")[0]}! 💈 Se acaba de liberar un hueco para ` +
+    `¡Hola ${picked.client.name.split(" ")[0]}! ${await tenantEmoji(tenantId)} Se acaba de liberar un hueco para ` +
     `*${picked.service.name}* con *${barberName.split(" ")[0]}* el ${when}. ` +
     `¿Lo quieres? Responde *SÍ* y es tuyo.`;
   try {
@@ -267,7 +267,7 @@ export async function acceptWaitlistOffer(tenantId: string, waitlistId: string) 
     console.error(`waitlist: reserva creada (${booking.id}) pero fallo marcando la fila ${waitlistId} como 'filled' (tenant ${tenantId})`, e);
   }
   try {
-    await sendWa(tenantId, wl.client.phone, `¡Hecho! ✅ Te esperamos el ${fmtDateShort(wl.offeredBookingSlot!)} a las ${fmtTime(wl.offeredBookingSlot!)}. ¡Hasta luego! 💈`, { clientId: wl.clientId });
+    await sendWa(tenantId, wl.client.phone, `¡Hecho! ✅ Te esperamos el ${fmtDateShort(wl.offeredBookingSlot!)} a las ${fmtTime(wl.offeredBookingSlot!)}. ¡Hasta luego! ${await tenantEmoji(tenantId)}`, { clientId: wl.clientId });
   } catch (e) {
     console.error(`waitlist: reserva creada (${booking.id}) pero fallo notificando a ${wl.client.phone} (tenant ${tenantId})`, e);
   }

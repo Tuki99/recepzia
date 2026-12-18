@@ -14,6 +14,7 @@ import { runReviewRequests } from "./reviews";
 import { runTrialChecks } from "./trial";
 import { parseReminderHours } from "./tenant";
 import { fmtTime, fmtDateShort, WEEKDAYS } from "./constants";
+import { verticalOf } from "./vertical";
 
 const OCCUPYING = ["pending", "confirmed"] as const;
 
@@ -51,7 +52,7 @@ async function runReminderField(db: TenantDb, tenant: Tenant, field: "reminded24
       const msg =
         field === "reminded24"
           ? `Te recordamos tu cita: *${b.service.name}* con *${b.barber.name.split(" ")[0]}* el ${when}.\n\nResponde *SÍ* para confirmar tu asistencia, o *CANCELAR* si no puedes venir (así ese hueco no se pierde) 🙏`
-          : `Te recordamos tu cita: *${b.service.name}* con *${b.barber.name.split(" ")[0]}* el ${when}. ¡Te esperamos! 💈`;
+          : `Te recordamos tu cita: *${b.service.name}* con *${b.barber.name.split(" ")[0]}* el ${when}. ¡Te esperamos! ${verticalOf(tenant).emoji}`;
       // Fuera de la ventana de 24 h solo llega la plantilla aprobada («reminder»).
       await sendWaSmart(
         tenant.id,
