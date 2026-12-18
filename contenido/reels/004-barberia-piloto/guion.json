@@ -46,7 +46,8 @@
           "desc": "Móvil boca arriba vibrando sobre el mostrador de madera de una barbería a oscuras; la pantalla ilumina el mostrador",
           "prompt": "Vertical 9:16. Extreme close-up of a smartphone lying face up on a worn wooden barbershop counter at night, the shop is dark, the phone screen lights up and the phone vibrates, its glow spilling on the wood and on a pair of scissors and a comb. Cinematic, shot on 35mm, shallow depth of field, warm tungsten practical light against deep navy blue shadows, subtle film grain. Slow push-in. No text, no logos, no people.",
           "amb": "local",
-          "porque": "Abre en el detalle: el móvil es el protagonista y se entiende sin contexto."
+          "porque": "La pantalla se enciende a 1 s del clip: arranco en 0,3 s para que la portada sea el móvil a oscuras y se ilumine justo antes de «vibra».",
+          "desde": 0.3
         }
       ],
       "acciones": [
@@ -87,7 +88,9 @@
           "entra": "corte",
           "desc": "Cartel de «Cerrado» colgado en la puerta de cristal, que aún se balancea",
           "prompt": "Vertical 9:16. Close-up of a small hanging sign on the glass door of a barbershop at night, the sign still swinging gently after being flipped, blurred street lights behind the glass. The sign reads CERRADO in simple serif letters. Cinematic, 35mm, warm interior light against navy night, subtle film grain. No other text.",
-          "amb": "local"
+          "amb": "local",
+          "desde": 1,
+          "porque": "El cartel aún se balancea y pasan luces de coche detrás del cristal."
         }
       ],
       "acciones": [
@@ -133,7 +136,9 @@
           "entra": "corte",
           "desc": "El móvil sobre el mostrador vacío: la pantalla se apaga sola; nadie en la barbería",
           "prompt": "Vertical 9:16. Medium shot of an empty dark barbershop counter with a smartphone lying on it, the phone screen glows for a moment and then turns off, leaving the counter in darkness, an empty barber chair out of focus behind. Static camera, cinematic 35mm, navy shadows, faint warm practical light, subtle film grain. No people, no text.",
-          "amb": "local"
+          "amb": "local",
+          "desde": 3.3,
+          "porque": "La pantalla se apaga a 4,7 s del clip y la barbería se queda a oscuras: el tramo acaba justo en el apagón."
         }
       ],
       "acciones": [
@@ -152,11 +157,13 @@
           "en": "reserva",
           "id": "P06",
           "fuente": "veo",
-          "mov": "der",
+          "mov": "fijo",
           "entra": "corte",
           "desc": "Al otro lado de la calle, otra barbería con la luz encendida y el letrero iluminado",
           "prompt": "Vertical 9:16. Night street seen from inside a dark shop window: across the street another barbershop is brightly lit and open, warm light pouring onto the wet pavement, a glowing barber pole turning. Slow lateral pan to the right. Cinematic 35mm, navy night, warm amber glow, reflections on the glass, subtle film grain. No readable text, no logos.",
-          "amb": "calle"
+          "amb": "calle",
+          "desde": 2.4,
+          "porque": "Alguien cruza y entra en la barbería de enfrente justo en «reserva»."
         }
       ],
       "acciones": [
@@ -179,7 +186,9 @@
           "entra": "rebobinar",
           "desc": "El mismo móvil del principio: la noche vuelve a empezar",
           "rebobinado": 1,
-          "amb": "local"
+          "amb": "local",
+          "desde": 0.3,
+          "porque": "Mismo arranque que el primero: el rebobinado acaba en este fotograma y la noche empieza otra vez."
         },
         {
           "en": "Recepzia",
@@ -243,7 +252,8 @@
           "entra": "corte",
           "desc": "Primer plano del pulgar de Marcos tocando la pantalla del móvil para elegir la hora",
           "prompt": "Vertical 9:16. Extreme close-up of a thumb tapping a reply on a smartphone screen in a dim living room at night, the screen light reflecting on the skin, shallow depth of field. Cinematic 35mm, warm lamp light and navy shadows, subtle film grain. The screen content is blurred and unreadable.",
-          "amb": "salon"
+          "amb": "salon",
+          "porque": "Imagen fija con acercamiento lento: solo dura 0,8 s y no compensa gastar un vídeo."
         },
         {
           "en": "cinco",
@@ -281,17 +291,21 @@
           "entra": "corte",
           "desc": "La mano del barbero apaga el interruptor de la luz de la barbería",
           "prompt": "Vertical 9:16. Close-up of a barber's hand, with a few tattoos and a silver ring, pressing an old light switch on a tiled wall; the warm light of the barbershop goes off. Cinematic 35mm, warm tungsten turning to navy darkness, subtle film grain. No face visible, no text.",
-          "amb": "local"
+          "amb": "local",
+          "desde": 0.9,
+          "porque": "El dedo pulsa a 1,5 s del clip y la luz se apaga a 2,5 s; después la mano se deforma, así que el tramo acaba antes."
         },
         {
           "en": "vas",
           "id": "P10",
           "fuente": "veo",
-          "mov": "acercar",
+          "mov": "fijo",
           "entra": "corte",
           "desc": "El barbero baja la persiana y se va andando por la calle, de espaldas, con las manos en los bolsillos",
           "prompt": "Vertical 9:16. Night street, a barber seen from behind pulls down the metal shutter of his small barbershop and walks away calmly with his hands in his pockets, street lamps glowing, wet pavement reflections. Cinematic 35mm, navy night, warm amber lamps, subtle film grain, slow push-in. No faces, no readable text.",
-          "amb": "calle"
+          "amb": "calle",
+          "desde": 4.1,
+          "porque": "La primera mitad del clip sube la persiana en vez de bajarla: uso solo la segunda, cuando se va andando calle abajo."
         }
       ],
       "acciones": [

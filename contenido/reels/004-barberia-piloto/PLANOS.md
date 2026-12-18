@@ -1,21 +1,21 @@
 # Planos de «Episodio 1 · Barbería · 21:47 (piloto con la campana)»
 
-13 cortes, 11 planos distintos; faltan 8. Cada plano va en `media/<código>.mp4` (vertical 9:16, 1080×1920, sin música; el sonido lo pone el montaje). El montaje se rehace solo al añadirlos.
+13 cortes, 11 planos distintos; faltan 1. Cada plano va en `media/<código>.mp4` (vertical 9:16, 1080×1920, sin música; el sonido lo pone el montaje). El montaje se rehace solo al añadirlos.
 
 | Plano | Entra (s) | Dura (s) | Fuente | Qué se ve | Estado |
 |---|---|---|---|---|---|
-| P01 | 0 | 2.67 | Generar con Veo | Móvil boca arriba vibrando sobre el mostrador de madera de una barbería a oscuras; la pantalla ilumina el mostrador | falta |
+| P01 | 0 | 2.67 | Generar con Veo | Móvil boca arriba vibrando sobre el mostrador de madera de una barbería a oscuras; la pantalla ilumina el mostrador | listo |
 | P02 | 2.67 | 1.26 | Generar con Veo | Plano general de una barbería pequeña cerrada de noche: sillones vacíos, espejos, luz de la calle entrando por el escaparate | listo |
-| P03 | 3.93 | 1.037 | Generar con Veo | Cartel de «Cerrado» colgado en la puerta de cristal, que aún se balancea | falta |
+| P03 | 3.93 | 1.037 | Generar con Veo | Cartel de «Cerrado» colgado en la puerta de cristal, que aún se balancea | listo |
 | P04 | 4.967 | 2.146 | Generar con Veo | Un chico de unos 25 años en el sofá de su casa, de noche, escribiendo en el móvil; la pantalla le ilumina la cara | listo |
-| P05 | 7.113 | 2.56 | Generar con Veo | El móvil sobre el mostrador vacío: la pantalla se apaga sola; nadie en la barbería | falta |
-| P06 | 9.673 | 2.372 | Generar con Veo | Al otro lado de la calle, otra barbería con la luz encendida y el letrero iluminado | falta |
-| P01 | 13.045 | 1.44 | Generar con Veo | El mismo móvil del principio: la noche vuelve a empezar | falta |
+| P05 | 7.113 | 2.56 | Generar con Veo | El móvil sobre el mostrador vacío: la pantalla se apaga sola; nadie en la barbería | listo |
+| P06 | 9.673 | 2.372 | Generar con Veo | Al otro lado de la calle, otra barbería con la luz encendida y el letrero iluminado | listo |
+| P01 | 13.045 | 1.44 | Generar con Veo | El mismo móvil del principio: la noche vuelve a empezar | listo |
 | P07 | 14.485 | 5.97 | Grabación de pantalla | Grabación de pantalla del WhatsApp de la barbería de prueba: llega el mensaje de Marcos y el asistente contesta con las horas libres; Marcos elige las 17:00 y el asistente confirma | falta |
-| P08 | 20.455 | 0.843 | Generar con Veo | Primer plano del pulgar de Marcos tocando la pantalla del móvil para elegir la hora | falta |
+| P08 | 20.455 | 0.843 | Generar con Veo | Primer plano del pulgar de Marcos tocando la pantalla del móvil para elegir la hora | listo |
 | P07 | 21.298 | 3.323 | Grabación de pantalla | Sigue la grabación de pantalla (P07) | falta |
-| P09 | 24.621 | 1.84 | Generar con Veo | La mano del barbero apaga el interruptor de la luz de la barbería | falta |
-| P10 | 26.461 | 1.042 | Generar con Veo | El barbero baja la persiana y se va andando por la calle, de espaldas, con las manos en los bolsillos | falta |
+| P09 | 24.621 | 1.84 | Generar con Veo | La mano del barbero apaga el interruptor de la luz de la barbería | listo |
+| P10 | 26.461 | 1.042 | Generar con Veo | El barbero baja la persiana y se va andando por la calle, de espaldas, con las manos en los bolsillos | listo |
 | P11 | 27.503 | 8.986 | Generar con Veo | Un móvil en una mesilla de noche, a oscuras, que se ilumina una y otra vez con notificaciones | listo |
 
 ## Cómo conseguir cada plano

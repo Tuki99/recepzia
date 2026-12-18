@@ -21,8 +21,3 @@ Total: **36.489 s**. Voz: voz guía provisional (ef_dora, Kokoro), se sustituye 
 ## Avisos
 
 - Más de 1 s sin cambios en pantalla en: 0.15-1.21 s, 7.593-8.673 s, 17.393-18.447 s, 21.298-22.314 s. Añade una acción o parte la frase.
-- Falta el ambiente «local» (contenido/sonidos/amb-local.mp3).
-- Falta el ambiente «salon» (contenido/sonidos/amb-salon.mp3).
-- Falta el ambiente «calle» (contenido/sonidos/amb-calle.mp3).
-- Falta el ambiente «dormitorio» (contenido/sonidos/amb-dormitorio.mp3).
-- Falta la música «musica-piloto» (contenido/sonidos/musica-piloto.mp3).
