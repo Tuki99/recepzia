@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import StickyCta from '../components/StickyCta.astro';
 import '../styles/legacy/barberia.css';
 import '../styles/marca.css';
+import { buildGraph } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -17,13 +18,17 @@ interface Props {
   robots?: string | null;
   jsonld?: string[];
   extraHead?: string;
+  /** Añade SoftwareApplication al grafo (portada). */
+  app?: boolean;
 }
 const {
   title, description, canonical, path,
   ogType = 'website', ogTitle = title, ogDescription = description,
-  robots = null, jsonld = [], extraHead = '',
+  robots = null, jsonld = [], extraHead = '', app = false,
 } = Astro.props;
 const ogImage = 'https://recepzia.com/assets/brand/og.png';
+const noindex = !!robots && robots.includes('noindex');
+const graph = buildGraph(jsonld, { app });
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -33,7 +38,7 @@ const ogImage = 'https://recepzia.com/assets/brand/og.png';
     <title>{title}</title>
     <meta name="description" content={description}>
     {robots && <meta name="robots" content={robots}>}
-    <link rel="canonical" href={canonical}>
+    {!noindex && <link rel="canonical" href={canonical}>}
     <meta name="theme-color" content="#16324F">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
@@ -54,7 +59,7 @@ const ogImage = 'https://recepzia.com/assets/brand/og.png';
     <Fragment set:html={extraHead} />
     <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
-    {jsonld.map((j) => <script type="application/ld+json" set:html={j} />)}
+    <script type="application/ld+json" set:html={graph} />
   </head>
   <body>
     <a href="#main" class="skip-link">Saltar al contenido</a>

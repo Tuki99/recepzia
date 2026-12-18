@@ -1,4 +1,6 @@
 ruby.recepzia.com {
+	# El panel no debe salir en buscadores (el login no lleva noindex)
+	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy 172.17.0.1:3032
 }
 
@@ -17,6 +19,15 @@ recepzia.com {
 	}
 	encode zstd gzip
 
+	# Una sola URL por página: /precios.html -> /precios e /index.html -> / (301)
+	@index path /index.html
+	redir @index /{?query} permanent
+	@dothtml {
+		path_regexp dothtml ^/(.+)\.html$
+		not path /404.html /google943a520a1cbc0cfb.html
+	}
+	redir @dothtml /{re.dothtml.1}{?query} permanent
+
 	# URLs limpias: /precios -> precios.html
 	try_files {path} {path}.html {path}/index.html
 
@@ -26,9 +37,12 @@ recepzia.com {
 		file_server
 	}
 
-	# Cache larga para estáticos
-	@static path /fonts/* /assets/* /_astro/* /favicon.svg
+	# Caché larga solo para archivos con hash o que no cambian (_astro, fuentes).
+	# Logotipos, favicon e imagen OG pueden cambiar con la marca: un día.
+	@static path /fonts/* /_astro/*
 	header @static Cache-Control "public, max-age=31536000, immutable"
+	@marca path /assets/* /favicon.svg
+	header @marca Cache-Control "public, max-age=86400"
 
 	# Cabeceras de seguridad
 	header {
