@@ -1,7 +1,7 @@
 // Hoja de personaje de la campana: un vídeo corto con todos sus estados, para aprobar
 // su personalidad antes de meterla en los reels. Usa el mismo módulo que el motor.
 //   node contenido/campana/build-hoja.mjs
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "../motor/campana.mjs";
@@ -25,7 +25,7 @@ const A = (hacer, t, extra = {}) => { const r = C.accion({ hacer, ...extra }, r2
 
 L.push(...C.inicio(DUR, false));
 // Demostración en grande, en el centro
-L.push(`tl.set("#cb-pos", { x: ${540 - 120 * 2.6}, y: 620, scale: 2.6 }, 0);`);
+L.push(`tl.set(["#cb-pos", "#cbl-pos"], { x: ${540 - 120 * 2.6}, y: 620, scale: 2.6 }, 0);`);
 A("campana-aparece", 0.1);
 A("campana-suena", 2.7);
 A("campana-suena", 3.25, { vol: 0.3 });
@@ -60,7 +60,8 @@ const glifos = [...wm.matchAll(/<path [^>]*\/>/g)].map((m) => m[0]);
 const marca = `<svg id="marca" viewBox="0 0 4162 907" width="860" height="187" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:110px;top:806px;opacity:0">${glifos.slice(0, 8).join("")}<g class="punto">${glifos[8]}</g></svg>`;
 let pista = 10;
 const audios = S.map((s) => {
-  copyFileSync(join(SFX, `${s.sfx}.mp3`), join(out, `assets/sfx/${s.sfx}.mp3`));
+  const propio = resolve(AQUI, "../sonidos", `${s.sfx}.mp3`);
+  copyFileSync(existsSync(propio) ? propio : join(SFX, `${s.sfx}.mp3`), join(out, `assets/sfx/${s.sfx}.mp3`));
   return `<audio id="a${pista}" src="assets/sfx/${s.sfx}.mp3" data-start="${s.t}" data-duration="${Math.min(1.6, DUR - s.t).toFixed(2)}" data-track-index="${pista++}" data-volume="${s.vol}"></audio>`;
 }).join("\n      ");
 

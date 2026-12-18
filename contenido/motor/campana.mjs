@@ -15,8 +15,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const r2 = (n) => Math.round(n * 1000) / 1000;
-// Sonido de la campana: provisional (biblioteca de HyperFrames) hasta tener el «ding» propio.
-export const SONIDO = "chime";
+// Sonidos propios de la campana (Pixabay, licencia de uso comercial sin atribución), en
+// contenido/sonidos/ (fuera de git): timbre-2 = «Service/Receptionist bell 2» de OxidVideos
+// (el golpe principal) y timbre-3 = «Bell Ring» de Universfield (el toque suave).
+export const SONIDO = "timbre-2", SONIDO_SUAVE = "timbre-3";
+export const SONIDOS_PROPIOS = [SONIDO, SONIDO_SUAVE];
+// Todo lo que mueve la campana de sitio mueve también su luz (que va en otra capa).
+const POS = `["#cb-pos", "#cbl-pos"]`;
 // Casa: esquina superior izquierda, fuera de los botones de Instagram.
 export const CASA = { x: 58, y: 150, s: 0.6 };
 const W = 240, H = 210; // caja del dibujo original
@@ -30,20 +35,28 @@ export function svg(brand) {
   const b = readFileSync(join(brand, "logos/logo-bell.svg"), "utf8");
   if (!b.includes(`d="${CUPULA}"`)) throw new Error("La campana de brand/logos ha cambiado: revisa motor/campana.mjs");
   const pomo = (fill) => `<rect x="100" y="26" width="40" height="18" rx="9" fill="${fill}"/><rect x="115" y="42" width="10" height="16" rx="5" fill="${fill}"/>`;
-  return `<svg id="campana" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+  const luzSvg = `<svg id="campana-luz" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <radialGradient id="cbLuz"><stop offset="0" stop-color="#F6C54F" stop-opacity=".55"/><stop offset=".22" stop-color="${ORO}" stop-opacity=".32"/><stop offset=".55" stop-color="${ORO}" stop-opacity=".09"/><stop offset="1" stop-color="${ORO}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cbAmb"><stop offset="0" stop-color="#2F5F8F"/><stop offset=".4" stop-color="#1E4166" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cbCalor"><stop offset="0" stop-color="#B9761A"/><stop offset=".45" stop-color="#7A4A0E" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cbNucleo"><stop offset="0" stop-color="#FFD06A"/><stop offset=".35" stop-color="#E3A63A" stop-opacity=".55"/><stop offset="1" stop-color="#E3A63A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="cbl-pos"><g id="cb-luz" opacity="0"><circle cx="120" cy="108" r="700" fill="url(#cbAmb)"/><circle cx="120" cy="110" r="290" fill="url(#cbCalor)"/><circle cx="120" cy="112" r="150" fill="url(#cbNucleo)"/></g></g>
+</svg>`;
+  return luzSvg + `<svg id="campana" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="cbBloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
     <linearGradient id="cbFilo" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
     <mask id="cbMk" maskUnits="userSpaceOnUse" x="-40" y="-40" width="320" height="290">${pomo("#FFFFFF")}<path d="${CUPULA}" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/><rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="#FFFFFF" stroke-width="12"/></mask>
     <filter id="cbDifuso" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
   <g id="cb-estelas"></g>
   <g id="cb-pos"><g id="cb-salto"><g id="cb-respira">
-    <circle id="cb-luz" cx="120" cy="108" r="520" fill="url(#cbLuz)" opacity="0"/>
     <ellipse id="cb-sombra" cx="120" cy="184" rx="70" ry="7" fill="#06111C" opacity="0" filter="url(#cbDifuso)"/>
     <g id="cb-anillos">${[0, 1, 2].map((k) => `<circle id="cb-an${k}" cx="120" cy="104" r="64" fill="none" stroke="${ORO}" stroke-width="4" opacity="0"/>`).join("")}</g>
     <g id="cb-puntos" opacity="0">${[0, 1, 2].map((k) => `<circle id="cb-pt${k}" cx="${96 + k * 24}" cy="-6" r="7" fill="${ORO}"/>`).join("")}</g>
     <g id="cb-cuerpo">
+      <g id="cb-bloom" opacity="0" filter="url(#cbBloom)">${pomo("#FFC65A")}<path d="${CUPULA}" fill="none" stroke="#FFC65A" stroke-width="16" stroke-linecap="round"/><rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="#FFD98A" stroke-width="12"/></g>
       <g id="cb-pomo">${pomo(CREMA)}</g>
       <path id="cb-cupula" d="${CUPULA}" fill="none" stroke="${ORO}" stroke-width="14" stroke-linecap="round"/>
       <rect id="cb-base" x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="${CREMA}" stroke-width="12"/>
@@ -54,7 +67,8 @@ export function svg(brand) {
 </svg>`;
 }
 
-export const css = `#campana { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:visible; }`;
+export const css = `#campana, #campana-luz { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:visible; }
+#campana-luz { mix-blend-mode:screen; }`;
 
 // Funciones de página: dónde está cada tarjeta respecto a la campana, y la estela dorada.
 export const preludio = `
@@ -92,6 +106,8 @@ function luz(T, pico = 1, caida = 0.9) {
   return [
     `tl.fromTo("#cb-luz", { opacity: 0, scale: 0.82 }, { opacity: ${pico}, scale: 1, duration: 0.07, ease: "power2.out", immediateRender: false }, ${r2(T)});`,
     `tl.to("#cb-luz", { opacity: 0, scale: 1.12, duration: ${caida}, ease: "power2.out" }, ${r2(T + 0.07)});`,
+    `tl.fromTo("#cb-bloom", { opacity: 0 }, { opacity: ${pico}, duration: 0.06, ease: "power2.out", immediateRender: false }, ${r2(T)});`,
+    `tl.to("#cb-bloom", { opacity: 0, duration: ${r2(caida * 0.8)}, ease: "power2.out" }, ${r2(T + 0.06)});`,
   ];
 }
 
@@ -108,8 +124,8 @@ function filo(T, dur = 0.55) {
 export function inicio(total, visible = true) {
   const n = Math.max(1, Math.floor(total / 3.6));
   return [
-    `tl.set("#cb-pos", { svgOrigin: "0 0" }, 0); tl.set(["#cb-cuerpo", "#cb-salto", "#cb-respira"], { svgOrigin: "120 172" }, 0); tl.set("#cb-pomo", { svgOrigin: "120 58" }, 0); tl.set("#cb-luz", { svgOrigin: "120 108" }, 0); tl.set("#cb-sombra", { svgOrigin: "120 184" }, 0);`,
-    `tl.set("#cb-pos", { x: ${CASA.x}, y: ${CASA.y}, scale: ${CASA.s}, opacity: ${visible ? 1 : 0} }, 0);`,
+    `tl.set(${POS}, { svgOrigin: "0 0" }, 0); tl.set(["#cb-cuerpo", "#cb-salto", "#cb-respira"], { svgOrigin: "120 172" }, 0); tl.set("#cb-pomo", { svgOrigin: "120 58" }, 0); tl.set("#cb-luz", { svgOrigin: "120 108" }, 0); tl.set("#cb-sombra", { svgOrigin: "120 184" }, 0);`,
+    `tl.set(${POS}, { x: ${CASA.x}, y: ${CASA.y}, scale: ${CASA.s} }, 0); tl.set("#cb-pos", { opacity: ${visible ? 1 : 0} }, 0);`,
     `tl.set("#cb-sombra", { opacity: ${visible ? 0.55 : 0} }, 0);`,
     `tl.fromTo("#cb-respira", { scaleY: 1, scaleX: 1 }, { scaleY: 1.018, scaleX: 0.994, duration: 1.8, repeat: ${n * 2 - 1}, yoyo: true, ease: "sine.inOut", immediateRender: false }, 0);`,
   ];
@@ -165,7 +181,8 @@ export function recoger(sels, T, S) {
 // Desplazamiento con inercia: se inclina hacia donde va y se endereza con un muelle al llegar.
 function viaje(x, y, s, T, dur, hacia, extra = "") {
   return [
-    `tl.to("#cb-pos", { x: ${r2(x)}, y: ${r2(y)}, scale: ${s}${extra}, duration: ${dur}, ease: "power4.inOut" }, ${r2(T)});`,
+    `tl.to(${POS}, { x: ${r2(x)}, y: ${r2(y)}, scale: ${s}, duration: ${dur}, ease: "power4.inOut" }, ${r2(T)});`,
+    ...(extra ? [`tl.to("#cb-pos", { opacity: 1, duration: 0.2 }, ${r2(T)});`] : []),
     `tl.to("#cb-salto", { rotation: ${hacia * 7}, duration: ${r2(dur * 0.45)}, ease: "power2.out" }, ${r2(T)});`,
     ...muelle("#cb-salto", "rotation", -hacia * 5, r2(T + dur * 0.62), { n: 4, per: 0.2, decay: 0.45 }),
   ];
@@ -190,7 +207,7 @@ export function accion(a, T, st) {
       L.push(...muelle("#cb-cuerpo", "scaleY", 0.07, r2(T + 0.92), { base: 1, n: 4, per: 0.15 }));
       L.push(`tl.to("#cb-cuerpo", { scaleX: 1, duration: 0.35 }, ${r2(T + 0.92)});`);
       L.push(...luz(r2(T + 0.88), 0.75, 1.0), ...filo(r2(T + 0.95), 0.6));
-      S.push({ t: r2(T + 0.86), sfx: SONIDO, vol: 0.28 });
+      S.push({ t: r2(T + 0.86), sfx: SONIDO_SUAVE, vol: 0.35 });
       break;
     case "campana-suena":
       L.push(...suena(T, S, a.vol));
@@ -202,6 +219,7 @@ export function accion(a, T, st) {
       const ciclos = Math.max(1, Math.round((d - 0.35) / 0.5));
       L.push(`tl.to("#cb-luz", { opacity: 0.8, duration: 0.25, yoyo: true, repeat: ${ciclos * 2 - 1}, ease: "sine.inOut" }, ${r2(T + 0.35)});`);
       L.push(`tl.to("#cb-luz", { opacity: 0, duration: 0.6, ease: "power2.inOut" }, ${r2(T + d)});`);
+      L.push(`tl.fromTo("#cb-bloom", { opacity: 0 }, { opacity: 0.7, duration: 0.35, immediateRender: false }, ${T}); tl.to("#cb-bloom", { opacity: 0, duration: 0.6 }, ${r2(T + d)});`);
       for (let t = T + 0.15; t < T + d - 0.3; t += 0.75) L.push(...filo(r2(t), 0.6));
       L.push(`tl.fromTo("#cb-puntos", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", immediateRender: false }, ${r2(T + 0.1)});`);
       for (let k = 0; k < 3; k++) L.push(`tl.fromTo("#cb-pt${k}", { y: 0 }, { y: -12, duration: 0.22, yoyo: true, repeat: ${Math.max(1, Math.floor((d - 0.4) / 0.66)) * 2 - 1}, repeatDelay: 0.22, ease: "sine.inOut", immediateRender: false }, ${r2(T + 0.3 + k * 0.11)});`);
