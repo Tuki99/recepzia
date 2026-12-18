@@ -12,7 +12,7 @@
 //   · Acento: oro sobre azul; sobre crema, navy-mid con rotulador oro (el oro no va como texto sobre crema).
 //   · Nada de opacidades bajas: lo que está, se ve.
 //   · Los bloques de texto fluyen en columna (no hay posiciones fijas que se pisen al cambiar un texto).
-// Tipos de diapositiva: portada-editorial · historia · cuenta · regla · resumen · cierre.
+// Tipos de diapositiva: portada-editorial · historia · cuenta · regla · plantilla · resumen · cierre · story (historias de Instagram, 1080×1920).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +24,7 @@ const BRAND = join(RAIZ, "brand");
 const SFX = "/usr/local/lib/node_modules/hyperframes/dist/skills/media-use/audio/assets/sfx";
 const NAVY = "#16324F", ORO = "#E3B23E", CREMA = "#F5EDDD";
 
+let ALTO = 1440; // 1920 con "formato": "historia"
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const md = (s = "") => esc(s).replace(/\*([^*]+)\*/g, '<span class="mk">$1</span>');
 
@@ -164,7 +165,7 @@ const S = {
     const c = CAMPANA_PORTADA;
     return `${memb(d.membrete?.[0] ?? "Recepción · nº 2147", d.membrete?.[1] ?? "jue · 23:10")}
     <div class="k" style="left:84px;top:178px">${esc(d.kicker)}</div>
-    <div class="hero fit" style="left:66px;right:60px;top:206px;font-size:206px"><span class="hw">${esc(d.palabra)}<svg class="tacha" viewBox="0 0 968 110" preserveAspectRatio="none"><path d="M14 74 C 260 46, 560 84, 954 30" fill="none" stroke="${ORO}" stroke-width="18" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></div>
+    <div class="hero fit" style="left:66px;right:60px;top:206px;font-size:206px"><span class="hw">${esc(d.palabra)}${d.tachar === false ? "" : `<svg class="tacha" viewBox="0 0 968 110" preserveAspectRatio="none"><path d="M14 74 C 260 46, 560 84, 954 30" fill="none" stroke="${ORO}" stroke-width="18" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}</span></div>
     <div class="nota" style="left:84px;top:630px;width:540px;transform:rotate(-2.5deg)"><div class="cinta"></div><div class="meta">${esc(d.nota.meta)}</div><div class="tx">${esc(d.nota.texto)}</div></div>
     ${sinCampana ? "" : `<div style="left:${c.izq}px;top:${c.arriba}px;z-index:12">${campana({ claro: tema === "crema", pose: "dormida", ancho: c.ancho })}</div>`}
     <div class="menos" style="right:84px;top:648px;font-size:280px">${esc(d.numero)}</div>
@@ -198,6 +199,21 @@ const S = {
       <div class="panel" style="margin-top:auto"><div class="campana">${campana({ claro: true, pose: "suena", ancho: 130 })}</div><div class="cab">WhatsApp · ${esc(d.quien || "Marcos")}</div>${burb("e", d.cliente, d.horaCliente || "21:47")}${burb("s", d.buena, d.horaBuena || "21:47", "bien")}</div>
     </div>`;
   },
+  plantilla(d) {
+    const chat = d.chat.map(([lado, txt, hora]) => burb(lado, txt, hora, lado === "s" ? "bien" : "")).join("");
+    return `${memb(`Mensaje 0${d.n} / 0${d.de}`, d.membrete ?? "Para copiar")}
+    <div class="flujo">
+      <div class="k">${esc(d.kicker)}</div>
+      <div class="t1" style="font-size:96px">${md(d.titulo)}</div>
+      <div class="p">${md(d.texto)}</div>
+      <div class="panel" style="margin-top:auto"><div class="campana">${campana({ claro: true, pose: "suena", ancho: 130 })}</div><div class="cab">WhatsApp · ${esc(d.quien || "Tu barbería")}</div>${chat}</div>
+    </div>`;
+  },
+  story(d, tema) {
+    return `<div class="flujo" style="top:300px;bottom:auto"><div class="k">${esc(d.kicker)}</div><div class="t1" style="font-size:${d.tam ?? 104}px">${md(d.titulo)}</div>${d.texto ? `<div class="p">${md(d.texto)}</div>` : ""}</div>
+    <div style="left:390px;top:1330px;z-index:6">${campana({ claro: tema === "crema", pose: d.campana || "suena", ancho: 200 })}</div>
+    <img src="assets/logos/${tema === "navy" ? "wordmark-crema.svg" : "wordmark.svg"}" alt="" style="left:0;right:0;margin:0 auto;bottom:300px;height:44px">`;
+  },
   resumen(d) {
     return `${memb(d.membrete?.[0] ?? "Resumen", d.membrete?.[1] ?? "Para guardar")}
     <div class="flujo"><div class="k">${esc(d.kicker)}</div><div class="t1" style="font-size:88px">${md(d.titulo)}</div>
@@ -210,18 +226,18 @@ const S = {
     <div class="flujo" style="justify-content:flex-end"><div class="t1" style="font-size:96px">${md(d.titulo)}</div><div class="p">${md(d.texto)}</div><div class="pide">${esc(d.pide)}</div></div>`;
   },
 };
-const TEMA = { "portada-editorial": "navy", historia: "crema", cuenta: "crema", regla: "crema", resumen: "crema", cierre: "navy" };
+const TEMA = { "portada-editorial": "navy", historia: "crema", cuenta: "crema", regla: "crema", plantilla: "crema", resumen: "crema", cierre: "navy", story: "navy" };
 
 // ---------- documento ----------
 function documento(cuerpos, total, extraHead = "", extraBody = "", script = "") {
-  return `<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1440">
+  return `<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=${ALTO}">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <style>
 ${tokens()}
-${CSS}
+${CSS.replaceAll("height:1440px", `height:${ALTO}px`)}
 ${extraHead}
 </style></head><body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="1080" data-height="1440">
+<div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="1080" data-height="${ALTO}">
 ${cuerpos}
 ${extraBody}
 </div>
@@ -248,9 +264,10 @@ function preparar(dir) {
 const base = resolve(process.argv[2] || "");
 const cfg = JSON.parse(readFileSync(join(base, "carrusel2.json"), "utf8"));
 const n = cfg.diapositivas.length;
+if (cfg.formato === "historia") ALTO = 1920;
 const html = (d, i, o = {}) => {
   const tema = d.tema || TEMA[d.tipo];
-  return { tema, cuerpo: S[d.tipo](d, tema, o, i, n) + pie(i, n, tema) };
+  return { tema, cuerpo: S[d.tipo](d, tema, o, i, n) + (d.tipo === "story" ? "" : pie(i, n, tema)) };
 };
 {
   const dir = join(base, "proyecto");
@@ -279,5 +296,5 @@ if (cfg.diapositivas[0].tipo === "portada-editorial") {
   const head = `${C.css}\n#campana, #campana-luz { z-index:25; }`;
   writeFileSync(join(dir, "index.html"), documento(`<section class="dia ${h.tema}" id="d0" style="visibility:visible">${h.cuerpo}<div class="grano"></div></section>`, total, head, C.svg(BRAND, { claro: h.tema === "crema" }) + audios, L.join("\n")));
 }
-writeFileSync(join(base, "PIE.txt"), cfg.pie + "\n");
+if (cfg.pie) writeFileSync(join(base, "PIE.txt"), cfg.pie + "\n");
 console.log(`${n} diapositivas · instantes: ${cfg.diapositivas.map((_, i) => i + 0.5).join(",")}`);

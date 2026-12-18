@@ -1,0 +1,11 @@
+{
+  "titulo": "Historias de la semana del 21 de diciembre",
+  "formato": "historia",
+  "diapositivas": [
+    { "tipo": "story", "tema": "navy", "kicker": "Lunes · pregunta para barberos", "titulo": "¿Cuántos WhatsApp te llegan con la barbería *cerrada?*", "texto": "Contesta en la encuesta 👇", "campana": "dormida" },
+    { "tipo": "story", "tema": "crema", "kicker": "Martes · test rápido", "titulo": "¿Qué respuesta llena más *la agenda?*", "texto": "La explicación, en nuestro último post." },
+    { "tipo": "story", "tema": "navy", "kicker": "Miércoles · caja de preguntas", "titulo": "¿El mensaje más raro que te ha llegado *a las tantas?*", "texto": "Los mejores saldrán en un reel. Sin nombres." },
+    { "tipo": "story", "tema": "crema", "kicker": "24 de diciembre", "titulo": "Felices *fiestas.*", "tam": 150, "texto": "Que nadie se quede sin su corte de Navidad. Un abrazo de parte de Recepzia." },
+    { "tipo": "story", "tema": "navy", "kicker": "Sábado · encuesta", "titulo": "¿Enero es flojo en tu *barbería?*", "texto": "El domingo, 4 mensajes para llenarlo.", "campana": "dormida" }
+  ]
+}
