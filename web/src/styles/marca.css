@@ -10,6 +10,8 @@
   sobre crema. El oro se usa solo como subrayado, filete, borde o relleno con
   texto navy encima, o como color de texto sobre navy.
 */
+/* Títulos: Archivo ancha (cambio de marca 18-dic-2026, commit 104a932 de ~/recepzia). */
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root {
   --navy: #16324F;
   --tinta: #0F2233;
@@ -22,7 +24,10 @@
   --humo: #5A6674;
   --lino: #D9D2C4;
   --blanco: #FFFFFF;
-  --font-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display-stretch: 118%;
+  --font-display-weight: 800;
+  --font-display-tracking: -0.03em;
   --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -90,3 +95,11 @@ mark.rz-pendiente {
 .rz-ia strong { color: var(--oro); font-family: var(--font-display); font-size: 1.1rem; }
 .rz-ia p { color: #dbe3ec; margin: 0; }
 .rz-ia a { color: var(--crema-hi); text-decoration-color: var(--oro); }
+
+/* 8. Títulos con Archivo ancha (también en las páginas heredadas). */
+h1, h2, h3, .rz-plan__precio, .rz-prueba__tel, .rz-linea b, .rz-fundador__sello {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight) !important;
+  font-stretch: var(--font-display-stretch);
+  letter-spacing: var(--font-display-tracking) !important;
+}

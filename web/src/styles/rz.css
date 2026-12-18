@@ -21,11 +21,11 @@
 .rz-sec { padding-block: clamp(56px, 9vw, 112px); }
 .rz-sec--crema2 { background: var(--crema-2); }
 .rz-sec--navy { background: var(--navy); color: var(--crema-hi); }
-.rz h1, .rz h2, .rz h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; color: var(--navy); margin: 0; text-wrap: balance; }
+.rz h1, .rz h2, .rz h3 { font-family: var(--font-display); font-weight: var(--font-display-weight); font-stretch: var(--font-display-stretch); letter-spacing: var(--font-display-tracking); line-height: 1.05; color: var(--navy); margin: 0; text-wrap: balance; }
 .rz-sec--navy h2, .rz-sec--navy h3 { color: var(--crema-hi); }
-.rz h1 { font-size: clamp(2.3rem, 6.2vw, 3.9rem); }
-.rz h2 { font-size: clamp(1.8rem, 4.8vw, 3rem); }
-.rz h3 { font-size: 1.25rem; letter-spacing: -.02em; }
+.rz h1 { font-size: clamp(2rem, 5.4vw, 3.4rem); }
+.rz h2 { font-size: clamp(1.6rem, 4.2vw, 2.6rem); }
+.rz h3 { font-size: 1.15rem; }
 .rz p { margin: 0; }
 .rz-lead { font-size: clamp(1.06rem, 2.2vw, 1.25rem); color: var(--humo); max-width: 38em; text-wrap: pretty; }
 .rz-sec--navy .rz-lead { color: #c9d5e2; }
