@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { R, limpiar, palabrasDe } from "./reglas.mjs";
 import * as P from "./post.mjs";
+import * as C from "./campana.mjs";
 
 const MOTOR = dirname(fileURLToPath(import.meta.url));
 const RAIZ = resolve(MOTOR, "../..");
@@ -132,12 +133,15 @@ async function main() {
   const voz = prepararVoz(dir, guion, cache);
   const beats = voz.beats;
   beats.forEach((b) => { b.start = b.pal[0].start; b.end = b.pal[b.pal.length - 1].end; });
-  const total = r2(beats[beats.length - 1].end + R.colaFinal);
+  const total = r2(beats[beats.length - 1].end + (guion.cola ?? R.colaFinal));
+  // La campana de Recepzia está en todos los reels salvo que el guion diga "campana": false.
+  const conCampana = guion.campana !== false;
   const ext = voz.audio.slice(voz.audio.lastIndexOf("."));
   copyFileSync(voz.audio, join(out, "assets/media", "voz" + ext));
 
   // Línea de tiempo
-  const L = [], sonidos = [], eventos = [], st = { mensajes: [], textos: {}, media: [], raiz: RAIZ, out, total };
+  const L = [], sonidos = [], eventos = [], st = { mensajes: [], textos: {}, media: [], raiz: RAIZ, out, total, C: conCampana ? C : null };
+  if (conCampana) L.push(...C.inicio(total, false));
   const tiempoDe = (b, i, en, desde = 0) => {
     if (!en) return { t: b.start, k: desde };
     const k = b.pal.findIndex((p, j) => j >= desde && limpiar(p.texto) === limpiar(en));
@@ -215,7 +219,7 @@ async function main() {
         t = b.pal[k].start; desde = k;
       }
       t = r2(t + (a.retraso || 0));
-      const res = P.efecto(a, t, st) || E.accion(a, t, st);
+      const res = P.efecto(a, t, st) || (conCampana && C.accion(a, t, st)) || E.accion(a, t, st);
       L.push(...res.L); sonidos.push(...res.S); eventos.push(t);
       if (productoEn === null && (a.producto || ["chat", "msg"].includes(a.hacer))) productoEn = t;
     }
@@ -231,9 +235,11 @@ async function main() {
   const audios = [`<audio id="voz" src="assets/media/voz${ext}" data-start="0" data-duration="${r2(Math.min(total, duracion(voz.audio)))}" data-track-index="2" data-volume="1"></audio>`];
   for (const s of sonidos) {
     const f = `${s.sfx}.mp3`;
-    if (!existsSync(join(SFX, f))) throw new Error(`Sonido desconocido: ${s.sfx}`);
-    copyFileSync(join(SFX, f), join(out, "assets/sfx", f));
-    const d = Math.min(duracion(join(SFX, f)), total - s.t);
+    // Primero los sonidos propios (contenido/sonidos, fuera de git), luego la biblioteca de HyperFrames.
+    const origen = [join(RAIZ, "contenido/sonidos", f), join(SFX, f)].find((x) => existsSync(x));
+    if (!origen) throw new Error(`Sonido desconocido: ${s.sfx}`);
+    copyFileSync(origen, join(out, "assets/sfx", f));
+    const d = Math.min(duracion(origen), total - s.t);
     audios.push(`<audio id="sfx${pista}" src="assets/sfx/${f}" data-start="${s.t}" data-duration="${r2(d)}" data-track-index="${pista++}" data-volume="${s.vol}"></audio>`);
   }
   const musica = readdirSync(dir).find((f) => /^musica\.(mp3|wav|m4a)$/i.test(f));
@@ -255,6 +261,7 @@ ${tokensCss(tokens)}
 ${CSS_BASE}
 ${planos.length ? P.css : ""}
 ${E.css}
+${conCampana ? C.css : ""}
     </style>
   </head>
   <body>
@@ -263,12 +270,14 @@ ${planos.length ? `      <div id="planos">${capas.join("")}<div id="tono"></div>
 ${escena}
 ${planos.length ? P.html : ""}
       <div id="velo"></div>
+      ${conCampana ? C.svg(BRAND) : ""}
       <div id="subs">${subs.join("")}</div>
       ${audios.join("\n      ")}
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
+      ${conCampana ? C.preludio : ""}
       ${L.join("\n      ")}
       tl.set({}, {}, ${total});
       window.__timelines["main"] = tl;

@@ -4,9 +4,12 @@
 //
 // Acciones: crono {desde: "21:47:03"} · crono-a {seg} (corre o rebobina el reloj)
 //   noti {de, texto} · esperando {hasta} · perdido {texto} · agenda · cita {hueco, texto}
-//   limpiar · lluvia {mensajes: [[de, texto]], total} · logo {variante, pide}
+//   limpiar · lluvia {mensajes: [[de, texto]], total} · logo {variante, pide, pideEn}
+// Con "campana": true, la notificación, la agenda y la cita salen de la campana de Recepzia.
 import { copyFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
+import * as C from "../campana.mjs";
 
 const r2 = (n) => Math.round(n * 1000) / 1000;
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -31,7 +34,7 @@ export function html({ agenda, textos: tx = {}, media = [] }) {
 
 export const css = `
 #capas { position:absolute; inset:0; }
-#crono { position:absolute; z-index:3; left:80px; top:232px; display:flex; align-items:center; gap:14px; font:700 30px var(--font-body); color:var(--crema-hi); letter-spacing:.08em; font-variant-numeric:tabular-nums; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+#crono { position:absolute; z-index:3; left:236px; top:196px; display:flex; align-items:center; gap:14px; font:700 30px var(--font-body); color:var(--crema-hi); letter-spacing:.08em; font-variant-numeric:tabular-nums; text-shadow:0 2px 12px rgba(0,0,0,.6); }
 #crono .rec { width:18px; height:18px; border-radius:50%; background:var(--oro); }
 #noti { position:absolute; left:90px; right:90px; top:720px; background:rgba(252,248,240,.97); border-radius:40px; padding:28px 34px; box-shadow:0 30px 90px rgba(0,0,0,.5); opacity:0; }
 #noti .app { display:flex; align-items:center; gap:12px; font:700 26px var(--font-body); color:var(--navy-mid); text-transform:uppercase; letter-spacing:.06em; }
@@ -99,7 +102,8 @@ export function accion(a, t, st) {
       break;
     }    case "noti":
       st.textos.notiDe = a.de; st.textos.notiTxt = a.texto;
-      L.push(`tl.fromTo("#noti", { y: -80, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)", immediateRender: false }, ${T});`);
+      if (a.campana && st.C) L.push(...C.sacar("#noti", T, S));
+      else L.push(`tl.fromTo("#noti", { y: -80, opacity: 0, scale: .94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)", immediateRender: false }, ${T});`);
       S.push({ t: T, sfx: "ping", vol: 0.45 });
       break;
     case "esperando": {
@@ -121,8 +125,11 @@ export function accion(a, t, st) {
       break;
     case "agenda":
       L.push(`tl.to(".en-movil .telefono", { x: -210, scale: 0.84, duration: 0.6, ease: "power2.inOut" }, ${T});`);
-      L.push(`tl.fromTo("#agenda", { opacity: 0, x: 160 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out", immediateRender: false }, ${r2(T + 0.12)});`);
-      S.push({ t: T, sfx: "whoosh-short", vol: 0.35 });
+      if (a.campana && st.C) L.push(...C.sacar("#agenda", r2(T + 0.15), S));
+      else {
+        L.push(`tl.fromTo("#agenda", { opacity: 0, x: 160 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out", immediateRender: false }, ${r2(T + 0.12)});`);
+        S.push({ t: T, sfx: "whoosh-short", vol: 0.35 });
+      }
       break;
     case "cita": {
       const k = a.hueco;
@@ -131,7 +138,9 @@ export function accion(a, t, st) {
       L.push(`tl.fromTo("#hueco${k}", { backgroundColor: "rgba(227,178,62,0)", scale: 1 }, { backgroundColor: "#E3B23E", borderColor: "#E3B23E", scale: 1.08, duration: 0.3, ease: "back.out(2)", immediateRender: false }, ${T});`);
       L.push(`tl.to("#hueco${k}", { scale: 1, duration: 0.3 }, ${r2(T + 0.3)});`);
       L.push(`tl.fromTo("#sello", { opacity: 0, scale: 0.7, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2)", immediateRender: false }, ${r2(T + 0.3)});`);
-      S.push({ t: T, sfx: "chime", vol: 0.45 });
+      // Con la campana, la cita la «firma» ella: suena en lugar del carillón.
+      if (a.campana && st.C) L.push(...C.suena(T, S, 0.4));
+      else S.push({ t: T, sfx: "chime", vol: 0.45 });
       break;
     }
     case "lluvia": {
@@ -151,10 +160,13 @@ export function accion(a, t, st) {
       const src = join(st.raiz, "contenido/logo", v, "proyecto/logo.mp4");
       if (!existsSync(src)) throw new Error(`Falta ${src}: genera las animaciones del logotipo (contenido/logo/build-logo.mjs) y renderízalas.`);
       copyFileSync(src, join(st.out, "assets/media/logo.mp4"));
-      st.media.push(`<video id="logo-final" src="assets/media/logo.mp4" data-start="${T}" data-duration="${r2(Math.min(4.2, st.total - T))}" data-track-index="5" data-has-audio="true" data-volume="0.8"></video>`);
+      const largo = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]).toString().trim()) || 4.2;
+      st.media.push(`<video id="logo-final" src="assets/media/logo.mp4" data-start="${T}" data-duration="${r2(Math.min(largo, st.total - T))}" data-track-index="5" data-has-audio="true" data-volume="0.8"></video>`);
       st.textos.pide = a.pide;
       L.push(`tl.set("#final", { opacity: 1 }, ${T}); tl.set(["#capas", "#post", "#planos"], { opacity: 0 }, ${r2(T + 0.04)});`);
-      L.push(`tl.fromTo("#final-pide", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(2)", immediateRender: false }, ${r2(T + 2.6)});`);
+      // Los subtítulos dejan sitio a la campana y al logotipo.
+      L.push(`tl.to(["#subs", "#velo"], { opacity: 0, duration: 0.35 }, ${r2(T + (a.subsHasta ?? 2.2))});`);
+      L.push(`tl.fromTo("#final-pide", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(2)", immediateRender: false }, ${r2(T + (a.pideEn ?? 2.6))});`);
       break;
     }
     default:
