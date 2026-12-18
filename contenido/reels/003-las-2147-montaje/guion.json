@@ -135,7 +135,7 @@
     },
     {
       "texto": "Comenta *RUBY* y te enseño cómo funciona.",
-      "acciones": [{ "en": "Comenta", "hacer": "logo", "variante": "1-notificacion", "pide": "Comenta RUBY" }]
+      "acciones": [{ "en": "Comenta", "hacer": "logo", "variante": "4b-encaje", "pide": "Comenta RUBY" }]
     }
   ]
 }
