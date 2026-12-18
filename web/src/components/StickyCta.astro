@@ -1,0 +1,9 @@
+---
+// Barra fija inferior en móvil (WhatsApp / Llamar).
+---
+<nav class="sticky-cta" aria-label="Contacto rápido" data-astro-cid-544d75lg> <a href="https://wa.me/34611439161?text=Hola%2C%20me%20interesa%20Recepzia%20para%20mi%20negocio." rel="noopener" class="sc-btn sc-wa" data-astro-cid-544d75lg> <svg viewBox="0 0 64 64" width="20" height="20" class role="presentation" aria-hidden="true"><g fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16 h40 a4 4 0 0 1 4 4 v18 a4 4 0 0 1 -4 4 H26 l-10 8 v-8 a4 4 0 0 1 -4 -4 V20 a4 4 0 0 1 4 -4 z"/></g><circle cx="32" cy="29" r="2.9" fill="#E3B23E"/></svg> WhatsApp
+</a> <a href="tel:+34611439161" class="sc-btn sc-tel" data-astro-cid-544d75lg> <svg viewBox="0 0 64 64" width="20" height="20" class role="presentation" aria-hidden="true"><g fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(7,13) scale(1.7)" stroke-width="1.88"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></g><path fill="none" stroke="#E3B23E" stroke-width="2.8" stroke-linecap="round" d="M46 16 A8 8 0 0 1 46 28 M50 12 A14 14 0 0 1 50 32"/></svg> Llamar
+</a> </nav>
+<script>
+const e=document.querySelector(".sticky-cta"),t=document.querySelector(".site-footer");e&&t&&"IntersectionObserver"in window&&new IntersectionObserver(o=>{o.forEach(r=>e.classList.toggle("at-footer",r.isIntersecting))},{rootMargin:"0px 0px -40px 0px"}).observe(t);
+</script>

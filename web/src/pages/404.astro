@@ -1,0 +1,22 @@
+---
+// Importado de la web publicada (rama rediseno-2026-12). Ver web/README.md.
+import Base from '../layouts/Base.astro';
+const meta = {
+  "title": "Página no encontrada · Recepzia",
+  "description": "Esta página no existe. Vuelve al inicio de Recepzia.",
+  "canonical": "https://recepzia.com/404",
+  "ogType": "website",
+  "ogTitle": "Página no encontrada · Recepzia",
+  "ogDescription": "Esta página no existe. Vuelve al inicio de Recepzia.",
+  "robots": "noindex,follow"
+};
+const jsonld = [];
+const extraHead = "";
+---
+<Base {...meta} jsonld={jsonld} extraHead={extraHead} path="/404">
+<section class="section notfound" data-astro-cid-zetdm5md> <div class="container" data-astro-cid-zetdm5md> <svg viewBox="0 0 240 210" width="54" height="54" class role="presentation" aria-hidden="true"><rect x="100" y="26" width="40" height="18" rx="9" fill="#16324F"/><rect x="115" y="42" width="10" height="16" rx="5" fill="#16324F"/><path d="M58 122 A62 62 0 0 1 182 122" fill="none" stroke="#E3B23E" stroke-width="14" stroke-linecap="round"/><rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="#16324F" stroke-width="12"/></svg> <h1 data-astro-cid-zetdm5md>Esta puerta no lleva a ninguna recepción<span class="dot" data-astro-cid-zetdm5md>.</span></h1> <p class="lead" data-astro-cid-zetdm5md>La página que buscas no existe o ha cambiado de sitio.</p> <a href="/" class="btn btn-primary" data-astro-cid-zetdm5md>Volver al inicio</a> </div> </section>
+</Base>
+
+<style is:global>
+.notfound[data-astro-cid-zetdm5md]{text-align:center;padding-top:80px;padding-bottom:80px}.notfound[data-astro-cid-zetdm5md] h1[data-astro-cid-zetdm5md]{margin-top:18px;max-width:22ch;margin-inline:auto}.notfound[data-astro-cid-zetdm5md] .lead[data-astro-cid-zetdm5md]{margin:14px auto 24px}
+</style>

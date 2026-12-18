@@ -1,0 +1,14 @@
+{
+  "name": "recepzia-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:paridad": "python3 scripts/paridad.py ../../recepzia-web dist"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  }
+}

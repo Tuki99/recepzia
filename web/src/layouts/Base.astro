@@ -1,0 +1,66 @@
+---
+// Layout común: <head> (SEO, Open Graph, JSON-LD), cabecera, pie y barra fija.
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyCta from '../components/StickyCta.astro';
+import '../styles/legacy/barberia.css';
+import '../styles/marca.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  path: string;
+  ogType?: string | null;
+  ogTitle?: string;
+  ogDescription?: string;
+  robots?: string | null;
+  jsonld?: string[];
+  extraHead?: string;
+}
+const {
+  title, description, canonical, path,
+  ogType = 'website', ogTitle = title, ogDescription = description,
+  robots = null, jsonld = [], extraHead = '',
+} = Astro.props;
+const ogImage = 'https://recepzia.com/assets/brand/og.png';
+---
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    {robots && <meta name="robots" content={robots}>}
+    <link rel="canonical" href={canonical}>
+    <meta name="theme-color" content="#16324F">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/assets/brand/favicon-180.png">
+    <meta property="og:type" content={ogType}>
+    <meta property="og:site_name" content="Recepzia">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:title" content={ogTitle}>
+    <meta property="og:description" content={ogDescription}>
+    <meta property="og:url" content={canonical}>
+    <meta property="og:image" content={ogImage}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={ogTitle}>
+    <meta name="twitter:description" content={ogDescription}>
+    <meta name="twitter:image" content={ogImage}>
+    <Fragment set:html={extraHead} />
+    <link rel="preload" href="/fonts/bricolage-grotesque-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+    {jsonld.map((j) => <script type="application/ld+json" set:html={j} />)}
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Saltar al contenido</a>
+    <Header path={path} />
+    <main id="main"><slot /></main>
+    <Footer />
+    <StickyCta />
+  </body>
+</html>

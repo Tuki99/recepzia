@@ -1,0 +1,50 @@
+---
+// Importado de la web publicada (rama rediseno-2026-12). Ver web/README.md.
+import Base from '../layouts/Base.astro';
+const meta = {
+  "title": "Contacto · Abre tu recepción con Recepzia",
+  "description": "Cuéntanos tu negocio y te proponemos una demo de 20 minutos. WhatsApp, teléfono o email.",
+  "canonical": "https://recepzia.com/contacto",
+  "ogType": "website",
+  "ogTitle": "Contacto · Abre tu recepción con Recepzia",
+  "ogDescription": "Cuéntanos tu negocio y te proponemos una demo de 20 minutos. WhatsApp, teléfono o email.",
+  "robots": null
+};
+const jsonld = ["{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"Recepzia\",\"url\":\"https://recepzia.com\",\"logo\":\"https://recepzia.com/assets/brand/logo-bell.svg\",\"contactPoint\":{\"@type\":\"ContactPoint\",\"email\":\"hola@recepzia.com\",\"telephone\":\"+34611439161\",\"contactType\":\"sales\",\"areaServed\":\"ES\",\"availableLanguage\":\"Spanish\"}}"];
+const extraHead = "";
+---
+<Base {...meta} jsonld={jsonld} extraHead={extraHead} path="/contacto">
+<section class="page-header section" data-astro-cid-wu5dj4rx> <div class="container" data-astro-cid-wu5dj4rx> <p class="eyebrow" data-astro-cid-wu5dj4rx>Contacto</p> <h1 data-astro-cid-wu5dj4rx>¿Quién atiende cuando tú no puedes?</h1> <p class="lead" data-astro-cid-wu5dj4rx>Cuéntanos tu negocio y te proponemos una demo de 20 minutos, con tu agenda real delante. Si no tienes barbería, te apuntamos a la lista de espera de tu sector.</p> </div> </section>  <section class="section" style="padding-top:8px" data-astro-cid-2mxdoeuz> <div class="container grid-2" data-astro-cid-2mxdoeuz> <form id="cf" class="card form" novalidate data-astro-cid-2mxdoeuz> <div class="field" data-astro-cid-2mxdoeuz> <label for="nombre" data-astro-cid-2mxdoeuz>Tu nombre</label> <input id="nombre" name="nombre" type="text" autocomplete="name" required data-astro-cid-2mxdoeuz> </div> <div class="field" data-astro-cid-2mxdoeuz> <label for="negocio" data-astro-cid-2mxdoeuz>¿Qué negocio tienes?</label> <select id="negocio" name="negocio" data-astro-cid-2mxdoeuz> <option value="" data-astro-cid-2mxdoeuz>Elige tu sector</option> <option data-astro-cid-2mxdoeuz>Barbería / Peluquería</option><option data-astro-cid-2mxdoeuz>Fisioterapia</option><option data-astro-cid-2mxdoeuz>Clínica dental</option><option data-astro-cid-2mxdoeuz>Estética</option><option data-astro-cid-2mxdoeuz>Hostelería</option><option data-astro-cid-2mxdoeuz>Taller</option><option data-astro-cid-2mxdoeuz>Asesoría</option><option data-astro-cid-2mxdoeuz>Otro</option> </select> </div> <div class="field" data-astro-cid-2mxdoeuz> <label for="tel" data-astro-cid-2mxdoeuz>Teléfono</label> <input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required data-astro-cid-2mxdoeuz> </div> <p class="hint" data-astro-cid-2mxdoeuz>Al pulsar <strong data-astro-cid-2mxdoeuz>se abre WhatsApp</strong> con tus datos para que nos llegue tu solicitud. Solo los usaremos para responderte sobre Recepzia. Más en la <a href="/privacidad" data-astro-cid-2mxdoeuz>política de privacidad</a>.</p> <button type="submit" class="btn btn-primary" data-astro-cid-2mxdoeuz>Abrir recepción por WhatsApp</button> <p id="cf-msg" class="hint ok" role="status" hidden data-astro-cid-2mxdoeuz>Te hemos preparado el WhatsApp con tus datos. Si no se ha abierto, escríbenos al 611 43 91 61 o a hola@recepzia.com.</p> </form> <aside class="channels" data-astro-cid-2mxdoeuz> <h2 data-astro-cid-2mxdoeuz>O escríbenos directo</h2> <ul data-astro-cid-2mxdoeuz> <li data-astro-cid-2mxdoeuz><span class="chip-ico sm" data-astro-cid-2mxdoeuz><svg viewBox="0 0 64 64" width="24" height="24" class role="presentation" aria-hidden="true"><g fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(7,13) scale(1.7)" stroke-width="1.88"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></g><path fill="none" stroke="#E3B23E" stroke-width="2.8" stroke-linecap="round" d="M46 16 A8 8 0 0 1 46 28 M50 12 A14 14 0 0 1 50 32"/></svg></span><div data-astro-cid-2mxdoeuz><span class="lb" data-astro-cid-2mxdoeuz>Llamar</span><a href="tel:+34611439161" data-astro-cid-2mxdoeuz>611 43 91 61</a></div></li> <li data-astro-cid-2mxdoeuz><span class="chip-ico sm" data-astro-cid-2mxdoeuz><svg viewBox="0 0 64 64" width="24" height="24" class role="presentation" aria-hidden="true"><g fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16 h40 a4 4 0 0 1 4 4 v18 a4 4 0 0 1 -4 4 H26 l-10 8 v-8 a4 4 0 0 1 -4 -4 V20 a4 4 0 0 1 4 -4 z"/></g><circle cx="32" cy="29" r="2.9" fill="#E3B23E"/></svg></span><div data-astro-cid-2mxdoeuz><span class="lb" data-astro-cid-2mxdoeuz>WhatsApp</span><a href="https://wa.me/34611439161" rel="noopener" data-astro-cid-2mxdoeuz>611 43 91 61</a></div></li> <li data-astro-cid-2mxdoeuz><span class="chip-ico sm" data-astro-cid-2mxdoeuz><svg viewBox="0 0 240 210" width="24" height="24" class role="presentation" aria-hidden="true"><rect x="100" y="26" width="40" height="18" rx="9" fill="#16324F"/><rect x="115" y="42" width="10" height="16" rx="5" fill="#16324F"/><path d="M58 122 A62 62 0 0 1 182 122" fill="none" stroke="#E3B23E" stroke-width="14" stroke-linecap="round"/><rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="#16324F" stroke-width="12"/></svg></span><div data-astro-cid-2mxdoeuz><span class="lb" data-astro-cid-2mxdoeuz>Email</span><a href="mailto:hola@recepzia.com" data-astro-cid-2mxdoeuz>hola@recepzia.com</a></div></li> <li data-astro-cid-2mxdoeuz><span class="chip-ico sm" data-astro-cid-2mxdoeuz><svg viewBox="0 0 64 64" width="24" height="24" class role="presentation" aria-hidden="true"><g fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="34" r="20"/><path d="M24 8 h16"/><path d="M32 34 V22"/><path d="M32 34 l9 6"/></g><circle cx="32" cy="34" r="2.6" fill="#E3B23E"/></svg></span><div data-astro-cid-2mxdoeuz><span class="lb" data-astro-cid-2mxdoeuz>Horario</span><span data-astro-cid-2mxdoeuz>Tu recepción 24/7 · Nosotros L-V 9:00-19:00</span></div></li> </ul> </aside> </div> </section>  
+<script is:inline>
+  (function () {
+    var f = document.getElementById('cf');
+    if (!f) return;
+    // Preselecciona el sector si llegas desde una página de sector (?s=...)
+    try {
+      var sel = document.getElementById('negocio');
+      var s = new URLSearchParams(location.search).get('s');
+      if (s && sel) {
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].text.toLowerCase().indexOf(s.toLowerCase()) === 0) { sel.selectedIndex = i; break; }
+        }
+      }
+    } catch (err) {}
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var n = (document.getElementById('nombre')).value.trim();
+      var g = (document.getElementById('negocio')).value;
+      var t = (document.getElementById('tel')).value.trim();
+      if (!n || !t) { f.reportValidity && f.reportValidity(); return; }
+      var msg = 'Hola, soy ' + n + (g ? ' (' + g + ')' : '') + '. Me interesa Recepzia. Mi teléfono: ' + t;
+      var url = 'https://wa.me/34611439161?text=' + encodeURIComponent(msg);
+      var m = document.getElementById('cf-msg'); if (m) m.hidden = false;
+      window.open(url, '_blank', 'noopener');
+    });
+  })();
+</script>
+</Base>
+
+<style is:global>
+.page-header[data-astro-cid-wu5dj4rx]{padding-top:56px;padding-bottom:8px}.page-header[data-astro-cid-wu5dj4rx] h1[data-astro-cid-wu5dj4rx]{margin-top:8px;max-width:20ch}.page-header[data-astro-cid-wu5dj4rx] .lead[data-astro-cid-wu5dj4rx]{margin-top:18px}
+.grid-2[data-astro-cid-2mxdoeuz]{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}.form[data-astro-cid-2mxdoeuz]{display:flex;flex-direction:column;gap:16px}.field[data-astro-cid-2mxdoeuz]{display:flex;flex-direction:column;gap:6px}label[data-astro-cid-2mxdoeuz]{font-weight:600;color:var(--navy);font-size:.95rem}input[data-astro-cid-2mxdoeuz],select[data-astro-cid-2mxdoeuz]{font-family:var(--font-body);font-size:1rem;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--crema-hi);color:var(--tinta)}input[data-astro-cid-2mxdoeuz]:focus,select[data-astro-cid-2mxdoeuz]:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--navy-mid)}.form[data-astro-cid-2mxdoeuz] .btn[data-astro-cid-2mxdoeuz]{margin-top:4px;align-self:flex-start}.hint[data-astro-cid-2mxdoeuz]{font-size:.85rem;color:var(--humo);line-height:1.5}.hint[data-astro-cid-2mxdoeuz].ok{color:#2c5a3f;font-weight:600}.channels[data-astro-cid-2mxdoeuz] h2[data-astro-cid-2mxdoeuz]{font-size:1.3rem;margin-bottom:16px}.channels[data-astro-cid-2mxdoeuz] ul[data-astro-cid-2mxdoeuz]{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:16px}.channels[data-astro-cid-2mxdoeuz] li[data-astro-cid-2mxdoeuz]{display:flex;gap:14px;align-items:center}.channels[data-astro-cid-2mxdoeuz] .lb[data-astro-cid-2mxdoeuz]{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--humo)}.channels[data-astro-cid-2mxdoeuz] a[data-astro-cid-2mxdoeuz]{color:var(--navy);text-decoration:none;font-weight:600}.channels[data-astro-cid-2mxdoeuz] a[data-astro-cid-2mxdoeuz]:hover{color:var(--oro-deep);text-decoration:underline}@media(max-width:760px){.grid-2[data-astro-cid-2mxdoeuz]{grid-template-columns:1fr}}
+</style>
