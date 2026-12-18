@@ -1,0 +1,7 @@
+{
+  "titulo": "Foto de perfil",
+  "formato": "cuadrado",
+  "diapositivas": [
+    { "tipo": "perfil" }
+  ]
+}

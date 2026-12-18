@@ -201,7 +201,7 @@ const S = {
   },
   plantilla(d) {
     const chat = d.chat.map(([lado, txt, hora]) => burb(lado, txt, hora, lado === "s" ? "bien" : "")).join("");
-    return `${memb(`Mensaje 0${d.n} / 0${d.de}`, d.membrete ?? "Para copiar")}
+    return `${d.memb ? memb(d.memb[0], d.memb[1]) : memb(`Mensaje 0${d.n} / 0${d.de}`, d.membrete ?? "Para copiar")}
     <div class="flujo">
       <div class="k">${esc(d.kicker)}</div>
       <div class="t1" style="font-size:96px">${md(d.titulo)}</div>
@@ -211,8 +211,23 @@ const S = {
   },
   story(d, tema) {
     return `<div class="flujo" style="top:300px;bottom:auto"><div class="k">${esc(d.kicker)}</div><div class="t1" style="font-size:${d.tam ?? 104}px">${md(d.titulo)}</div>${d.texto ? `<div class="p">${md(d.texto)}</div>` : ""}</div>
-    <div style="left:390px;top:1330px;z-index:6">${campana({ claro: tema === "crema", pose: d.campana || "suena", ancho: 200 })}</div>
-    <img src="assets/logos/${tema === "navy" ? "wordmark-crema.svg" : "wordmark.svg"}" alt="" style="left:0;right:0;margin:0 auto;bottom:300px;height:44px">`;
+    <div style="left:390px;top:1290px;z-index:6">${campana({ claro: tema === "crema", pose: d.campana || "suena", ancho: 200 })}</div>
+    <img src="assets/logos/${tema === "navy" ? "wordmark-crema.svg" : "wordmark.svg"}" alt="" style="left:0;right:0;margin:0 auto;bottom:340px;height:44px">`;
+  },
+  // Portada de historia destacada: solo un icono en el centro (Instagram recorta un círculo del centro).
+  destacada(d) {
+    const I = {
+      campana: `<path d="M58 122 A62 62 0 0 1 182 122" /><rect x="100" y="26" width="40" height="18" rx="9"/><line x1="120" y1="44" x2="120" y2="58"/><rect x="52" y="138" width="136" height="34" rx="17"/>`,
+      chat: `<path d="M50 50 h140 a24 24 0 0 1 24 24 v64 a24 24 0 0 1 -24 24 h-86 l-36 28 v-28 h-18 a24 24 0 0 1 -24 -24 v-64 a24 24 0 0 1 24 -24z"/><line x1="70" y1="96" x2="170" y2="96"/><line x1="70" y1="126" x2="140" y2="126"/>`,
+      consejo: `<path d="M120 30 a62 62 0 0 1 36 112 v18 h-72 v-18 a62 62 0 0 1 36 -112z"/><line x1="94" y1="184" x2="146" y2="184"/><line x1="104" y1="206" x2="136" y2="206"/>`,
+      pregunta: `<path d="M84 80 a36 36 0 1 1 52 32 c-12 6 -16 14 -16 28 v8"/><circle cx="120" cy="186" r="4"/><circle cx="120" cy="120" r="100"/>`,
+    }[d.icono];
+    return `<svg style="left:300px;top:${ALTO / 2 - 240}px;width:480px;height:480px" viewBox="0 0 240 240" fill="none" stroke="${ORO}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">${I}</svg>`;
+  },
+  // Foto de perfil (1080×1080): la campana centrada, con margen para el recorte en círculo.
+  perfil(d, tema) {
+    const s = campana({ claro: tema === "crema", ancho: 400 }).replace('viewBox="-60 -60 360 290"', 'viewBox="20 6 200 200"').replace(/width="[^"]+"/, 'width="600"');
+    return `<div style="left:240px;top:236px">${s}</div>`;
   },
   resumen(d) {
     return `${memb(d.membrete?.[0] ?? "Resumen", d.membrete?.[1] ?? "Para guardar")}
@@ -220,13 +235,13 @@ const S = {
     <ol class="lista">${d.puntos.map((p, k) => `<li><span class="n">0${k + 1}</span><span>${md(p)}</span></li>`).join("")}</ol></div>`;
   },
   cierre(d, tema) {
-    return `${memb("Recepzia", "Recepción 24 h")}
+    return `${memb(d.memb?.[0] ?? "Recepzia", d.memb?.[1] ?? "Recepción 24 h")}
     ${arco("left:290px;top:150px;width:500px", 6)}
     <div style="left:330px;top:228px;z-index:6">${campana({ claro: tema === "crema", pose: "suena", ancho: 280 })}</div>
-    <div class="flujo" style="justify-content:flex-end"><div class="t1" style="font-size:96px">${md(d.titulo)}</div><div class="p">${md(d.texto)}</div><div class="pide">${esc(d.pide)}</div></div>`;
+    <div class="flujo" style="justify-content:flex-end">${d.kicker ? `<div class="k">${esc(d.kicker)}</div>` : ""}<div class="t1" style="font-size:${d.tam ?? 96}px">${md(d.titulo)}</div><div class="p">${md(d.texto)}</div>${d.pide ? `<div class="pide">${esc(d.pide)}</div>` : ""}</div>`;
   },
 };
-const TEMA = { "portada-editorial": "navy", historia: "crema", cuenta: "crema", regla: "crema", plantilla: "crema", resumen: "crema", cierre: "navy", story: "navy" };
+const TEMA = { "portada-editorial": "navy", historia: "crema", cuenta: "crema", regla: "crema", plantilla: "crema", resumen: "crema", cierre: "navy", story: "navy", destacada: "navy", perfil: "navy" };
 
 // ---------- documento ----------
 function documento(cuerpos, total, extraHead = "", extraBody = "", script = "") {
@@ -265,9 +280,10 @@ const base = resolve(process.argv[2] || "");
 const cfg = JSON.parse(readFileSync(join(base, "carrusel2.json"), "utf8"));
 const n = cfg.diapositivas.length;
 if (cfg.formato === "historia") ALTO = 1920;
+if (cfg.formato === "cuadrado") ALTO = 1080;
 const html = (d, i, o = {}) => {
   const tema = d.tema || TEMA[d.tipo];
-  return { tema, cuerpo: S[d.tipo](d, tema, o, i, n) + (d.tipo === "story" ? "" : pie(i, n, tema)) };
+  return { tema, cuerpo: S[d.tipo](d, tema, o, i, n) + (["story", "destacada", "perfil"].includes(d.tipo) || cfg.formato ? "" : pie(i, n, tema)) };
 };
 {
   const dir = join(base, "proyecto");

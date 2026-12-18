@@ -1,0 +1,13 @@
+{
+  "titulo": "Historias de presentación y portadas de destacadas",
+  "formato": "historia",
+  "diapositivas": [
+    { "tipo": "story", "tema": "navy", "kicker": "Hola 👋", "titulo": "Somos *Recepzia.*", "tam": 150, "texto": "La recepcionista que contesta el WhatsApp de tu negocio cuando tú no puedes." },
+    { "tipo": "story", "tema": "crema", "kicker": "Qué hacemos", "titulo": "Contestamos en segundos y *damos la cita.*", "texto": "De día, de noche y en festivos. Tú sigues trabajando." },
+    { "tipo": "story", "tema": "navy", "kicker": "Para quién", "titulo": "Barberías, peluquerías, estética, clínicas, tatuajes y *talleres.*", "tam": 92, "texto": "Si tu negocio vive de la agenda, síguenos 🛎️" },
+    { "tipo": "destacada", "icono": "campana" },
+    { "tipo": "destacada", "icono": "chat" },
+    { "tipo": "destacada", "icono": "consejo" },
+    { "tipo": "destacada", "icono": "pregunta" }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "titulo": "Un hueco libre al día: lo que cuesta al año",
+  "diapositivas": [
+    {
+      "tipo": "portada-editorial",
+      "membrete": ["Recepción · agenda", "cada día · 17:00"],
+      "kicker": "Un hueco libre al día:",
+      "palabra": "17:00",
+      "tachar": false,
+      "nota": { "meta": "Agenda · hoy", "texto": "17:00 libre. Nadie lo ha pedido." },
+      "numero": "−1",
+      "etiqueta": "cita al día",
+      "titulo": "¿Cuánto te cuesta *al año?*"
+    },
+    {
+      "tipo": "cuenta",
+      "membrete": ["Recepción · la cuenta", "Ejemplo"],
+      "kicker": "Haz tu cuenta",
+      "titulo": "Un hueco al día, *todo el año.*",
+      "cabecera": "1 HUECO · 5 DÍAS · 48 SEMANAS",
+      "lineas": [["Barbería", "corte 15 €"], ["Estética", "tratamiento 30 €"], ["Fisio", "sesión 40 €"], ["Taller", "revisión 60 €"]],
+      "totales": [["Huecos al año", "240"], ["Barbería*", "3.600 €"], ["Taller*", "14.400 €"]],
+      "nota": "*IMPORTES DE EJEMPLO: PON LOS TUYOS",
+      "sello": { "tipo": "malo", "texto": "Hueco perdido" }
+    },
+    {
+      "tipo": "resumen",
+      "membrete": ["Dónde se van", "Los huecos"],
+      "kicker": "Dónde se pierden",
+      "titulo": "Un hueco se pierde *por cuatro sitios:*",
+      "puntos": [
+        "Un mensaje que nadie contesta a tiempo",
+        "Una cancelación que no se recoloca",
+        "Un cliente que se olvida de venir",
+        "Una hora libre que nadie ofrece"
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "Cada hueco, *ofrecido a tiempo.*", "tam": 84,
+      "texto": "Recepzia contesta al momento, recuerda la cita la víspera y avisa a tu lista de espera si alguien cancela.",
+      "pide": "Haz tu cuenta y guárdalo"
+    }
+  ],
+  "video": { "duracion": 7 },
+  "pie": "Un hueco libre al día parece poco. Haz la cuenta con tu precio: 1 hueco × 5 días × 48 semanas son 240 citas al año. 📅\n\nCon un corte de 15 € son 3.600 €. Con una revisión de taller de 60 €, 14.400 €. (Son importes de ejemplo: pon los tuyos.)\n\nDónde se pierden los huecos:\n1. Un mensaje que nadie contesta a tiempo.\n2. Una cancelación que no se recoloca.\n3. Un cliente que se olvida de venir.\n4. Una hora libre que nadie ofrece.\n\nGuárdalo y haz tu cuenta.\n\n#agendadecitas #barberia #estetica #fisioterapia #taller #autonomos"
+}

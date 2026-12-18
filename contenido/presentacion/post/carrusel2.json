@@ -1,0 +1,58 @@
+{
+  "titulo": "Qué es Recepzia (post fijado)",
+  "diapositivas": [
+    {
+      "tipo": "cierre",
+      "memb": ["Recepzia", "Hola"],
+      "kicker": "Hola, somos Recepzia",
+      "titulo": "Tu recepcionista *por WhatsApp.*",
+      "texto": "Contesta a tus clientes en segundos, a cualquier hora, y les da cita."
+    },
+    {
+      "tipo": "plantilla",
+      "memb": ["Qué hace", "Así contesta"],
+      "kicker": "Un cliente escribe a las 23:10",
+      "titulo": "Contesta y *da la cita.*",
+      "texto": "Mira tus horas libres, ofrece dos y deja la cita apuntada.",
+      "quien": "Tu negocio",
+      "chat": [
+        ["e", "¿Tenéis hueco mañana por la tarde?", "23:10"],
+        ["s", "¡Claro! Mañana a las *17:00* o a las *18:30*. ¿Cuál te va?", "23:10"],
+        ["e", "La de las 17:00 👌", "23:11"]
+      ]
+    },
+    {
+      "tipo": "resumen",
+      "membrete": ["Qué hace", "Mientras trabajas"],
+      "kicker": "Sin que toques el móvil",
+      "titulo": "Lo que hace *por ti:*",
+      "puntos": [
+        "Contesta al momento, también de noche",
+        "Ofrece tus horas libres y apunta la cita",
+        "Recuerda la cita el día antes",
+        "Si alguien cancela, avisa a la lista de espera",
+        "Después de la cita, pide la reseña"
+      ]
+    },
+    {
+      "tipo": "resumen",
+      "membrete": ["Recepzia", "Negocios con cita"],
+      "kicker": "Para quién",
+      "titulo": "Hecha para negocios *con cita:*",
+      "puntos": [
+        "Barberías y peluquerías",
+        "Centros de estética",
+        "Clínicas, dentistas y fisios",
+        "Estudios de tatuaje",
+        "Talleres"
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿La quieres *en tu negocio?*",
+      "texto": "Escríbenos por privado y te la enseñamos en 10 minutos.",
+      "pide": "Escríbenos por privado"
+    }
+  ],
+  "pie": "Hola, somos Recepzia 🛎️\n\nLa recepcionista que contesta el WhatsApp de tu negocio en segundos, a cualquier hora, y da las citas mirando tus horas libres.\n\nPara barberías, peluquerías, estética, clínicas, dentistas, fisios, estudios de tatuaje y talleres.\n\nEscríbenos por privado y te la enseñamos en 10 minutos.\n\n#recepcionista #whatsappbusiness #agendadecitas #barberia #estetica #fisioterapia #taller"
+}

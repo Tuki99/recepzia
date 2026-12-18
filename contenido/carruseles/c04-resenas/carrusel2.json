@@ -1,0 +1,68 @@
+{
+  "titulo": "Cómo pedir una reseña sin ser pesado",
+  "diapositivas": [
+    {
+      "tipo": "portada-editorial",
+      "membrete": ["Recepción · reseñas", "después de la cita"],
+      "kicker": "Pedir una reseña sin ser pesado:",
+      "palabra": "Reseñas",
+      "tachar": false,
+      "nota": { "meta": "WhatsApp · 19:02", "texto": "¿Qué tal el corte, Luis? Si te ha gustado, ¿nos dejas una reseña?" },
+      "numero": "3",
+      "etiqueta": "reglas",
+      "titulo": "Cuándo y cómo *pedir la reseña.*"
+    },
+    {
+      "tipo": "plantilla", "memb": ["Reseñas · 01 / 03", "Barbería"],
+      "kicker": "Al acabar",
+      "titulo": "Pídela *en caliente.*",
+      "texto": "El mismo día, cuando aún se mira al espejo. A los tres días ya no se acuerda.",
+      "quien": "Tu barbería",
+      "chat": [
+        ["s", "¡Gracias, *Luis*! Si te ha gustado el corte, ¿nos dejas una reseña? Aquí tienes el enlace: *tubarberia.com/resena*", "19:02"],
+        ["e", "¡Hecho! 🙌", "19:20"]
+      ]
+    },
+    {
+      "tipo": "plantilla", "memb": ["Reseñas · 02 / 03", "Estética"],
+      "kicker": "Con el enlace directo",
+      "titulo": "Que sea *un solo clic.*",
+      "texto": "Si tiene que buscarte en Google, no lo hará. Mándale el enlace que lleva directo a la reseña.",
+      "quien": "Tu centro",
+      "chat": [
+        ["s", "¡Gracias por venir, *Marta*! 💅 Si quieres contarlo, aquí tienes el enlace directo: *tucentro.com/resena*", "18:45"],
+        ["e", "¡Ahora mismo!", "18:51"]
+      ]
+    },
+    {
+      "tipo": "plantilla", "memb": ["Reseñas · 03 / 03", "Taller"],
+      "kicker": "Una sola vez",
+      "titulo": "Pídela *una vez.*",
+      "texto": "Un mensaje y ya. Si no contesta, no insistas: la próxima visita es otra oportunidad.",
+      "quien": "Tu taller",
+      "chat": [
+        ["s", "*Javier*, el coche ya está listo y revisado 🔧 Si te hemos tratado bien, una reseña nos ayuda mucho: *tutaller.com/resena*", "13:10"],
+        ["e", "Ahora la dejo, gracias", "13:32"]
+      ]
+    },
+    {
+      "tipo": "resumen",
+      "kicker": "Guárdatelo",
+      "titulo": "Una reseña *bien pedida:*",
+      "puntos": [
+        "El mismo día, no a los tres días",
+        "Con el enlace directo: un solo clic",
+        "Una vez, sin insistir",
+        "Con su nombre, no un mensaje genérico"
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿Y si la pidiera *alguien por ti?*",
+      "texto": "Recepzia puede pedir la reseña por WhatsApp después de cada cita.",
+      "pide": "Guárdalo para esta semana"
+    }
+  ],
+  "video": { "duracion": 7 },
+  "pie": "Las reseñas de Google son lo primero que mira un cliente nuevo. Pedirlas bien es fácil: ⭐\n\n1. El mismo día, cuando el cliente aún está contento.\n2. Con el enlace directo, que sea un solo clic.\n3. Una sola vez, sin insistir.\n4. Con su nombre, no un mensaje genérico.\n\nTe dejamos 3 mensajes para copiar: barbería, estética y taller.\n\n#reseñasgoogle #barberia #estetica #taller #fisioterapia #pequeñonegocio"
+}

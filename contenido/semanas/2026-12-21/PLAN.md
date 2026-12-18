@@ -8,6 +8,7 @@ Corrección de fechas: el 23 es miércoles y el 27 es domingo (no martes y sába
 
 | Día | Hora | Pieza | Estado |
 |---|---|---|---|
+| Lun 21 | 10:00 | **Post fijado «Qué es Recepzia»** y las 3 historias de presentación ([PRESENTACION.md](../../presentacion/PRESENTACION.md)) | Listo |
 | Lun 21 | 21:00 | **Reel 1 · «21:47»** (piloto 004) | Falta tu voz y la grabación de pantalla P07 |
 | Mar 22 | 13:30 | **Carrusel 1 · «Llámame»** (5 respuestas que te hacen perder clientes) | Listo |
 | Mié 23 | 21:00 | **Reel 7 · «Mensajes que recibe una barbería el 23 de diciembre»** | Falta tu voz |

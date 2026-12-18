@@ -303,6 +303,7 @@ for (const [nombre, v] of Object.entries(variantes)) {
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${v.dur}" data-width="1080" data-height="1920">
+      <div id="seguro" style="position:absolute;inset:0;transform:translateX(-40px) scale(.84);transform-origin:540px 960px"><!-- fuera de los botones de Reels (derecha 140 px) -->
       ${v.fondo || ""}
       <svg id="lienzo" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
         <defs>${recorte}</defs>
@@ -311,6 +312,7 @@ for (const [nombre, v] of Object.entries(variantes)) {
         ${v.extra || ""}
       </svg>
       <div class="url">recepzia.com</div>
+      </div>
       ${audios}
     </div>
     <script>
