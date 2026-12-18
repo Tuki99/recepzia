@@ -76,7 +76,7 @@ export const plan = (id: PlanId) => PLANES.find((p) => p.id === id)!;
 
 export const CONDICIONES = {
   exceso: 0.15, // € por conversación por encima del cupo
-  garantiaDias: 30,
+  pruebaDias: 14,
   migracion: 99,
   fundadores: { plazas: 10, plan: 'equipo' as PlanId, precio: 49 },
   iva: 21,

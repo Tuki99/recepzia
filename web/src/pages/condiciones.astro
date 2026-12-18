@@ -2,34 +2,35 @@
 import Base from '../layouts/Base.astro';
 import { migasJsonLd, paginaJsonLd } from '../lib/jsonld';
 import { CONDICIONES, CONTACTO, EMPRESA, PLANES, eur } from '../data/sitio';
-const title = 'Condiciones y garantía de 30 días · Recepzia';
-const description = 'Sin permanencia, sin comisiones y con 30 días de garantía. Qué incluye cada cuota, cómo se cobra y cómo darte de baja, explicado claro.';
-const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Condiciones y garantía', path: '/condiciones-y-garantia' }];
-const g = CONDICIONES.garantiaDias;
+const p = CONDICIONES.pruebaDias;
+const title = `Condiciones y ${p} días de prueba gratis · Recepzia`;
+const description = `Sin permanencia, sin comisiones y con ${p} días de prueba gratis. Qué incluye cada cuota, cómo se cobra y cómo darte de baja, explicado claro.`;
+const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Condiciones', path: '/condiciones' }];
 ---
-<Base title={title} description={description} path="/condiciones-y-garantia" jsonld={[paginaJsonLd({ path: '/condiciones-y-garantia', nombre: title, descripcion: description }), migasJsonLd(migas)]}>
+<Base title={title} description={description} path="/condiciones" jsonld={[paginaJsonLd({ path: '/condiciones', nombre: title, descripcion: description }), migasJsonLd(migas)]}>
 <div class="rz">
   <section class="rz-sec">
     <div class="rz-wrap">
-      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Condiciones y garantía</span></li></ol></nav>
+      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Condiciones</span></li></ol></nav>
       <div class="rz-cabecera">
-        <span class="rz-eyebrow">Condiciones y garantía</span>
-        <h1>{g} días para comprobar que te compensa</h1>
-        <p class="rz-lead">Si en los primeros {g} días Recepzia no te convence, te devolvemos la primera cuota. Sin preguntas raras.</p>
+        <span class="rz-eyebrow">Condiciones</span>
+        <h1>{p} días gratis para comprobar que te compensa</h1>
+        <p class="rz-lead">La dejamos funcionando en tu negocio y la pruebas {p} días sin pagar. Si no te convence, no pagas nada.</p>
       </div>
       <div class="rz-prosa">
-        <h2>La garantía</h2>
+        <h2>La prueba gratis</h2>
         <ul>
-          <li>Cuenta desde el día en que la recepcionista empieza a atender a tus clientes.</li>
-          <li>Si te das de baja dentro de esos {g} días, te devolvemos la primera cuota mensual.</li>
-          <li>La cuota de alta de los planes de salud no se devuelve una vez entregados el anexo y la evaluación de impacto, porque es trabajo ya hecho para tu centro. Tampoco la migración, si ya la hemos hecho.</li>
+          <li>Dura {p} días y cuenta desde el día en que la recepcionista empieza a atender a tus clientes.</li>
+          <li>No te pedimos tarjeta. Antes de que acabe te avisamos y tú decides si sigues.</li>
+          <li>Si sigues, la primera cuota se factura al acabar la prueba. Si no, la desconectamos y no pagas nada.</li>
+          <li>En los planes Salud y Dental, la cuota de alta se paga al empezar, porque el anexo de datos de salud y la evaluación de impacto hacen falta antes de atender a ningún paciente. La prueba cubre las cuotas mensuales.</li>
         </ul>
         <h2>Cuotas y pagos</h2>
         <ul>
-          <li>Precios sin IVA ({CONDICIONES.iva} %). Se cobran por adelantado cada mes.</li>
-          <li>{PLANES.map((p) => `${p.nombre}: ${p.precio} €/mes, ${p.conversaciones} conversaciones`).join(' · ')}.</li>
-          <li>Conversación extra por encima del cupo: {eur(CONDICIONES.exceso)}.</li>
-          <li>Alta: gratis en belleza y servicios; {eur(PLANES.find((p) => p.id === 'salud')!.alta)} en los planes Salud y Dental.</li>
+          <li>Precios sin IVA ({CONDICIONES.iva} %). Se facturan por adelantado cada mes.</li>
+          <li>{PLANES.map((x) => `${x.nombre}: ${x.precio} €/mes, ${x.conversaciones} conversaciones`).join(' · ')}.</li>
+          <li>Conversación extra por encima del cupo: {eur(CONDICIONES.exceso)}. Te avisamos cuando llegues al 80 % del cupo.</li>
+          <li>Alta: gratis en belleza y servicios; {eur(PLANES.find((x) => x.id === 'salud')!.alta)} en los planes Salud y Dental.</li>
           <li>Migración de clientes y citas desde otro programa: {eur(CONDICIONES.migracion)}, pago único y opcional.</li>
           <li>Sin comisiones por cliente ni por reserva.</li>
         </ul>
@@ -40,7 +41,7 @@ const g = CONDICIONES.garantiaDias;
           <li>Si lo pides, te entregamos tus datos antes de borrarlos.</li>
         </ul>
         <h2>Plazas de fundador</h2>
-        <p>Los {CONDICIONES.fundadores.plazas} primeros negocios pueden contratar el plan Equipo a {CONDICIONES.fundadores.precio} € al mes en lugar de {PLANES.find((p) => p.id === 'equipo')!.precio} €, mientras mantengan la suscripción sin interrupción.</p>
+        <p>Los {CONDICIONES.fundadores.plazas} primeros negocios pueden contratar el plan Equipo a {CONDICIONES.fundadores.precio} € al mes en lugar de {PLANES.find((x) => x.id === 'equipo')!.precio} €, mientras mantengan la suscripción sin interrupción.</p>
         <h2>Quién presta el servicio</h2>
         <p>{EMPRESA.razonSocial} (CIF {EMPRESA.cif}), con sede en {EMPRESA.sede}, bajo la marca {EMPRESA.marca}. Más datos en el <a href="/aviso-legal">aviso legal</a>.</p>
         <p class="rz-nota">Este resumen no sustituye al contrato que firmamos contigo al darte de alta.</p>

@@ -10,14 +10,14 @@ import { SECTORES } from '../data/sectores';
 import { SITE, APP_ID } from '../lib/seo';
 
 const title = 'Precios de Recepzia · Recepcionista con IA desde 39 €/mes';
-const description = 'Planes Solo, Equipo, Salud y Dental. Sin permanencia, sin comisiones y con 30 días de garantía. Belleza y servicios sin cuota de alta.';
+const description = 'Planes Solo, Equipo, Salud y Dental. Sin permanencia, sin comisiones y con 14 días de prueba gratis. Belleza y servicios sin cuota de alta.';
 const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Precios', path: '/precios' }];
 const faq = [
   { q: '¿Qué cuenta como una conversación?', a: 'Una conversación es el intercambio con un cliente durante un día: da igual que sean 2 o 20 mensajes.' },
   { q: '¿Qué pasa si me paso del cupo?', a: `Cada conversación extra cuesta ${eur(CONDICIONES.exceso)} sin IVA. Si te pasas a menudo, te proponemos el plan que te sale más barato.` },
   { q: '¿Hay permanencia?', a: 'No. Pagas mes a mes y te das de baja cuando quieras.' },
   { q: '¿Por qué los planes de salud tienen cuota de alta?', a: 'Porque tratar datos de salud exige papeles que en belleza no hacen falta: anexo de datos de salud en el contrato de encargado y evaluación de impacto. Te los damos preparados.' },
-  { q: '¿Hay prueba gratis?', a: `No hay periodo de prueba, pero puedes escribir ahora mismo al bot de demostración y tienes ${CONDICIONES.garantiaDias} días de garantía: si no te convence, te devolvemos la primera cuota.` },
+  { q: '¿Hay prueba gratis?', a: `Sí: los primeros ${CONDICIONES.pruebaDias} días son gratis y sin tarjeta, desde que la recepcionista empieza a atender a tus clientes. Y antes de nada puedes escribir al bot de demostración.` },
   { q: '¿Cobráis comisión por cliente?', a: 'No. Ni comisiones, ni marketplace, ni porcentaje de tus servicios. Solo la cuota mensual.' },
   { q: '¿Y si ya uso otro programa de citas?', a: `Te traemos tus clientes y citas por ${eur(CONDICIONES.migracion)}, pago único.` },
 ];

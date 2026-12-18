@@ -24,7 +24,7 @@ const faq = [
   { q: '¿Necesito otro número de teléfono?', a: 'Usamos WhatsApp Business oficial. Te ayudamos a conectarlo en el alta; si ya usas la app de WhatsApp Business en ese número, lo vemos contigo antes.' },
   { q: '¿Cuánto cuesta?', a: `Desde ${desde} € al mes sin IVA, sin permanencia. Los sectores de belleza y servicios no pagan alta; los de salud pagan ${PLANES.find((p) => p.id === 'salud')!.alta} € de alta porque incluye la parte legal de datos de salud.` },
   { q: '¿Dónde están mis datos?', a: 'Se guardan en servidores en España, en la infraestructura de Solunet, la empresa que hay detrás de Recepzia. WhatsApp (Meta) y el modelo de IA que redacta las respuestas actúan como subencargados con garantías del RGPD. Todo el detalle, en Seguridad y RGPD.' },
-  { q: '¿Y si no me convence?', a: `Tienes ${CONDICIONES.garantiaDias} días de garantía: si no te convence, te devolvemos la primera cuota. Y no hay permanencia.` },
+  { q: '¿Y si no me convence?', a: `Los primeros ${CONDICIONES.pruebaDias} días son gratis y sin tarjeta: si no te convence, no pagas nada. Y no hay permanencia.` },
 ];
 
 const chat = [
@@ -48,7 +48,7 @@ const chat = [
           <BotonDemo />
           <a class="rz-btn rz-btn--borde" href="/precios">Ver precios</a>
         </div>
-        <p class="rz-nota">Desde {desde} €/mes sin IVA · Sin permanencia · {CONDICIONES.garantiaDias} días de garantía</p>
+        <p class="rz-nota">Desde {desde} €/mes sin IVA · Sin permanencia · {CONDICIONES.pruebaDias} días de prueba gratis</p>
       </div>
       <div class="rz-hero__img">
         <Picture src={mostrador} formats={['avif', 'webp']} widths={[560, 860, 1300]} sizes="(min-width: 900px) 60vw, 100vw" alt="Mostrador de recepción de cerámica con una campana dorada y un móvil encendido" loading="eager" fetchpriority="high" />

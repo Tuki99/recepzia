@@ -20,7 +20,7 @@ const bloques = [
   { t: 'Precio', items: [
     { q: '¿Cuánto cuesta?', a: `Desde ${desde} € al mes sin IVA, según el tamaño y el sector: ${PLANES.map((p) => `${p.nombre} ${p.precio} €`).join(', ')}. Sin permanencia y sin comisiones.` },
     { q: '¿Hay cuota de alta?', a: `En belleza y servicios, no. En salud, ${eur(PLANES.find((p) => p.id === 'salud')!.alta)}, porque incluye el anexo de datos de salud y la evaluación de impacto.` },
-    { q: '¿Puedo probarlo?', a: `Sí, ahora mismo: escribe por WhatsApp al ${DEMO.txt}, una barbería de prueba atendida por Recepzia. Y al contratar tienes ${CONDICIONES.garantiaDias} días de garantía.` },
+    { q: '¿Puedo probarlo?', a: `Sí, ahora mismo: escribe por WhatsApp al ${DEMO.txt}, una barbería de prueba atendida por Recepzia. Y al contratar, los primeros ${CONDICIONES.pruebaDias} días son gratis.` },
   ] },
   { t: 'Funcionamiento', items: [
     { q: '¿Funciona con mi WhatsApp?', a: 'Sí, con la API oficial de WhatsApp (Meta). Ojo: el número que atiende la recepcionista deja de usarse en la app de WhatsApp del móvil. Puedes pasar el tuyo o usar uno nuevo; lo dejamos listo en la puesta en marcha.' },
@@ -47,7 +47,7 @@ const todas = bloques.flatMap((b) => b.items);
         <p class="rz-lead">Y si te queda alguna, escríbenos: te contestamos nosotros, en persona.</p>
       </div>
       {bloques.map((b) => (<div style="margin-bottom:36px"><h2 style="font-size:1.5rem;margin-bottom:14px">{b.t}</h2><Faq items={b.items} /></div>))}
-      <p>Más sobre <a href="/alternativas">alternativas</a>, <a href="/seguridad-y-rgpd">seguridad y RGPD</a> y <a href="/condiciones-y-garantia">condiciones</a>.</p>
+      <p>Más sobre <a href="/alternativas">alternativas</a>, <a href="/seguridad-y-rgpd">seguridad y RGPD</a> y <a href="/condiciones">condiciones</a>.</p>
     </div>
   </section>
   <Prueba />
