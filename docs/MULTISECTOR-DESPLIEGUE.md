@@ -47,6 +47,6 @@ La fuente única es `ASSISTANT_NAMES` en `lib/vertical.ts`. El subdominio es el 
   - los nombres de plan (`ruby`, `ruby_pro`);
   - la política de privacidad (`app/privacidad`), que es un texto legal y debe revisarlo quien lleva el RGPD;
   - los textos comerciales de leads (`lib/leads/copy.ts`), que hoy son de barbería.
-- **Mensajes al cliente** que no están en el motor (lista de espera, recordatorios, reseñas, herramientas de IA) todavía llevan 💈.
+- **Mensajes al cliente:** hechos. Los recordatorios, la lista de espera, las reseñas, las citas por IA y los avisos de cambio o retraso llevan el emoji del sector (`tenantEmoji()` en `lib/tenant.ts`).
 - **Web y personajes** (rama `web-astro`): los nombres deben coincidir con esta tabla.
 - **Datos de salud** (dental, fisio, podología, clínica): ver la lista de comprobación en `MULTISECTOR.md` §3 antes de vender. No es asesoramiento legal.
