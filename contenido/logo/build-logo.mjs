@@ -25,7 +25,7 @@ const svg = readFileSync(join(BRAND, "logos/wordmark-crema.svg"), "utf8");
 const paths = [...svg.matchAll(/<path [^>]*\/>/g)].map((m) => m[0]);
 if (paths.length !== 9) throw new Error(`Esperaba 9 glifos en el logotipo y hay ${paths.length}`);
 const ESC = 0.2066, X0 = 110, Y0 = 806; // 4162 unidades → 860 px de ancho, centrado
-const glifos = paths.map((p, k) => `<g id="g${k}" class="glifo">${p.replace("<path ", `<path id="p${k}" `)}</g>`).join("");
+const glifos = paths.map((p, k) => `${k === 6 ? `<g id="ia">` : ""}<g id="g${k}" class="glifo">${p.replace("<path ", `<path id="p${k}" `)}</g>${k === 7 ? "</g>" : ""}`).join("");
 // Copia de un glifo en otra posición (en unidades del logotipo).
 const copia = (k, x, id) => paths[k].replace(/translate\([^ ]+ /, `translate(${x} `).replace("<path ", `<path id="${id}" `);
 const recorte = `<clipPath id="clLetras">${paths.map((p) => p.replace(/ fill="[^"]*"/, "")).join("")}</clipPath>
@@ -137,9 +137,7 @@ const variantes = {
       tl.to("#cursor", { opacity: 0, duration: 0.1 }, 2.85);
       tl.to("#linea", { scaleX: 0, opacity: 0, duration: 0.45, ease: "power3.in" }, 2.95);
       // La «ia» vuelve a crema, brillo y web
-      tl.to(["#p6", "#p7"], { attr: { fill: "#F5EDDD" }, duration: 0.5 }, 3.7);
-      brillo(3.45);
-      url(3.75);`,
+      __FINAL__`,
   },
 
   "5-avalancha": {
@@ -244,6 +242,45 @@ const variantes = {
   },
 };
 
+// Final de la «ia» del autocorrector: la original y tres versiones en bloque para elegir.
+const IA = `<clipPath id="clIA">${[6, 7].map((k) => paths[k].replace(/ fill="[^"]*"/, "")).join("")}</clipPath>
+            <g clip-path="url(#clIA)"><rect id="pinta" x="3150" y="-40" width="0" height="900" fill="#F5EDDD" opacity="0"/><rect id="filo" x="3100" y="-40" width="90" height="900" fill="#FFFFFF" opacity="0"/></g>`;
+const FINALES = {
+  "4-autocorrector": { dur: 5.2, sfx: [], js: `tl.to(["#p6", "#p7"], { attr: { fill: "#F5EDDD" }, duration: 0.5 }, 3.7);
+      brillo(3.45);
+      url(3.75);` },
+  "4a-volteo": { dur: 5.6, sfx: [["whoosh-short", 3.6, 0.25], ["click-soft", 3.78, 0.5]], js: `
+      // Las dos letras giran como una tarjeta: oro por delante, crema por detrás
+      tl.to("#ia", { scaleY: 0, skewX: 10, transformOrigin: "50% 55%", duration: 0.17, ease: "power2.in" }, 3.6);
+      tl.set(["#p6", "#p7"], { attr: { fill: "#F5EDDD" } }, 3.77);
+      tl.fromTo("#ia", { scaleY: 0, skewX: -10 }, { scaleY: 1, skewX: 0, duration: 0.5, ease: "back.out(2.6)", immediateRender: false }, 3.77);
+      tl.to("#letras", { x: 5 / ESC, duration: 0.05, yoyo: true, repeat: 1 }, 3.85);
+      brillo(4.2);
+      url(4.35);` },
+  "4b-encaje": { dur: 5.6, sfx: [["whoosh-short", 3.6, 0.3], ["impact-bass-1", 4.3, 0.3], ["click-soft", 4.3, 0.45]], js: `
+      // El bloque «ia» salta, da una vuelta completa y encaja de un golpe
+      tl.to("#ia", { y: -190 / ESC, duration: 0.26, ease: "power2.out" }, 3.6);
+      tl.to("#ia", { rotation: 360, transformOrigin: "50% 50%", duration: 0.55, ease: "power2.inOut" }, 3.66);
+      tl.to(["#p6", "#p7"], { attr: { fill: "#F5EDDD" }, duration: 0.3 }, 3.85);
+      tl.to("#ia", { y: 0, duration: 0.2, ease: "power3.in" }, 4.1);
+      tl.to("#ia", { scaleY: 0.84, scaleX: 1.07, transformOrigin: "50% 100%", duration: 0.07, yoyo: true, repeat: 1, ease: "power2.out" }, 4.3);
+      for (let k = 5; k >= 0; k--) tl.to("#g" + k, { y: 16 / ESC, duration: 0.07, yoyo: true, repeat: 1, ease: "power2.out" }, 4.31 + (5 - k) * 0.035);
+      tl.to("#g8", { y: -50 / ESC, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" }, 4.32);
+      brillo(4.55);
+      url(4.6);` },
+  "4c-barrido": { dur: 5.6, extraLogo: IA, sfx: [["sparkle", 3.6, 0.3]], js: `
+      // Una franja de luz recorre la «ia» y la va pintando de crema
+      tl.set(["#pinta", "#filo"], { opacity: 1 }, 3.6);
+      tl.fromTo("#pinta", { attr: { width: 0 } }, { attr: { width: 820 }, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 3.6);
+      tl.fromTo("#filo", { attr: { x: 3060 } }, { attr: { x: 3970 }, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 3.6);
+      tl.set(["#p6", "#p7"], { attr: { fill: "#F5EDDD" } }, 4.2);
+      tl.set(["#pinta", "#filo"], { opacity: 0 }, 4.22);
+      tl.to("#ia", { scale: 1.05, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1 }, 4.15);
+      brillo(4.4);
+      url(4.45);` },
+};
+const base = variantes["4-autocorrector"];
+for (const [k, v] of Object.entries(FINALES)) variantes[k] = { ...base, dur: v.dur, sfx: [...base.sfx.filter(([s, t]) => !(s === "sparkle" && t > 3)), ...v.sfx], extraLogo: (base.extraLogo || "") + (v.extraLogo || ""), js: base.js.replace("__FINAL__", v.js) };
 const solo = process.argv[2];
 for (const [nombre, v] of Object.entries(variantes)) {
   if (solo && !nombre.startsWith(solo)) continue;
