@@ -27,11 +27,14 @@ export const CASA = { x: 58, y: 150, s: 0.6 };
 const W = 240, H = 210; // caja del dibujo original
 export const centroCasa = () => ({ x: CASA.x + (W / 2) * CASA.s, y: CASA.y + 120 * CASA.s });
 
-const CREMA = "#F5EDDD", ORO = "#E3B23E";
+const CREMA = "#F5EDDD", ORO = "#E3B23E", NAVY = "#16324F";
 const CUPULA = "M58 122 A62 62 0 0 1 182 122";
 const L_CUPULA = 194.8, L_BASE = 311;
 
-export function svg(brand) {
+// claro: true → colores originales del logotipo (pomo y base en navy) para fondos claros;
+// por defecto, la versión para fondo oscuro (pomo y base en crema), la de los reels.
+export function svg(brand, o = {}) {
+  const METAL = o.claro ? NAVY : CREMA;
   const b = readFileSync(join(brand, "logos/logo-bell.svg"), "utf8");
   if (!b.includes(`d="${CUPULA}"`)) throw new Error("La campana de brand/logos ha cambiado: revisa motor/campana.mjs");
   const pomo = (fill) => `<rect x="100" y="26" width="40" height="18" rx="9" fill="${fill}"/><rect x="115" y="42" width="10" height="16" rx="5" fill="${fill}"/>`;
@@ -57,12 +60,12 @@ export function svg(brand) {
     <g id="cb-puntos" opacity="0">${[0, 1, 2].map((k) => `<circle id="cb-pt${k}" cx="${96 + k * 24}" cy="-6" r="7" fill="${ORO}"/>`).join("")}</g>
     <g id="cb-cuerpo">
       <g id="cb-bloom" opacity="0" filter="url(#cbBloom)">${pomo("#FFC65A")}<path d="${CUPULA}" fill="none" stroke="#FFC65A" stroke-width="16" stroke-linecap="round"/><rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="#FFD98A" stroke-width="12"/></g>
-      <g id="cb-pomo">${pomo(CREMA)}</g>
+      <g id="cb-pomo">${pomo(METAL)}</g>
       <path id="cb-cupula" d="${CUPULA}" fill="none" stroke="${ORO}" stroke-width="14" stroke-linecap="round"/>
-      <rect id="cb-base" x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="${CREMA}" stroke-width="12"/>
+      <rect id="cb-base" x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="${METAL}" stroke-width="12"/>
       <g mask="url(#cbMk)"><rect id="cb-filo" x="-140" y="0" width="110" height="210" fill="url(#cbFilo)" opacity="0"/></g>
     </g>
-    <g id="cb-zz" font-family="Bricolage Grotesque" font-weight="800" fill="#ECE1CB">${[0, 1, 2].map((k) => `<text id="cb-z${k}" x="196" y="54" font-size="${44 - k * 6}" opacity="0">z</text>`).join("")}</g>
+    <g id="cb-zz" font-family="Bricolage Grotesque" font-weight="800" fill="${o.claro ? "#2C5378" : "#ECE1CB"}">${[0, 1, 2].map((k) => `<text id="cb-z${k}" x="196" y="54" font-size="${44 - k * 6}" opacity="0">z</text>`).join("")}</g>
   </g></g></g>
 </svg>`;
 }
