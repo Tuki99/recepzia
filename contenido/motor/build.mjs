@@ -1,5 +1,6 @@
-// Motor de reels de Recepzia (v2): guion.json → voz → tiempos por palabra →
-// proyecto HyperFrames con decorado, cámara, subtítulos, acciones y sonido.
+// Motor de reels de Recepzia (v3): guion.json → voz → tiempos por palabra →
+// proyecto HyperFrames con planos (vídeo real, generado o hueco marcado),
+// postproducción, capas gráficas, subtítulos, acciones y sonido.
 //
 //   node contenido/motor/build.mjs contenido/reels/<reel>
 //
@@ -14,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { R, limpiar, palabrasDe } from "./reglas.mjs";
+import * as P from "./post.mjs";
 
 const MOTOR = dirname(fileURLToPath(import.meta.url));
 const RAIZ = resolve(MOTOR, "../..");
@@ -107,8 +109,8 @@ const CSS_BASE = `
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { width:1080px; height:1920px; overflow:hidden; background:#0F2233; }
 #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:var(--font-body); }
-#velo { position:absolute; left:0; right:0; top:0; height:560px; background:linear-gradient(180deg, rgba(8,19,31,.72) 0%, rgba(8,19,31,.45) 55%, rgba(8,19,31,0) 100%); }
-#subs { position:absolute; left:80px; right:80px; top:300px; }
+#velo { position:absolute; z-index:2; left:0; right:0; top:0; height:560px; background:linear-gradient(180deg, rgba(8,19,31,.72) 0%, rgba(8,19,31,.45) 55%, rgba(8,19,31,0) 100%); }
+#subs { position:absolute; z-index:4; left:80px; right:80px; top:300px; }
 .frase { position:absolute; left:0; right:0; top:0; font:800 66px/1.14 var(--font-display); letter-spacing:-.02em; color:var(--crema-hi); text-shadow:0 4px 24px rgba(8,19,31,.75); }
 .pal { display:inline-block; margin-right:.22em; opacity:0; }
 .pal.clave { background:var(--oro); color:var(--tinta); text-shadow:none; padding:0 .16em; border-radius:.14em; }
@@ -135,7 +137,49 @@ async function main() {
   copyFileSync(voz.audio, join(out, "assets/media", "voz" + ext));
 
   // Línea de tiempo
-  const L = [], sonidos = [], eventos = [], st = { mensajes: [], textos: {} };
+  const L = [], sonidos = [], eventos = [], st = { mensajes: [], textos: {}, media: [], raiz: RAIZ, out, total };
+  const tiempoDe = (b, i, en, desde = 0) => {
+    if (!en) return { t: b.start, k: desde };
+    const k = b.pal.findIndex((p, j) => j >= desde && limpiar(p.texto) === limpiar(en));
+    if (k < 0) throw new Error(`Frase ${i + 1}: no encuentro la palabra «${en}»`);
+    return { t: b.pal[k].start, k };
+  };
+
+  // Planos: cada uno dura hasta que entra el siguiente.
+  const planos = [];
+  beats.forEach((b, i) => { let d = 0; for (const p of b.planos || []) { const r = tiempoDe(b, i, p.en, d); d = r.k; planos.push({ ...p, t: r2(i === 0 && !p.en ? 0 : r.t) }); } });
+  planos.forEach((p, k) => { p.fin = r2(k + 1 < planos.length ? planos[k + 1].t : total); p.dur = r2(p.fin - p.t); });
+  st.finPlano = (t) => (planos.find((p) => p.t <= t && t < p.fin) || { fin: total }).fin;
+  const primera = {}, capas = [], estado = [];
+  let pistaV = 20;
+  const medio = (id, t0, dur, desde, clase = "") => {
+    const f = existsSync(join(dir, "media")) && readdirSync(join(dir, "media")).find((x) => new RegExp(`^${id}\\.(mp4|mov|webm|m4v|jpe?g|png|webp)$`, "i").test(x));
+    if (!f) return null;
+    copyFileSync(join(dir, "media", f), join(out, "assets/media", f));
+    if (/\.(jpe?g|png|webp)$/i.test(f)) return `<img class="${clase}" src="assets/media/${f}" data-start="${t0}" data-duration="${dur}" alt="">`;
+    const largo = duracion(join(dir, "media", f));
+    if (largo < desde + dur - 0.05) estado.push(`${id}: el vídeo dura ${r2(largo)} s y hace falta hasta ${r2(desde + dur)} s.`);
+    return `<video id="v${pistaV}" class="${clase}" src="assets/media/${f}" muted playsinline data-start="${t0}" data-duration="${dur}" data-media-start="${r2(desde)}" data-track-index="${pistaV++}"></video>`;
+  };
+  planos.forEach((p, k) => {
+    const sel = `#pl${k}`;
+    if (primera[p.id] === undefined) primera[p.id] = p.t;
+    const desde = p.continua ? r2(p.t - primera[p.id]) : p.desde || 0;
+    const m = medio(p.id, p.t, p.dur, desde);
+    let dentro;
+    if (p.marco === "movil") {
+      const fondo = p.fondo ? medio(p.fondo, p.t, p.dur, 0) : null;
+      dentro = `<div class="lente fondo">${fondo || `<div class="falta"></div>`}</div><div class="telefono"><div class="pant">${m || P.hueco(p, p.dur)}</div></div>`;
+    } else dentro = `<div class="lente">${m || P.hueco(p, p.dur)}</div>`;
+    capas.push(`<div class="plano${p.marco === "movil" ? " en-movil" : ""}" id="pl${k}">${dentro}</div>`);
+    L.push(`tl.set("${sel}", { visibility: "visible" }, ${p.t}); tl.set("${sel}", { visibility: "hidden" }, ${r2(p.fin + (planos[k + 1]?.entra === "barrido" ? 0.32 : 0))});`);
+    L.push(...P.movimiento(sel, p, p.t, p.dur));
+    if (["flash", "glitch", "rebobinar"].includes(p.entra)) { const e = P.efecto({ hacer: p.entra }, p.t, st); L.push(...e.L); sonidos.push(...e.S); }
+    else if (p.entra === "barrido" || p.entra === "zoom") sonidos.push({ t: p.t, sfx: "whoosh-short", vol: 0.25 });
+    eventos.push(p.t);
+    p.tiene = Boolean(m);
+  });
+  if (planos.length) L.push(...P.grano(total));
   const cam = (nombre, t, dur) => {
     const c = E.camaras[nombre];
     if (!c) throw new Error(`Cámara desconocida: ${nombre}`);
@@ -144,7 +188,7 @@ async function main() {
     else L.push(`tl.to("#mundo", { x: ${x}, y: ${y}, scale: ${c.s}, duration: ${dur}, ease: "power2.inOut" }, ${r2(t)});`);
     eventos.push(t);
   };
-  L.push(`tl.fromTo("#deriva", { scale: 1, rotation: 0 }, { scale: 1.06, rotation: 0.6, duration: ${total}, ease: "none" }, 0);`);
+  if (E.camaras) L.push(`tl.fromTo("#deriva", { scale: 1, rotation: 0 }, { scale: 1.06, rotation: 0.6, duration: ${total}, ease: "none" }, 0);`);
   let camActual = null, productoEn = null;
   const subs = [];
   beats.forEach((b, i) => {
@@ -171,13 +215,17 @@ async function main() {
         t = b.pal[k].start; desde = k;
       }
       t = r2(t + (a.retraso || 0));
-      const res = E.accion(a, t, st);
+      const res = P.efecto(a, t, st) || E.accion(a, t, st);
       L.push(...res.L); sonidos.push(...res.S); eventos.push(t);
       if (productoEn === null && (a.producto || ["chat", "msg"].includes(a.hacer))) productoEn = t;
+    }
+    for (const p of planos) if (productoEn === null && p.producto) productoEn = p.t;
+    {
     }
     for (const s of b.sfx || []) sonidos.push({ t: b.start, sfx: s, vol: 0.4 });
   });
 
+  if (E.finalizar) L.push(...E.finalizar(st));
   // Sonidos
   let pista = 10;
   const audios = [`<audio id="voz" src="assets/media/voz${ext}" data-start="0" data-duration="${r2(Math.min(total, duracion(voz.audio)))}" data-track-index="2" data-volume="1"></audio>`];
@@ -195,7 +243,7 @@ async function main() {
   }
 
   const tokens = JSON.parse(readFileSync(join(BRAND, "tokens.json"), "utf8"));
-  const escena = E.html({ agenda: guion.agenda || [], textos: st.textos }).replace(`<div id="mensajes"></div>`, `<div id="mensajes">${st.mensajes.join("")}</div>`);
+  const escena = E.html({ agenda: guion.agenda || [], textos: st.textos, media: st.media }).replace(`<div id="mensajes"></div>`, `<div id="mensajes">${st.mensajes.join("")}</div>`);
   const html = `<!doctype html>
 <html lang="es" data-resolution="portrait">
   <head>
@@ -205,12 +253,15 @@ async function main() {
     <style>
 ${tokensCss(tokens)}
 ${CSS_BASE}
+${planos.length ? P.css : ""}
 ${E.css}
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="1080" data-height="1920">
+${planos.length ? `      <div id="planos">${capas.join("")}<div id="tono"></div><div id="apagon"></div></div>` : ""}
 ${escena}
+${planos.length ? P.html : ""}
       <div id="velo"></div>
       <div id="subs">${subs.join("")}</div>
       ${audios.join("\n      ")}
@@ -244,6 +295,10 @@ ${escena}
     const f = productoEn / total;
     if (f < R.productoDesde || f > R.productoHasta) avisos.push(`El producto entra al ${Math.round(f * 100)} % del reel (lo buscado: ${R.productoDesde * 100}-${R.productoHasta * 100} %).`);
   }
+  if (estado.length) avisos.push(...estado);
+  const faltan = planos.filter((p) => !p.tiene);
+  const unicos = [...new Map(planos.map((p) => [p.id, p])).values()];
+  if (planos.length) writeFileSync(join(dir, "PLANOS.md"), `# Planos de «${guion.titulo || basename(dir)}»\n\n${planos.length} cortes, ${unicos.length} planos distintos; faltan ${new Set(faltan.map((p) => p.id)).size}. Cada plano va en \`media/<código>.mp4\` (vertical 9:16, 1080×1920, sin música; el sonido lo pone el montaje). El montaje se rehace solo al añadirlos.\n\n| Plano | Entra (s) | Dura (s) | Fuente | Qué se ve | Estado |\n|---|---|---|---|---|---|\n${planos.map((p) => `| ${p.id} | ${p.t} | ${p.dur} | ${P.FUENTES[p.fuente] || p.fuente || ""} | ${esc(p.desc || "")} | ${p.tiene ? "listo" : "falta"} |`).join("\n")}\n\n## Cómo conseguir cada plano\n\n${unicos.map((p) => `### ${p.id} · ${P.FUENTES[p.fuente] || p.fuente || ""}\n\n${esc(p.desc || "")}. Hace falta como mínimo ${r2(Math.max(...planos.filter((q) => q.id === p.id).map((q) => (q.continua ? q.t - planos.find((x) => x.id === q.id).t : 0) + q.dur)))} s.\n\n${p.prompt ? "Prompt de Veo:\n\n```\n" + p.prompt + "\n```\n" : ""}${p.como ? p.como + "\n" : ""}`).join("\n")}`);
   const filas = beats.map((b, i) => `| ${i + 1} | ${b.start} | ${r2(b.end - b.start)} | ${b.camara || ""} | ${(b.acciones || []).map((a) => a.hacer + (a.en ? ` («${a.en}»)` : "")).join(", ")} | ${esc(b.texto.replace(/\*/g, ""))} |`);
   writeFileSync(join(dir, "TIEMPOS.md"), `# Tiempos de «${guion.titulo || nombre}»\n\nTotal: **${total} s**. Voz: ${voz.origen}. Producto: ${productoEn === null ? "no aparece" : `entra en ${r2(productoEn)} s (${Math.round((100 * productoEn) / total)} %)`}.\n\n| # | Empieza (s) | Dura (s) | Cámara | Acciones (en la palabra) | Frase |\n|---|---|---|---|---|---|\n${filas.join("\n")}\n\n${avisos.length ? "## Avisos\n\n" + avisos.map((a) => "- " + a).join("\n") + "\n" : "Sin avisos.\n"}`);
   console.log(`Proyecto: ${out}\nTotal: ${total} s · ${beats.length} frases · voz: ${voz.origen}${avisos.length ? "\nAvisos:\n- " + avisos.join("\n- ") : ""}`);
