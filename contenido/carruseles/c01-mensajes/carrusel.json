@@ -1,0 +1,97 @@
+{
+  "titulo": "Carrusel 1 · 5 respuestas que te hacen perder clientes",
+  "pilar": "C. Trucos para llenar la agenda",
+  "diapositivas": [
+    {
+      "tipo": "portada",
+      "kicker": "Para barberías y salones",
+      "titulo": "5 respuestas que te hacen *perder clientes*",
+      "cliente": "¿Tenéis hueco mañana por la tarde?",
+      "mala": "Llámame y vemos",
+      "sub": "Y qué contestar en su lugar, listo para copiar."
+    },
+    {
+      "tipo": "texto",
+      "kicker": "Antes de empezar",
+      "titulo": "Quien te escribe *ya ha decidido* cortarse el pelo.",
+      "texto": "Solo le falta saber dónde. A veces escribe a varias a la vez, y se queda con la primera que se lo pone fácil.",
+      "chats": [
+        { "nombre": "Barbería La Esquina", "hora": "21:48", "ultimo": "¡Claro! Mañana a las *17:00*, ¿te va?" },
+        { "nombre": "Studio Fade", "hora": "21:47", "ultimo": "Escribiendo…" },
+        { "nombre": "Tu barbería", "hora": "21:47", "ultimo": "Tú: ¿Tenéis hueco mañana por la tarde?", "tu": true, "nota": "Sin respuesta" }
+      ]
+    },
+    {
+      "tipo": "mensaje",
+      "n": 1,
+      "titulo": "«Llámame y te digo»",
+      "cliente": "¿Tenéis hueco mañana por la tarde?",
+      "mala": "Llámame y te digo",
+      "buena": "¡Claro! Mañana tengo a las *17:00* y a las *18:30*. ¿Cuál te va mejor?",
+      "por": "Casi nadie quiere llamar. Dale *dos horas concretas*: solo tiene que elegir."
+    },
+    {
+      "tipo": "mensaje",
+      "n": 2,
+      "titulo": "«Mira el enlace de la bio»",
+      "cliente": "¿Cómo pido cita?",
+      "mala": "Mira el enlace de la bio",
+      "buena": "Aquí tienes las horas libres: *tubarberia.com/citas*. Si te lía, dime una hora y te la guardo yo.",
+      "por": "Cada paso de más es un cliente que se va. Mándale *el enlace directo* y una salida fácil.",
+      "horaMala": "21:49"
+    },
+    {
+      "tipo": "mensaje",
+      "n": 3,
+      "titulo": "«Vale 👍»",
+      "cliente": "Pues a las 17:00",
+      "mala": "Vale 👍",
+      "buena": "Hecho: *mañana jueves a las 17:00*, corte con Dani. El día antes te mando un recordatorio.",
+      "por": "Un «vale» no confirma nada. *Día, hora, servicio y quién*: así hay menos faltas y menos «¿era hoy?».",
+      "horaCliente": "21:48",
+      "horaMala": "21:48",
+      "horaBuena": "21:48"
+    },
+    {
+      "tipo": "mensaje",
+      "n": 4,
+      "titulo": "Contestar tres horas tarde",
+      "cliente": "¿Hoy a última hora podría ser?",
+      "mala": "Perdona, acabo de ver esto 🙏",
+      "buena": "Ahora estoy cortando. En *20 minutos* te digo las horas que me quedan 👌",
+      "por": "El primero que contesta suele llevarse la cita. Si no puedes atender, *avisa de cuándo* vas a contestar.",
+      "horaCliente": "17:02",
+      "horaMala": "20:15",
+      "horaBuena": "17:03"
+    },
+    {
+      "tipo": "mensaje",
+      "n": 5,
+      "titulo": "«No hay hueco» (y punto)",
+      "cliente": "¿Mañana a las 10?",
+      "mala": "Mañana no hay hueco",
+      "buena": "Mañana estoy lleno, pero tengo el *viernes a las 10:00*. O te apunto en *lista de espera* por si se libera algo.",
+      "por": "Un «no» a secas cierra la puerta. Ofrece *otra hora* o la lista de espera.",
+      "horaMala": "21:51"
+    },
+    {
+      "tipo": "resumen",
+      "kicker": "Guárdatelo",
+      "titulo": "La respuesta que llena la agenda:",
+      "puntos": [
+        "Horas *concretas*, no «llámame»",
+        "El *enlace directo*, no «mira la bio»",
+        "Confirma *día, hora, servicio y quién*",
+        "Contesta *rápido*, o di cuándo lo harás",
+        "Nunca un «no» sin *alternativa*"
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿Y si esto lo contestara *alguien por ti*?",
+      "texto": "Recepzia responde así por WhatsApp, en segundos y a cualquier hora, mirando tu agenda de verdad.",
+      "pide": "Guárdalo y compártelo con quien lleva tu WhatsApp"
+    }
+  ],
+  "pie": "5 respuestas de WhatsApp que te hacen perder clientes (y qué contestar en su lugar) 👇\n\nQuien te escribe para pedir cita ya ha decidido cortarse el pelo: solo le falta saber dónde. Y suele quedarse en el primer sitio que se lo pone fácil.\n\n1. Horas concretas, no «llámame».\n2. El enlace directo, no «mira la bio».\n3. Confirma día, hora, servicio y quién.\n4. Contesta rápido, o di cuándo lo harás.\n5. Nunca un «no» sin alternativa.\n\nGuárdalo para la próxima vez que te pidan cita, y compártelo con quien lleva el WhatsApp de tu barbería.\n\n#barberia #barberos #peluqueria #citasonline #whatsappbusiness #agendallena #negociobarberia"
+}
