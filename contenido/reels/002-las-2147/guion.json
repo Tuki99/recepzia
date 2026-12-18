@@ -1,0 +1,86 @@
+{
+  "titulo": "La hora de la barbería · 21:47 (piloto)",
+  "serie": "La hora de la barbería (nombre provisional)",
+  "objetivo": "Que un barbero vea en 35 s qué pasa con el mensaje que llega cuando ya ha cerrado, y que Ruby lo resuelve solo.",
+  "escenario": "barberia-noche",
+  "voz": { "voz": "ef_dora", "velocidad": 1.05 },
+  "agenda": [
+    { "hora": "10:00", "texto": "Javi · Corte" },
+    { "hora": "11:30", "texto": "Dani · Barba" },
+    { "hora": "16:00", "texto": "Sergio · Corte" },
+    { "hora": "17:00", "libre": true },
+    { "hora": "18:30", "libre": true },
+    { "hora": "19:30", "texto": "Luis · Corte" }
+  ],
+  "beats": [
+    {
+      "texto": "*21:47.* El móvil vibra.",
+      "dice": "Nueve y cuarenta y siete. El móvil vibra.",
+      "camara": "general",
+      "acciones": [{ "en": "vibra", "hacer": "vibrar" }]
+    },
+    {
+      "texto": "La barbería ya está *cerrada.*",
+      "camara": "sillon"
+    },
+    {
+      "texto": "Es Marcos. Quiere cita para mañana.",
+      "camara": "mostrador",
+      "acciones": [
+        { "en": "Es", "hacer": "subir-movil" },
+        { "en": "Marcos", "hacer": "noti", "de": "Marcos", "texto": "¡Buenas! ¿Tenéis hueco mañana por la tarde?" }
+      ]
+    },
+    {
+      "texto": "Pero nadie contesta.",
+      "acciones": [{ "en": "nadie", "hacer": "esperando", "hasta": 12, "duracion": 2.2 }]
+    },
+    {
+      "texto": "Y Marcos no espera: reserva en la barbería de *enfrente.*",
+      "acciones": [{ "en": "enfrente", "hacer": "perdido", "texto": "1 cliente menos" }]
+    },
+    {
+      "texto": "Ahora, la misma noche… *con Ruby.*",
+      "dice": "Ahora, la misma noche, con Ruby.",
+      "pausaAntes": 0.6,
+      "acciones": [
+        { "en": "Ruby", "hacer": "chat" },
+        { "en": "Ruby", "retraso": 0.35, "hacer": "msg", "de": "cliente", "texto": "¡Buenas! ¿Tenéis hueco mañana por la tarde?" }
+      ]
+    },
+    {
+      "texto": "Ruby le contesta en segundos, por WhatsApp…",
+      "acciones": [{ "en": "contesta", "hacer": "msg", "de": "ruby", "texto": "¡Hola, Marcos! Mañana tengo libre a las 17:00 o a las 18:30. ¿Cuál te va mejor?" }]
+    },
+    {
+      "texto": "…mirando tu *agenda de verdad.*",
+      "dice": "mirando tu agenda de verdad.",
+      "acciones": [{ "en": "agenda", "hacer": "agenda" }]
+    },
+    {
+      "texto": "Marcos elige las cinco…",
+      "acciones": [{ "en": "elige", "hacer": "msg", "de": "cliente", "texto": "A las 17:00 👍" }]
+    },
+    {
+      "texto": "…y la cita entra *sola* en tu agenda.",
+      "dice": "y la cita entra sola en tu agenda.",
+      "acciones": [{ "en": "cita", "hacer": "cita", "hueco": 3, "texto": "Marcos · Corte" }]
+    },
+    {
+      "texto": "Tú, mientras, apagas la luz y te vas a casa.",
+      "camara": "general",
+      "acciones": [
+        { "en": "Tú", "hacer": "bajar-movil" },
+        { "en": "apagas", "hacer": "luz-off" },
+        { "en": "casa", "hacer": "hora" }
+      ]
+    },
+    {
+      "texto": "¿Cuántos mensajes se te quedan *sin contestar* cada noche?"
+    },
+    {
+      "texto": "Comenta *RUBY* y te enseño cómo funciona.",
+      "acciones": [{ "en": "Comenta", "hacer": "cierre", "pide": "Comenta RUBY", "url": "recepzia.com" }]
+    }
+  ]
+}

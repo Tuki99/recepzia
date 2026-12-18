@@ -1,0 +1,6 @@
+FROM recepzia-hyperframes:0.10.46
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/voz \
+    && /opt/voz/bin/pip install --no-cache-dir kokoro-onnx==0.4.9 soundfile requests faster-whisper==1.1.1
+ENV HYPERFRAMES_PYTHON=/opt/voz/bin/python

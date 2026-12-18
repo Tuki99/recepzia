@@ -1,273 +1,225 @@
-// Orquestador de reels de Recepzia: guion.json → proyecto HyperFrames con los
-// tiempos calculados por reglas (reglas.mjs) → listo para `hyperframes check` y render.
+// Motor de reels de Recepzia (v2): guion.json → voz → tiempos por palabra →
+// proyecto HyperFrames con decorado, cámara, subtítulos, acciones y sonido.
 //
 //   node contenido/motor/build.mjs contenido/reels/<reel>
 //
-// Entrada (carpeta del reel):
-//   guion.json            escenas (ver contenido/README.md)
-//   voz.(mp3|m4a|wav)     opcional: locución de Alberto
-//   voz.json              opcional: palabras con tiempos [{word|text, start, end}] (Whisper)
-//   musica.(mp3|m4a)      opcional: música libre de derechos
-//   media/                opcional: imágenes (Google Flow) y clips
-// Salida: <reel>/proyecto/ (index.html, assets/, meta.json…) y <reel>/TIEMPOS.md
-import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync } from "node:fs";
+// Se ejecuta dentro de la imagen recepzia-hyperframes:*-voz (hyperframes, ffmpeg,
+// Kokoro para la voz guía y faster-whisper para transcribir). Ver contenido/README.md.
+//
+// Voz: si la carpeta del reel tiene voz.(wav|m4a|mp3) (la locución de Alberto), se
+// transcribe y manda ella. Si no, se genera una voz guía provisional frase a frase.
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { R, lectura, palabras, MINIMO } from "./reglas.mjs";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { R, limpiar, palabrasDe } from "./reglas.mjs";
 
-const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const MOTOR = dirname(fileURLToPath(import.meta.url));
+const RAIZ = resolve(MOTOR, "../..");
 const BRAND = join(RAIZ, "brand");
+const SFX = "/usr/local/lib/node_modules/hyperframes/dist/skills/media-use/audio/assets/sfx";
+const r2 = (n) => Math.round(n * 1000) / 1000;
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-// *texto* → acento de marca
-const marca = (s = "") => esc(s).replace(/\*(.+?)\*/g, "<em>$1</em>");
-const plano = (s = "") => String(s).replace(/\*/g, "");
-const r2 = (n) => Math.round(n * 100) / 100;
+const sha = (s) => createHash("sha1").update(s).digest("hex").slice(0, 12);
+const run = (cmd, args) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20 });
+const duracion = (f) => +run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).trim();
 
-// ---------- Elementos de cada tipo de escena ----------
-// Cada elemento: { html, texto (para el tiempo de lectura), peso (cuánto de su
-// lectura espera el siguiente: 0 = nada, 1 = toda), fijo (visible desde t=0) }
-function elementos(e, i) {
-  const id = (k) => `e${i}-${k}`;
-  switch (e.tipo) {
-    case "gancho":
-    case "titular": {
-      const out = [];
-      if (e.antetitulo) out.push({ id: id("a"), html: `<div class="eyebrow">${esc(e.antetitulo)}</div>`, texto: e.antetitulo, peso: 0, fijo: e.tipo === "gancho" });
-      if (e.grande) out.push({ id: id("g"), html: `<div class="grande">${marca(e.grande)}</div>`, texto: e.grande, peso: 0.4, fijo: e.tipo === "gancho" });
-      out.push({ id: id("t"), html: `<h1>${marca(e.titulo)}</h1>`, texto: plano(e.titulo), peso: 0.7, fijo: e.tipo === "gancho" });
-      if (e.texto) out.push({ id: id("p"), html: `<p>${marca(e.texto)}</p>`, texto: plano(e.texto), peso: 1 });
-      return out;
-    }
-    case "chat":
-      return e.mensajes.map((m, k) => ({
-        id: id(k),
-        html: `<div class="burbuja ${m.de === "ruby" ? "bot" : "cli"}">${m.de === "ruby" ? `<span class="quien">${esc(e.bot || "Ruby")}</span>` : ""}${esc(m.texto)}</div>`,
-        texto: m.texto, peso: 1, entrada: m.de === "ruby" ? "izq" : "der",
-      }));
-    case "cifra":
-      return [
-        { id: id("n"), html: `<div class="cifra">${esc(e.cifra)}</div>`, texto: e.cifra, peso: 0.3 },
-        { id: id("l"), html: `<p class="etiqueta">${marca(e.etiqueta)}</p>`, texto: plano(e.etiqueta), peso: 1 },
-      ];
-    case "imagen":
-      return [
-        e.titulo && { id: id("t"), html: `<h1>${marca(e.titulo)}</h1>`, texto: plano(e.titulo), peso: 1 },
-      ].filter(Boolean);
-    case "cta":
-      return [
-        { id: id("logo"), html: `<img class="logo" src="assets/logos/wordmark-crema.svg" alt="Recepzia" />`, texto: "", peso: 0 },
-        { id: id("b"), html: `<div class="boton">${esc(e.boton)}</div>`, texto: e.boton, peso: 0.6 },
-        e.url && { id: id("u"), html: `<div class="url">${esc(e.url)}</div>`, texto: e.url, peso: 1 },
-      ].filter(Boolean);
-    default:
-      throw new Error(`Escena ${i + 1}: tipo desconocido «${e.tipo}»`);
+// ---------- Alineación: palabras del guion ↔ palabras transcritas ----------
+// Reparte las palabras del guion sobre el tiempo de las transcritas en proporción
+// a los caracteres: tolera números («21:47» dicho «nueve y cuarenta y siete»).
+function alinear(guion, dichas, t0 = 0) {
+  const W = dichas.map((w) => ({ ...w, c: Math.max(1, limpiar(w.word).length) }));
+  const totW = W.reduce((s, w) => s + w.c, 0);
+  const G = guion.map((p) => ({ ...p, c: Math.max(1, limpiar(p.texto).length) }));
+  const totG = G.reduce((s, p) => s + p.c, 0);
+  const tiempoEn = (f) => {
+    let q = f * totW;
+    for (const w of W) { if (q <= w.c) return w.start + (w.end - w.start) * (q / w.c); q -= w.c; }
+    return W[W.length - 1].end;
+  };
+  let acc = 0;
+  return G.map((p) => {
+    const a = acc / totG; acc += p.c; const b = acc / totG;
+    return { texto: p.texto, clave: p.clave, start: r2(t0 + tiempoEn(a)), end: r2(t0 + tiempoEn(b)) };
+  });
+}
+
+function transcribir(audio, cache) {
+  const key = join(cache, `trans-${sha(audio + statSync(audio).size + statSync(audio).mtimeMs)}.json`);
+  if (!existsSync(key)) writeFileSync(key, run("/opt/voz/bin/python", [join(MOTOR, "transcribir.py"), audio, "base"]));
+  const ws = JSON.parse(readFileSync(key, "utf8"));
+  if (!ws.length) throw new Error(`No se ha entendido ninguna palabra en ${basename(audio)}`);
+  return ws;
+}
+
+function prepararVoz(dir, guion, cache) {
+  const propia = readdirSync(dir).find((f) => /^voz\.(wav|m4a|mp3)$/i.test(f));
+  const beats = guion.beats.map((b) => ({ ...b, pal: palabrasDe(b.texto) }));
+  if (propia) {
+    const audio = join(dir, propia);
+    const ws = transcribir(audio, cache);
+    const todas = alinear(beats.flatMap((b) => b.pal), ws);
+    let k = 0;
+    beats.forEach((b) => { b.pal = todas.slice(k, k + b.pal.length); k += b.pal.length; });
+    return { audio, origen: `locución de Alberto (${propia})`, beats };
   }
+  const v = guion.voz || {};
+  const voz = v.voz || "ef_dora", vel = String(v.velocidad || 1.05);
+  const piezas = [];
+  let t = 0.15;
+  const silencio = (s) => {
+    const f = join(cache, `sil-${s}.wav`);
+    if (!existsSync(f)) run("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", String(s), f]);
+    return f;
+  };
+  piezas.push(silencio(0.15));
+  for (const b of beats) {
+    const pausa = b.pausaAntes ?? (b === beats[0] ? 0 : R.pausaEntreFrases);
+    if (pausa > 0) { piezas.push(silencio(pausa)); t += pausa; }
+    const dice = (b.dice || b.texto).replace(/\*/g, "");
+    const wav = join(cache, `tts-${sha(voz + vel + dice)}.wav`);
+    if (!existsSync(wav)) run("hyperframes", ["tts", dice, "--voice", voz, "--speed", vel, "--output", wav]);
+    const ws = transcribir(wav, cache);
+    b.pal = alinear(b.pal, ws, t);
+    piezas.push(wav);
+    t += duracion(wav);
+  }
+  const lista = join(cache, "lista.txt");
+  writeFileSync(lista, piezas.map((p) => `file '${p}'`).join("\n"));
+  const audio = join(cache, "voz-guia.wav");
+  run("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista, "-ar", "24000", "-ac", "1", audio]);
+  return { audio, origen: `voz guía provisional (${voz}, Kokoro), se sustituye por la de Alberto`, beats };
 }
 
-// ---------- Voz: reparte las palabras del transcript entre escenas ----------
-function tramosDeVoz(escenas, voz) {
-  if (!voz) return escenas.map(() => null);
-  const ws = (Array.isArray(voz) ? voz : voz.words || voz.segments?.flatMap((s) => s.words || []) || [])
-    .map((w) => ({ w: (w.word ?? w.text ?? "").trim(), start: +w.start, end: +w.end }))
-    .filter((w) => w.w);
-  let k = 0;
-  return escenas.map((e) => {
-    const n = palabras(e.voz || "");
-    if (!n) return null;
-    const trozo = ws.slice(k, k + n);
-    k += n;
-    return trozo.length ? { start: trozo[0].start, end: trozo[trozo.length - 1].end, words: trozo } : null;
-  });
+// ---------- Marca ----------
+function tokensCss(t) {
+  const f = t.font;
+  return [
+    `@font-face { font-family: "${f.display.familia}"; src: url("assets/${f.display.archivo}") format("woff2"); font-weight: ${f.display.pesos}; }`,
+    `@font-face { font-family: "${f.body.familia}"; src: url("assets/${f.body.archivo}") format("woff2"); font-weight: ${f.body.pesos}; }`,
+    ":root {", ...Object.entries(t.color).map(([k, v]) => `  --${k}: ${v};`),
+    `  --font-display: "${f.display.familia}", sans-serif;`, `  --font-body: "${f.body.familia}", sans-serif;`, "}",
+  ].join("\n");
 }
 
-// ---------- Tiempos ----------
-function calcularTiempos(guion, tramos) {
-  let t = 0;
-  const plan = [];
-  guion.escenas.forEach((e, i) => {
-    const els = elementos(e, i);
-    // Si hay voz, la escena empieza cuando empieza su tramo (menos un margen).
-    const tramo = tramos[i];
-    if (tramo && i > 0) t = Math.max(t, tramo.start - R.margenVoz);
-    const inicio = t;
-    let cursor = 0.1, prev = null;
-    for (const el of els) {
-      if (el.fijo) { el.at = 0; continue; }
-      if (prev) cursor += Math.max(R.escalonado, lectura(prev.texto) * prev.peso);
-      el.at = r2(cursor);
-      prev = el;
-    }
-    const ultimo = els[els.length - 1];
-    const visual = (ultimo.at || 0) + R.entrada + lectura(ultimo.texto) + R.colaEscena;
-    const porVoz = tramo ? tramo.end + R.margenVoz - inicio : 0;
-    let dur, motivo, aviso = null;
-    if (tramo) {
-      // Con voz manda la locución: las entradas se comprimen para caber en lo que
-      // tarda Alberto en decirlo; si el texto en pantalla no da tiempo a leerse, se avisa.
-      dur = Math.max(porVoz, MINIMO[e.tipo] || 2, e.minimo || 0);
-      motivo = dur === porVoz ? "voz" : "mínimo del tipo";
-      const hueco = dur - R.entrada - R.colaEscena - 0.6;
-      if ((ultimo.at || 0) > hueco && ultimo.at > 0) {
-        const k = Math.max(0.3, hueco / ultimo.at);
-        els.forEach((el) => { if (!el.fijo) el.at = r2(el.at * k); });
-      }
-      if (visual > dur * 1.35) aviso = `Escena ${i + 1}: el texto en pantalla necesita ~${r2(visual)} s para leerse y la voz dura ${r2(dur)} s. Recorta texto o alarga la frase.`;
-    } else {
-      dur = Math.max(visual, MINIMO[e.tipo] || 2, e.minimo || 0);
-      motivo = dur === visual ? "lectura" : "mínimo del tipo";
-    }
-    // El cierre: su última línea se queda al menos 2 s (y el total del cierre, cierreMin).
-    if (i === guion.escenas.length - 1) dur = Math.max(dur, R.cierreMin, (ultimo.at || 0) + R.entrada + Math.max(2, lectura(ultimo.texto)) + R.colaEscena);
-    dur = r2(dur);
-    plan.push({ e, els, inicio: r2(inicio), dur, motivo, tramo, aviso });
-    t = inicio + dur;
-  });
-  return { plan, total: r2(t) };
-}
-
-// ---------- HTML ----------
-function css(tokensCss, ancho, alto) {
-  return `${tokensCss}
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: ${ancho}px; height: ${alto}px; overflow: hidden; background: var(--crema); }
-#root { position: relative; width: ${ancho}px; height: ${alto}px; font-family: var(--font-body); color: var(--tinta); }
-.clip { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 200px 130px 560px; }
-.el { display: flex; flex-direction: column; position: relative; }
-.cta .el { align-items: center; }
-.imagen .el { margin-top: auto; }
-.claro { background: var(--crema); } .arena { background: var(--crema-2); } .oscuro { background: var(--navy); }
-.eyebrow { font: 700 32px var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--navy-mid); display: flex; align-items: center; gap: 22px; }
-.eyebrow::before { content: ""; width: 64px; height: 6px; background: var(--oro); border-radius: 3px; }
-.oscuro .eyebrow { color: var(--oro); }
-h1 { font: 700 96px/1.04 var(--font-display); letter-spacing: -.035em; color: var(--navy); margin-top: 36px; }
-.oscuro h1 { color: var(--crema-hi); }
-em { font-style: normal; color: var(--navy-mid); box-shadow: inset 0 -0.18em 0 var(--oro); }
-.oscuro em { color: var(--oro); box-shadow: none; }
-p { font: 500 46px/1.35 var(--font-body); margin-top: 40px; max-width: 820px; }
-.oscuro p { color: var(--crema-2); }
-.grande { font: 800 200px/1 var(--font-display); letter-spacing: -.05em; color: var(--navy); }
-.oscuro .grande { color: var(--crema-hi); }
-.cifra { font: 800 240px/1 var(--font-display); letter-spacing: -.05em; color: var(--navy); }
-.oscuro .cifra { color: var(--oro); }
-.etiqueta { font-size: 52px; }
-.burbuja { max-width: 700px; padding: 30px 38px; border-radius: 40px; font: 500 42px/1.3 var(--font-body); box-shadow: 0 10px 30px rgba(15,34,51,.08); margin-top: 30px; }
-.cli { align-self: flex-end; background: var(--crema-hi); border-bottom-right-radius: 12px; }
-.bot { align-self: flex-start; background: var(--navy); color: var(--crema-hi); border-bottom-left-radius: 12px; }
-.quien { display: block; font: 700 26px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--oro); margin-bottom: 8px; }
-.fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,34,51,.15) 0%, rgba(15,34,51,.75) 75%); }
-.imagen h1 { position: relative; color: var(--crema-hi); margin-top: auto; }
-.imagen em { color: var(--oro); box-shadow: none; }
-.hueco { position: absolute; inset: 120px 120px 760px; border: 6px dashed var(--lino); border-radius: 40px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 60px; font: 600 36px/1.35 var(--font-body); color: var(--humo); }
-.cta { align-items: center; text-align: center; }
-.logo { width: 680px; }
-.boton { margin-top: 90px; background: var(--oro); color: var(--tinta); font: 800 48px var(--font-display); padding: 34px 56px; border-radius: 999px; }
-.url { margin-top: 44px; font: 600 42px var(--font-body); color: var(--crema-2); }
-#subs { position: absolute; left: 110px; right: 110px; bottom: 400px; text-align: center; }
-.sub { position: absolute; left: 0; right: 0; bottom: 0; font: 800 54px/1.15 var(--font-display); color: var(--crema-hi); }
-.sub span { background: var(--tinta); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 6px 18px; border-radius: 14px; }
+const CSS_BASE = `
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:#0F2233; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:var(--font-body); }
+#velo { position:absolute; left:0; right:0; top:0; height:560px; background:linear-gradient(180deg, rgba(8,19,31,.72) 0%, rgba(8,19,31,.45) 55%, rgba(8,19,31,0) 100%); }
+#subs { position:absolute; left:80px; right:80px; top:300px; }
+.frase { position:absolute; left:0; right:0; top:0; font:800 66px/1.14 var(--font-display); letter-spacing:-.02em; color:var(--crema-hi); text-shadow:0 4px 24px rgba(8,19,31,.75); }
+.pal { display:inline-block; margin-right:.22em; opacity:0; }
+.pal.clave { background:var(--oro); color:var(--tinta); text-shadow:none; padding:0 .16em; border-radius:.14em; }
 `;
-}
-
-function escenaHtml(p, i, guion) {
-  const { e, els, inicio, dur } = p;
-  const tema = e.tema || (e.tipo === "cta" ? "oscuro" : e.tipo === "chat" ? "arena" : "claro");
-  const clase = ["clip", tema, e.tipo === "cta" ? "cta" : "", e.tipo === "imagen" ? "imagen oscuro" : ""].join(" ").trim();
-  let fondo = "";
-  if (e.tipo === "imagen") {
-    fondo = p.imagenOk
-      ? `<img id="f${i}" class="fondo" src="assets/media/${esc(basename(e.src))}" alt="" /><div class="velo"></div>`
-      : `<div class="hueco">IMAGEN PENDIENTE<br/>(${esc(e.src || "")})<br/><br/>${esc(e.prompt || "")}</div>`;
-  }
-  const cuerpo = els.map((el) => `<div id="${el.id}" class="el">${el.html}</div>`).join("\n        ");
-  return `      <section id="s${i}" class="${clase}" data-start="${inicio}" data-duration="${dur}" data-track-index="0">
-        ${fondo}
-        ${cuerpo}
-      </section>`;
-}
-
-function timeline(plan) {
-  const L = [];
-  plan.forEach((p, i) => {
-    const { els, inicio, dur, e } = p;
-    // Movimiento continuo suave: ningún plano queda quieto (regla quietoMax).
-    if (e.tipo === "imagen" && p.imagenOk) L.push(`tl.fromTo("#f${i}", { scale: 1.0 }, { scale: 1.08, duration: ${dur}, ease: "none" }, ${inicio});`);
-    else L.push(`tl.fromTo("#s${i}", { scale: 1 }, { scale: 1.035, duration: ${dur}, ease: "none" }, ${inicio});`);
-    for (const el of els) {
-      if (el.at === 0 && el.fijo) continue; // visible desde el primer fotograma (miniatura)
-      const desde = el.entrada === "izq" ? "{ opacity: 0, x: -80 }" : el.entrada === "der" ? "{ opacity: 0, x: 80 }" : "{ opacity: 0, y: 50 }";
-      L.push(`tl.fromTo("#${el.id}", ${desde}, { opacity: 1, x: 0, y: 0, duration: ${R.entrada}, ease: "power3.out" }, ${r2(inicio + el.at)});`);
-    }
-  });
-  return L.join("\n      ");
-}
-
-function subtitulos(plan) {
-  const golpes = [];
-  for (const p of plan) {
-    if (!p.tramo) continue;
-    const ws = p.tramo.words;
-    for (let k = 0; k < ws.length; k += R.subtituloPalabras) {
-      const g = ws.slice(k, k + R.subtituloPalabras);
-      const fin = ws[k + R.subtituloPalabras]?.start ?? g[g.length - 1].end + 0.2;
-      golpes.push({ txt: g.map((w) => w.w).join(" "), start: r2(g[0].start), dur: r2(Math.max(0.4, fin - g[0].start)) });
-    }
-  }
-  if (!golpes.length) return "";
-  return `<div id="subs">${golpes.map((g, k) => `<div id="sub${k}" class="sub clip-sub" data-start="${g.start}" data-duration="${g.dur}" data-track-index="2"><span>${esc(g.txt)}</span></div>`).join("")}</div>`;
-}
 
 // ---------- Principal ----------
-function main() {
+async function main() {
   const dir = resolve(process.argv[2] || ".");
   const guion = JSON.parse(readFileSync(join(dir, "guion.json"), "utf8"));
-  const ancho = 1080, alto = 1920;
-  const archivo = (re) => readdirSync(dir).find((f) => re.test(f));
-  const vozArchivo = archivo(/^voz\.(mp3|m4a|wav)$/i);
-  const vozJson = existsSync(join(dir, "voz.json")) ? JSON.parse(readFileSync(join(dir, "voz.json"), "utf8")) : null;
-  const musica = archivo(/^musica\.(mp3|m4a|wav)$/i);
-
-  const tramos = tramosDeVoz(guion.escenas, vozJson);
-  const { plan, total } = calcularTiempos(guion, tramos);
-
+  if (!guion.beats) throw new Error("guion.json sin «beats»: este reel es del formato antiguo (v1).");
+  const E = await import(join(MOTOR, "escenarios", `${guion.escenario}.mjs`));
+  const cache = join(dir, ".cache");
+  mkdirSync(cache, { recursive: true });
   const out = join(dir, "proyecto");
-  mkdirSync(join(out, "assets/fonts"), { recursive: true });
-  mkdirSync(join(out, "assets/logos"), { recursive: true });
-  mkdirSync(join(out, "assets/media"), { recursive: true });
+  for (const d of ["assets/fonts", "assets/logos", "assets/media", "assets/sfx"]) mkdirSync(join(out, d), { recursive: true });
   for (const f of readdirSync(join(BRAND, "fonts"))) copyFileSync(join(BRAND, "fonts", f), join(out, "assets/fonts", f));
   for (const f of readdirSync(join(BRAND, "logos"))) copyFileSync(join(BRAND, "logos", f), join(out, "assets/logos", f));
-  plan.forEach((p) => {
-    if (p.e.tipo !== "imagen") return;
-    const src = join(dir, p.e.src || "-");
-    p.imagenOk = !!p.e.src && existsSync(src);
-    if (p.imagenOk) copyFileSync(src, join(out, "assets/media", basename(src)));
+
+  const voz = prepararVoz(dir, guion, cache);
+  const beats = voz.beats;
+  beats.forEach((b) => { b.start = b.pal[0].start; b.end = b.pal[b.pal.length - 1].end; });
+  const total = r2(beats[beats.length - 1].end + R.colaFinal);
+  const ext = voz.audio.slice(voz.audio.lastIndexOf("."));
+  copyFileSync(voz.audio, join(out, "assets/media", "voz" + ext));
+
+  // Línea de tiempo
+  const L = [], sonidos = [], eventos = [], st = { mensajes: [], textos: {} };
+  const cam = (nombre, t, dur) => {
+    const c = E.camaras[nombre];
+    if (!c) throw new Error(`Cámara desconocida: ${nombre}`);
+    const x = r2(540 - c.x * c.s), y = r2(960 - c.y * c.s);
+    if (dur === 0) L.push(`tl.set("#mundo", { x: ${x}, y: ${y}, scale: ${c.s} }, 0);`);
+    else L.push(`tl.to("#mundo", { x: ${x}, y: ${y}, scale: ${c.s}, duration: ${dur}, ease: "power2.inOut" }, ${r2(t)});`);
+    eventos.push(t);
+  };
+  L.push(`tl.fromTo("#deriva", { scale: 1, rotation: 0 }, { scale: 1.06, rotation: 0.6, duration: ${total}, ease: "none" }, 0);`);
+  let camActual = null, productoEn = null;
+  const subs = [];
+  beats.forEach((b, i) => {
+    // Cámara: se mueve justo antes de que empiece la frase.
+    if (b.camara && b.camara !== camActual) { cam(b.camara, Math.max(0, b.start - 0.2), camActual ? R.camara : 0); camActual = b.camara; }
+    // Subtítulos palabra a palabra; la primera frase se ve entera desde el fotograma 0 (miniatura).
+    subs.push(`<div class="frase" id="f${i}">${b.pal.map((p, k) => `<span class="pal${p.clave ? " clave" : ""}" id="w${i}_${k}">${esc(p.texto)}</span>`).join("")}</div>`);
+    b.pal.forEach((p, k) => {
+      if (i === 0) { L.push(`tl.set("#w0_${k}", { opacity: 1 }, 0);`); return; }
+      L.push(`tl.fromTo("#w${i}_${k}", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: ${R.entradaPalabra}, ease: "power2.out", immediateRender: false }, ${p.start});`);
+      eventos.push(p.start);
+    });
+    if (i === 0) eventos.push(0, ...b.pal.map((p) => p.start));
+    const sig = beats[i + 1];
+    if (sig) L.push(`tl.set("#f${i}", { opacity: 0 }, ${r2(sig.start - 0.02)});`);
+    if (i > 0) L.push(`tl.set("#f${i}", { opacity: 0 }, 0); tl.set("#f${i}", { opacity: 1 }, ${r2(b.start - 0.05)});`);
+    // Acciones en la palabra indicada.
+    let desde = 0;
+    for (const a of b.acciones || []) {
+      let t = b.start;
+      if (a.en) {
+        const k = b.pal.findIndex((p, j) => j >= desde && limpiar(p.texto) === limpiar(a.en));
+        if (k < 0) throw new Error(`Frase ${i + 1}: no encuentro la palabra «${a.en}» para «${a.hacer}»`);
+        t = b.pal[k].start; desde = k;
+      }
+      t = r2(t + (a.retraso || 0));
+      const res = E.accion(a, t, st);
+      L.push(...res.L); sonidos.push(...res.S); eventos.push(t);
+      if (productoEn === null && (a.producto || ["chat", "msg"].includes(a.hacer))) productoEn = t;
+    }
+    for (const s of b.sfx || []) sonidos.push({ t: b.start, sfx: s, vol: 0.4 });
   });
-  let audio = "";
-  if (vozArchivo) { copyFileSync(join(dir, vozArchivo), join(out, "assets/media", vozArchivo)); audio += `<audio id="voz" src="assets/media/${vozArchivo}" data-start="0" data-duration="${total}" data-track-index="3"></audio>`; }
-  if (musica) { copyFileSync(join(dir, musica), join(out, "assets/media", musica)); audio += `<audio id="musica" src="assets/media/${musica}" data-start="0" data-duration="${total}" data-track-index="4" data-volume="${vozArchivo ? 0.15 : 0.6}"></audio>`; }
+
+  // Sonidos
+  let pista = 10;
+  const audios = [`<audio id="voz" src="assets/media/voz${ext}" data-start="0" data-duration="${r2(Math.min(total, duracion(voz.audio)))}" data-track-index="2" data-volume="1"></audio>`];
+  for (const s of sonidos) {
+    const f = `${s.sfx}.mp3`;
+    if (!existsSync(join(SFX, f))) throw new Error(`Sonido desconocido: ${s.sfx}`);
+    copyFileSync(join(SFX, f), join(out, "assets/sfx", f));
+    const d = Math.min(duracion(join(SFX, f)), total - s.t);
+    audios.push(`<audio id="sfx${pista}" src="assets/sfx/${f}" data-start="${s.t}" data-duration="${r2(d)}" data-track-index="${pista++}" data-volume="${s.vol}"></audio>`);
+  }
+  const musica = readdirSync(dir).find((f) => /^musica\.(mp3|wav|m4a)$/i.test(f));
+  if (musica) {
+    copyFileSync(join(dir, musica), join(out, "assets/media", musica));
+    audios.push(`<audio id="musica" src="assets/media/${musica}" data-start="0" data-duration="${total}" data-track-index="3" data-volume="0.12" data-fade-out="1.5"></audio>`);
+  }
 
   const tokens = JSON.parse(readFileSync(join(BRAND, "tokens.json"), "utf8"));
-  const { tokensCss } = { tokensCss: generarTokensCss(tokens) };
+  const escena = E.html({ agenda: guion.agenda || [], textos: st.textos }).replace(`<div id="mensajes"></div>`, `<div id="mensajes">${st.mensajes.join("")}</div>`);
   const html = `<!doctype html>
 <html lang="es" data-resolution="portrait">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=${ancho}, height=${alto}" />
+    <meta name="viewport" content="width=1080, height=1920" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-${css(tokensCss, ancho, alto)}
+${tokensCss(tokens)}
+${CSS_BASE}
+${E.css}
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${ancho}" data-height="${alto}">
-${plan.map((p, i) => escenaHtml(p, i, guion)).join("\n")}
-      ${subtitulos(plan)}
-      ${audio}
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="1080" data-height="1920">
+${escena}
+      <div id="velo"></div>
+      <div id="subs">${subs.join("")}</div>
+      ${audios.join("\n      ")}
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      ${timeline(plan)}
+      ${L.join("\n      ")}
+      tl.set({}, {}, ${total});
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>
@@ -279,29 +231,22 @@ ${plan.map((p, i) => escenaHtml(p, i, guion)).join("\n")}
   writeFileSync(join(out, "meta.json"), JSON.stringify({ id: nombre, name: nombre }, null, 2));
   writeFileSync(join(out, "hyperframes.json"), JSON.stringify({ $schema: "https://hyperframes.heygen.com/schema/hyperframes.json", paths: { assets: "assets" }, media: { autoProxy: true } }, null, 2));
 
-  // Informe de tiempos: qué dura cada parte y por qué.
+  // Comprobaciones de ritmo
   const avisos = [];
-  if (plan[0].dur > R.ganchoMax) avisos.push(`El gancho dura ${plan[0].dur} s (máximo recomendado ${R.ganchoMax} s): acórtalo.`);
-  if (total < R.duracionMin) avisos.push(`Dura ${total} s, por debajo de ${R.duracionMin} s.`);
-  if (total > R.duracionMax) avisos.push(`Dura ${total} s, por encima de ${R.duracionMax} s: quita una escena o texto.`);
-  plan.forEach((p) => { if (p.aviso) avisos.push(p.aviso); });
-  plan.forEach((p, i) => { if (p.e.tipo === "imagen" && !p.imagenOk) avisos.push(`Escena ${i + 1}: falta la imagen ${p.e.src} (se muestra un hueco con el prompt).`); });
-  const filas = plan.map((p, i) => `| ${i + 1} | ${p.e.tipo} | ${p.inicio} | ${p.dur} | ${p.motivo} | ${esc(plano(p.e.titulo || p.e.cifra || p.e.boton || (p.e.mensajes ? p.e.mensajes.length + " mensajes" : ""))).slice(0, 60)} |`);
-  writeFileSync(join(dir, "TIEMPOS.md"), `# Tiempos de «${guion.titulo || nombre}»\n\nTotal: **${total} s**. Voz: ${vozJson ? "sí (los tiempos salen de la locución)" : "no (tiempo de lectura)"}. Música: ${musica ? "sí" : "no"}.\n\n| # | Tipo | Empieza (s) | Dura (s) | Lo decide | Contenido |\n|---|---|---|---|---|---|\n${filas.join("\n")}\n\n${avisos.length ? "## Avisos\n\n" + avisos.map((a) => "- " + a).join("\n") + "\n" : "Sin avisos.\n"}`);
-  console.log(`Proyecto: ${out}\nTotal: ${total} s · ${plan.length} escenas${avisos.length ? "\nAvisos:\n- " + avisos.join("\n- ") : ""}`);
+  if (beats[0].end > R.ganchoMax) avisos.push(`La primera frase acaba en ${beats[0].end} s (máximo ${R.ganchoMax} s): acórtala.`);
+  if (total < R.duracionMin || total > R.duracionMax) avisos.push(`Dura ${total} s; el margen es ${R.duracionMin}-${R.duracionMax} s.`);
+  const ev = [...new Set(eventos.map((t) => r2(t)))].sort((a, b) => a - b).filter((t) => t <= total - R.colaFinal);
+  const huecos = [];
+  for (let k = 1; k < ev.length; k++) if (ev[k] - ev[k - 1] > R.cambioMax) huecos.push(`${ev[k - 1]}-${ev[k]} s`);
+  if (huecos.length) avisos.push(`Más de ${R.cambioMax} s sin cambios en pantalla en: ${huecos.join(", ")}. Añade una acción o parte la frase.`);
+  if (productoEn === null) avisos.push("El producto no aparece (ninguna acción «chat», «msg» o con producto: true).");
+  else {
+    const f = productoEn / total;
+    if (f < R.productoDesde || f > R.productoHasta) avisos.push(`El producto entra al ${Math.round(f * 100)} % del reel (lo buscado: ${R.productoDesde * 100}-${R.productoHasta * 100} %).`);
+  }
+  const filas = beats.map((b, i) => `| ${i + 1} | ${b.start} | ${r2(b.end - b.start)} | ${b.camara || ""} | ${(b.acciones || []).map((a) => a.hacer + (a.en ? ` («${a.en}»)` : "")).join(", ")} | ${esc(b.texto.replace(/\*/g, ""))} |`);
+  writeFileSync(join(dir, "TIEMPOS.md"), `# Tiempos de «${guion.titulo || nombre}»\n\nTotal: **${total} s**. Voz: ${voz.origen}. Producto: ${productoEn === null ? "no aparece" : `entra en ${r2(productoEn)} s (${Math.round((100 * productoEn) / total)} %)`}.\n\n| # | Empieza (s) | Dura (s) | Cámara | Acciones (en la palabra) | Frase |\n|---|---|---|---|---|---|\n${filas.join("\n")}\n\n${avisos.length ? "## Avisos\n\n" + avisos.map((a) => "- " + a).join("\n") + "\n" : "Sin avisos.\n"}`);
+  console.log(`Proyecto: ${out}\nTotal: ${total} s · ${beats.length} frases · voz: ${voz.origen}${avisos.length ? "\nAvisos:\n- " + avisos.join("\n- ") : ""}`);
 }
 
-function generarTokensCss(t) {
-  const f = t.font;
-  return [
-    `@font-face { font-family: "${f.display.familia}"; src: url("assets/${f.display.archivo}") format("woff2"); font-weight: ${f.display.pesos}; }`,
-    `@font-face { font-family: "${f.body.familia}"; src: url("assets/${f.body.archivo}") format("woff2"); font-weight: ${f.body.pesos}; }`,
-    ":root {",
-    ...Object.entries(t.color).map(([k, v]) => `  --${k}: ${v};`),
-    `  --font-display: "${f.display.familia}", sans-serif;`,
-    `  --font-body: "${f.body.familia}", sans-serif;`,
-    "}",
-  ].join("\n");
-}
-
-main();
+main().catch((e) => { console.error("Error:", e.message); process.exit(1); });

@@ -1,27 +1,34 @@
-// Reglas de ritmo de los reels de Recepzia. Todo lo que decide CUÁNTO dura cada
-// cosa está aquí, para ajustarlo en un solo sitio a medida que Alberto corrige.
-// Base (consultado 17-dic-2026, fuentes en contenido/README.md): el gancho se
-// decide en 1-3 s; un plano quieto pierde audiencia; los reels deben entenderse
-// sin sonido; una sola idea por reel; tiempo de lectura de HyperFrames
-// (0,5 s + 0,3 s por palabra).
-
+// Reglas de ritmo de los reels de Recepzia (v2). Todo lo que decide cuánto dura
+// cada cosa está aquí, para ajustarlo en un solo sitio a medida que Alberto corrige.
+// Salen del análisis de 28 reels de referencia (contenido/ANALISIS-REELS.md,
+// 18-dic-2026): voz continua, algo cambia cada segundo, subtítulos palabra a
+// palabra, un decorado con cámara, el producto hacia el 35-45 % y cierre con
+// palabra clave en comentarios.
 export const R = {
-  lecturaBase: 0.5,        // s fijos para empezar a leer una línea
-  lecturaPorPalabra: 0.3,  // s por palabra
-  entrada: 0.45,           // s que dura la animación de entrada de un elemento
-  escalonado: 0.35,        // s mínimos entre la entrada de dos elementos de la misma escena
-  colaEscena: 0.35,        // s de margen al final de cada escena antes del corte
-  margenVoz: 0.25,         // s de aire antes y después del tramo de voz de una escena
-  ganchoMax: 3.0,          // el gancho no debe pasar de esto
-  cierreMin: 2.6,          // el cierre (CTA) se queda al menos esto
-  quietoMax: 2.5,          // nunca más de esto sin que algo cambie en pantalla
-  duracionMin: 15,
-  duracionMax: 45,
-  subtituloPalabras: 4,    // palabras por golpe de subtítulo
+  cambioMax: 1.0,          // s máximos sin que cambie nada en pantalla
+  ganchoMax: 3.0,          // la primera frase, dicha entera antes de 3 s
+  productoDesde: 0.3,      // el producto entra entre el 30 % …
+  productoHasta: 0.5,      // … y el 50 % del reel
+  duracionMin: 20,
+  duracionMax: 60,
+  pausaEntreFrases: 0.28,  // silencio entre frases de la voz guía
+  colaFinal: 1.8,          // lo que se queda el cierre después de la última palabra
+  camara: 0.9,             // s que tarda un movimiento de cámara
+  entradaPalabra: 0.16,    // s que tarda en aparecer cada palabra del subtítulo
 };
 
-export const palabras = (t = "") => (String(t).replace(/<[^>]+>/g, " ").match(/[\p{L}\p{N}€%]+/gu) || []).length;
-export const lectura = (t) => (palabras(t) ? R.lecturaBase + R.lecturaPorPalabra * palabras(t) : 0);
+// Normaliza para comparar palabras dichas con las del guion.
+export const limpiar = (s = "") =>
+  String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 
-/** Mínimo por tipo de escena (s). */
-export const MINIMO = { gancho: 1.8, titular: 2.2, chat: 2.5, cifra: 2.2, imagen: 2.4, cta: R.cierreMin };
+// Palabras del guion; *así* o *varias palabras* marca la clave (recuadro de acento).
+export function palabrasDe(texto) {
+  let dentro = false;
+  return String(texto).split(/\s+/).filter(Boolean).map((w) => {
+    const abre = w.startsWith("*"), cierra = /\*[^\p{L}\p{N}]*$/u.test(w) && (w.length > 1 || !abre);
+    const clave = dentro || abre;
+    if (abre) dentro = true;
+    if (cierra) dentro = false;
+    return { texto: w.replace(/\*/g, ""), clave };
+  });
+}

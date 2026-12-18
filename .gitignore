@@ -78,3 +78,4 @@ contenido/reels/*/proyecto/
 contenido/reels/*/media/
 contenido/reels/*/voz.*
 contenido/reels/*/musica.*
+contenido/reels/*/.cache/
