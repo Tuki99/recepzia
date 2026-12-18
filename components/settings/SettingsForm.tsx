@@ -236,7 +236,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
         <div className="ruby-form-2col">
           <div className="ruby-field">
             <label>Su nombre</label>
-            <input className="ruby-input" maxLength={30} placeholder="Ruby" value={s.botName} onChange={(e) => set("botName", e.target.value)} />
+            <input className="ruby-input" maxLength={30} placeholder="Nombre del asistente" value={s.botName} onChange={(e) => set("botName", e.target.value)} />
           </div>
           <div className="ruby-field">
             <label>Tono</label>
@@ -249,7 +249,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
         </div>
         <div className="ruby-field" style={{ marginTop: 12 }}>
           <label>Saludo (vacío = estándar) — puedes usar {"{nombre}"} y {"{negocio}"}</label>
-          <textarea className="ruby-input" rows={2} maxLength={600} placeholder={'¡Hola {nombre}! Soy ' + (s.botName || "Ruby") + ', de {negocio}. ¿Te reservo cita?'} value={s.botGreeting} onChange={(e) => set("botGreeting", e.target.value)} />
+          <textarea className="ruby-input" rows={2} maxLength={600} placeholder={'¡Hola {nombre}! Soy ' + (s.botName || "tu asistente") + ', de {negocio}. ¿Te reservo cita?'} value={s.botGreeting} onChange={(e) => set("botGreeting", e.target.value)} />
         </div>
         <div className="ruby-field" style={{ marginTop: 12 }}>
           <label>Instrucciones para tu recepcionista (las sigue en cada conversación)</label>

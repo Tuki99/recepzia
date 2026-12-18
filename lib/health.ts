@@ -59,12 +59,12 @@ async function incidentChecks(): Promise<Check[]> {
   }
   for (const [k, list] of by) {
     const [group, tenantId] = k.split(".");
-    const name = names.get(tenantId) ?? "una barbería";
+    const name = names.get(tenantId) ?? "un negocio";
     const last = list[0].summary;
     if (group === "wa" && list.length >= 3) {
       out.push({ key: k, subject: `WhatsApps sin entregar en ${name}`, problem: `En ${name}, ${list.length} WhatsApps no han llegado en las últimas 24 h. El más reciente: ${last}.` });
     } else if (group === "aibudget") {
-      out.push({ key: k, subject: `Límite de IA agotado en ${name}`, problem: `${name}: ${last} Súbele el límite en Admin → ficha de la barbería si es un día con mucho movimiento.` });
+      out.push({ key: k, subject: `Límite de IA agotado en ${name}`, problem: `${name}: ${last} Súbele el límite en Admin → ficha del negocio si es un día con mucho movimiento.` });
     } else if (group === "aierror" && list.length >= 3) {
       out.push({ key: k, subject: `Errores de la IA en ${name}`, problem: `${name}: la IA ha fallado ${list.length} veces en 24 h. Último: ${last}` });
     }
@@ -92,13 +92,13 @@ export async function runHealthChecks(): Promise<{ alerts: string[] }> {
     let delivered = false;
     if (tgChat) {
       const { sendTelegram } = await import("./telegram");
-      const r = await sendTelegram(tgChat, `⚠️ Ruby — ${c.problem}`).catch(() => ({ ok: false }));
+      const r = await sendTelegram(tgChat, `⚠️ Recepzia — ${c.problem}`).catch(() => ({ ok: false }));
       delivered = delivered || !!r.ok;
     }
     const mail = await sendMail({
       to: ALERT_TO,
-      subject: `⚠️ Ruby — ${c.subject ?? (c.key === "backup" ? "aviso de backups" : "aviso de disco")}`,
-      html: `<p>${c.problem}</p><p style="color:#6B7A88;font-size:13px">Aviso automático de Ruby (ruby.recepzia.com). Máximo un aviso al día por tema.</p>`,
+      subject: `⚠️ Recepzia — ${c.subject ?? (c.key === "backup" ? "aviso de backups" : "aviso de disco")}`,
+      html: `<p>${c.problem}</p><p style="color:#6B7A88;font-size:13px">Aviso automático de Recepzia. Máximo un aviso al día por tema.</p>`,
       text: c.problem,
     }).catch(() => ({ ok: false }));
     delivered = delivered || !!mail.ok;

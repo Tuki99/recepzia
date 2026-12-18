@@ -1,7 +1,7 @@
 import type { Role } from "./constants";
 import type { NavGroup, NavItem } from "@/components/layout/Shell";
 
-import { VERTICALS } from "./vertical";
+import { VERTICALS, assistantNameFor } from "./vertical";
 
 /**
  * Navegación del panel (v4).
@@ -12,7 +12,7 @@ import { VERTICALS } from "./vertical";
  */
 export function buildNav(
   role: Role,
-  opts: { waUnread?: number; waiting?: number; canCreate?: boolean; todayCount?: number; clientCount?: number } = {},
+  opts: { waUnread?: number; waiting?: number; canCreate?: boolean; todayCount?: number; clientCount?: number; botName?: string } = {},
   vertical = "barberia"
 ): {
   nav: NavGroup[];
@@ -23,6 +23,7 @@ export function buildNav(
   const isBarber = role === "barber";
   const v = VERTICALS[vertical] || VERTICALS.barberia;
   const waBadge = opts.waUnread || undefined;
+  const botName = opts.botName || assistantNameFor(vertical);
 
   const hoy: NavItem = { href: "/dashboard", label: isBarber ? "Mi día" : "Hoy", icon: "sun", exact: true };
 
@@ -55,14 +56,14 @@ export function buildNav(
   const ruby: NavItem = isOwnerPlus
     ? {
         href: "/dashboard/whatsapp",
-        label: "Ruby",
+        label: botName,
         icon: "sparkle",
         gold: true,
         badge: waBadge,
         match: ["/dashboard/whatsapp", "/dashboard/asistente"],
         sub: [
           { href: "/dashboard/whatsapp", label: "Conversaciones" },
-          { href: "/dashboard/whatsapp/probar", label: "Probar a Ruby" },
+          { href: "/dashboard/whatsapp/probar", label: `Probar a ${botName}` },
           { href: "/dashboard/asistente", label: "Asistente" },
         ],
       }

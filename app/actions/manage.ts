@@ -17,6 +17,7 @@ import { addToWaitlist as addToWaitlistCore } from "@/lib/waitlist";
 import { normalizePhone } from "@/lib/phone";
 import { encryptSecret } from "@/lib/crypto";
 import type { Role } from "@/lib/constants";
+import { assistantNameFor } from "@/lib/vertical";
 
 async function ownerCtx() {
   const ctx = await getTenantContextStrict();
@@ -109,7 +110,7 @@ export async function updateService(serviceId: unknown, input: unknown) {
 
 // ---------- Ajustes del tenant ----------
 export async function updateTenantSettings(input: unknown) {
-  const { tenantId, session } = await ownerCtx();
+  const { tenantId, session, tenant } = await ownerCtx();
   const parsed = tenantSettingsRequestSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
   // Saneado de la fidelidad en servidor (la UI no es frontera de confianza)
@@ -121,10 +122,10 @@ export async function updateTenantSettings(input: unknown) {
   if (clean.loyaltyReward !== undefined) clean.loyaltyReward = String(clean.loyaltyReward).trim().slice(0, 120);
   if (clean.reminderHours !== undefined) {
     const hours = String(clean.reminderHours).split(",").map((x) => Number(x.trim())).filter((n) => Number.isFinite(n) && n > 0 && n <= 168);
-    if (hours.length === 0 || hours.length > 2) return { ok: false, error: "Recordatorios: 1 o 2 valores de horas (ej. 24,2) — es lo que Ruby envía hoy" };
+    if (hours.length === 0 || hours.length > 2) return { ok: false, error: "Recordatorios: 1 o 2 valores de horas (ej. 24,2) — es lo que se envía hoy" };
     (clean as Record<string, unknown>).reminderHours = JSON.stringify(hours.sort((a, b) => b - a));
   }
-  if (clean.botName !== undefined) clean.botName = String(clean.botName).trim().slice(0, 30) || "Ruby";
+  if (clean.botName !== undefined) clean.botName = String(clean.botName).trim().slice(0, 30) || assistantNameFor(tenant.vertical);
   if (clean.botTone !== undefined && !["cercano", "formal", "neutro"].includes(String(clean.botTone))) clean.botTone = "cercano";
   if (clean.botGreeting !== undefined) clean.botGreeting = String(clean.botGreeting).trim().slice(0, 600);
   if (clean.botPersona !== undefined) clean.botPersona = String(clean.botPersona).trim().slice(0, 2000);

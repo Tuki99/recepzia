@@ -1,5 +1,6 @@
 // La recepcionista configurable (fase A3): nombre, saludo, tono, horario de
 // atención y reglas de reserva/cancelación por tenant. Helpers puros.
+import { assistantNameFor, verticalOf } from "./vertical";
 
 export interface ReceptionistTenant {
   name: string;
@@ -13,6 +14,13 @@ export interface ReceptionistTenant {
   cancelWindowHours: number;
   offerTtlMin: number;
   timezone: string;
+  /** Sector del negocio: da el nombre de asistente por defecto si botName está vacío. */
+  vertical?: string | null;
+}
+
+/** Nombre con el que se presenta el asistente: el del dueño o el del sector. */
+export function botNameOf(tenant: { botName?: string | null; vertical?: string | null }): string {
+  return (tenant.botName || "").trim() || assistantNameFor(tenant.vertical);
 }
 
 export interface ScheduleSlot { d: number; de: string; a: string }
@@ -50,7 +58,7 @@ export function isBotOpen(tenant: Pick<ReceptionistTenant, "botSchedule" | "time
 }
 
 /** Saludo: el del dueño (con {nombre} y {negocio}) o el estándar con su botName. */
-export function greetingFor(tenant: Pick<ReceptionistTenant, "name" | "botName" | "botGreeting">, clientFirstName: string | null): string {
+export function greetingFor(tenant: Pick<ReceptionistTenant, "name" | "botName" | "botGreeting" | "vertical">, clientFirstName: string | null): string {
   const hi = clientFirstName ? `¡Hola ${clientFirstName}! 👋` : "¡Hola! 👋";
   if (tenant.botGreeting.trim()) {
     return tenant.botGreeting
@@ -58,7 +66,9 @@ export function greetingFor(tenant: Pick<ReceptionistTenant, "name" | "botName" 
       .replaceAll("{negocio}", tenant.name)
       .replace(/^\s+|\s+$/g, "");
   }
-  return `${hi} Soy *${tenant.botName || "Ruby"}*, la recepcionista de ${tenant.name}. Puedo ayudarte a:\n\n1️⃣ Reservar una cita\n2️⃣ Ver tus citas\n3️⃣ Cancelar o cambiar\n4️⃣ Horario y precios\n\nDime qué necesitas o escríbeme directamente (ej. "quiero un corte el viernes").`;
+  // Ejemplo del propio sector: "quiero un corte", "quiero una cita"…
+  const ej = verticalOf(tenant).key === "barberia" ? "quiero un corte el viernes" : "quiero una cita el viernes";
+  return `${hi} Soy *${botNameOf(tenant)}*, la recepcionista de ${tenant.name}. Puedo ayudarte a:\n\n1️⃣ Reservar una cita\n2️⃣ Ver tus citas\n3️⃣ Cancelar o cambiar\n4️⃣ Horario y precios\n\nDime qué necesitas o escríbeme directamente (ej. "${ej}").`;
 }
 
 /** Página de privacidad a la que remite el aviso. POR CONFIRMAR: una por negocio. */
@@ -70,8 +80,8 @@ export const PRIVACY_URL = "https://recepzia.com/privacidad";
  * baja. Texto de `docs/legal/AVISO-IA-Y-PRIVACIDAD.md`, pendiente de asesor.
  * No empieza por "Soy …" para no confundirse con el saludo.
  */
-export function aiNoticeFor(tenant: Pick<ReceptionistTenant, "name" | "botName">): string {
-  const bot = tenant.botName || "Ruby";
+export function aiNoticeFor(tenant: Pick<ReceptionistTenant, "name" | "botName" | "vertical">): string {
+  const bot = botNameOf(tenant);
   return (
     `ℹ️ Te atiende *${bot}*, el asistente virtual con inteligencia artificial de ${tenant.name}.\n` +
     `Tus datos (nombre, teléfono y mensajes) los trata ${tenant.name} para gestionar tus citas, con la ayuda de Recepzia (Soluciones Internet S.L.). Más info y tus derechos: ${PRIVACY_URL}\n` +
@@ -80,9 +90,9 @@ export function aiNoticeFor(tenant: Pick<ReceptionistTenant, "name" | "botName">
 }
 
 /** Mensaje de cerrado: el del dueño o uno digno por defecto. */
-export function closedMessageFor(tenant: Pick<ReceptionistTenant, "name" | "botName" | "botClosedMessage">): string {
+export function closedMessageFor(tenant: Pick<ReceptionistTenant, "name" | "botName" | "botClosedMessage" | "vertical">): string {
   if (tenant.botClosedMessage.trim()) return tenant.botClosedMessage.trim();
-  return `¡Hola! 👋 Soy ${tenant.botName || "Ruby"}, de ${tenant.name}. Ahora mismo estamos fuera de horario de atención — he guardado tu mensaje y te respondemos en cuanto abramos. 🙌`;
+  return `¡Hola! 👋 Soy ${botNameOf(tenant)}, de ${tenant.name}. Ahora mismo estamos fuera de horario de atención — he guardado tu mensaje y te respondemos en cuanto abramos. 🙌`;
 }
 
 /** ¿Se puede cancelar esta cita ya? (ventana del dueño; 0 = siempre). */
@@ -96,9 +106,9 @@ export function earliestBookableTime(tenant: Pick<ReceptionistTenant, "bookingMi
   return now.getTime() + Math.max(0, tenant.bookingMinLeadMin || 0) * 60_000;
 }
 
-/** Bloque de tono para el prompt de IA. */
-export function toneInstruction(botTone: string): string {
+/** Bloque de tono para el prompt de IA. El emoji es el del sector (💈 en barbería). */
+export function toneInstruction(botTone: string, emoji = "💈"): string {
   if (botTone === "formal") return "Tono profesional y educado: trato de usted, sin emojis salvo confirmaciones, frases completas.";
   if (botTone === "neutro") return "Tono neutro y eficiente: tuteo, directo, sin emojis decorativos.";
-  return "Tono cercano de WhatsApp: mensajes cortos, algún emoji (💈✅), sin párrafos largos.";
+  return `Tono cercano de WhatsApp: mensajes cortos, algún emoji (${emoji}✅), sin párrafos largos.`;
 }

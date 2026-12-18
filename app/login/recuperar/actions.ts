@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { makeRecoveryToken, completeRecovery } from "@/lib/recover";
 import { rateLimit } from "@/lib/ratelimit";
 import { sendMail } from "@/lib/email";
+import { recoveryOrigin } from "@/lib/host-brand";
+import { botNameOf } from "@/lib/receptionist";
 
 export async function requestPasswordRecovery(email: string): Promise<{ ok: true }> {
   const h = await headers();
@@ -17,15 +19,19 @@ export async function requestPasswordRecovery(email: string): Promise<{ ok: true
   if (!user || !user.active) return { ok: true };
 
   // El Host de la petición lo controla el cliente y no puede formar parte de
-  // un enlace que contiene un token. El origen procede sólo de configuración
-  // operativa confiable, con el dominio público como fallback seguro.
-  const origin = process.env.PUBLIC_BASE_URL?.trim() || "https://ruby.recepzia.com";
+  // un enlace que contiene un token. El origen sale del sector del negocio del
+  // usuario (lista cerrada de vertical.ts) o de configuración operativa.
+  const tenant = user.tenantId
+    ? await prisma.tenant.findUnique({ where: { id: user.tenantId }, select: { vertical: true, botName: true } })
+    : null;
+  const origin = recoveryOrigin(tenant?.vertical ?? null, process.env.PUBLIC_BASE_URL);
+  const bot = tenant ? botNameOf(tenant) : "Recepzia";
   const link = new URL("/login/reset", origin);
   link.searchParams.set("token", makeRecoveryToken(user));
   await sendMail({
     to: user.email,
-    subject: "Restablecer tu contraseña de Ruby",
-    html: `<p>Hola ${user.name},</p><p>Alguien (esperamos que tú) ha pedido restablecer tu contraseña de Ruby. El enlace vale 30 minutos y un solo uso:</p><p><a href="${link.toString()}">Restablecer contraseña</a></p><p>Si no has sido tú, ignora este correo: tu contraseña sigue igual.</p><p>— Ruby · Recepzia</p>`,
+    subject: "Restablecer tu contraseña de Recepzia",
+    html: `<p>Hola ${user.name},</p><p>Alguien (esperamos que tú) ha pedido restablecer tu contraseña de Recepzia. El enlace vale 30 minutos y un solo uso:</p><p><a href="${link.toString()}">Restablecer contraseña</a></p><p>Si no has sido tú, ignora este correo: tu contraseña sigue igual.</p><p>— ${bot} · Recepzia</p>`,
   }).catch(() => {}); // el fallo de SMTP tampoco se revela
   return { ok: true };
 }

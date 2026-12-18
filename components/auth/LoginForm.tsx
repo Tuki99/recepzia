@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { loginAction, verifyCodeAction, type LoginState } from "@/app/login/actions";
 import { Icon, RubyMark } from "@/components/ui";
+import { NEUTRAL_BRAND, type HostBrand } from "@/lib/host-brand";
 
 const DEMOS = [
   { email: "admin@recepzia.com", label: "Admin", sub: "Orquestador", icon: "shield" },
@@ -43,7 +44,7 @@ function CodeStep({ onExpired }: { onExpired: (msg: string) => void }) {
   );
 }
 
-export default function LoginForm({ next, showDemos }: { next: string; showDemos: boolean }) {
+export default function LoginForm({ next, showDemos, brand = NEUTRAL_BRAND }: { next: string; showDemos: boolean; brand?: HostBrand }) {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(loginAction, {});
   const [identity, setIdentity] = useState("");
   const [password, setPassword] = useState("");
@@ -60,8 +61,8 @@ export default function LoginForm({ next, showDemos }: { next: string; showDemos
       <div className="ruby-auth-brand">
         <div className="ruby-auth-mark"><RubyMark size={36} /></div>
         <div style={{ textAlign: "center" }}>
-          <div className="ruby-auth-word">Recepzia<span className="ruby-dot">.</span></div>
-          <div className="ruby-auth-tag">Gestión inteligente</div>
+          <div className="ruby-auth-word">{brand.assistantName}<span className="ruby-dot">.</span></div>
+          <div className="ruby-auth-tag">{brand.vertical ? `Recepcionista de ${brand.sectorLabel.toLowerCase()}` : "Gestión inteligente"}</div>
         </div>
       </div>
       <p className="ruby-auth-sub">Accede al panel de tu negocio</p>
@@ -76,7 +77,7 @@ export default function LoginForm({ next, showDemos }: { next: string; showDemos
       <input type="hidden" name="next" value={next} />
       <div className="ruby-field">
         <label htmlFor="identity">Usuario o email</label>
-        <input id="identity" name="identity" type="text" required autoComplete="username" autoCapitalize="none" spellCheck="false" className="ruby-input" placeholder="israel o tu@barberia.com" value={identity} onChange={(e) => setIdentity(e.target.value)} aria-describedby="identity-help" />
+        <input id="identity" name="identity" type="text" required autoComplete="username" autoCapitalize="none" spellCheck="false" className="ruby-input" placeholder="usuario o tu@negocio.com" value={identity} onChange={(e) => setIdentity(e.target.value)} aria-describedby="identity-help" />
         <p id="identity-help" className="ruby-field-help">Usa el nombre de usuario o email que creó el dueño.</p>
       </div>
       <div className="ruby-field">

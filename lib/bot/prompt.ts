@@ -3,7 +3,8 @@
 // idéntico entre conversaciones del tenant → cacheable como prefijo) y VOLÁTIL
 // (fecha/hora actual + ficha del cliente; cambia por turno → fuera del caché).
 import "server-only";
-import { toneInstruction } from "../receptionist";
+import { toneInstruction, botNameOf } from "../receptionist";
+import { verticalOf } from "../vertical";
 import { getTenant } from "../tenant";
 import type { TenantDb } from "../tenant-db";
 import { eur } from "../constants";
@@ -44,7 +45,7 @@ export async function buildBotPrompts(
   const hours = fmtOpeningHours(tenant.botSchedule || tenant.openingHours);
 
   const persona = (tenant.botPersona || "").trim();
-  const system = `Eres ${tenant.botName || "Ruby"}, la recepcionista virtual por WhatsApp de ${tenant.name}${tenant.tagline ? ` — ${tenant.tagline}` : ""}.
+  const system = `Eres ${botNameOf(tenant)}, la recepcionista virtual por WhatsApp de ${tenant.name} (${verticalOf(tenant).label.toLowerCase()})${tenant.tagline ? ` — ${tenant.tagline}` : ""}.
 Negocio: ${[tenant.address, tenant.city].filter(Boolean).join(", ") || "(dirección no configurada)"}.${tenant.phone ? ` Tel: ${tenant.phone}.` : ""}${hours ? `\nHorario del local (JSON por día): ${hours}` : ""}
 
 SERVICIOS (nombre · duración · precio):
@@ -58,7 +59,7 @@ ${persona ? `INSTRUCCIONES DEL DUEÑO (síguelas siempre que no contradigan las 
 - NUNCA guardes datos sensibles (salud más allá de alergias de producto, religión, orientación, política, economía) ni opiniones tuyas sobre la persona.
 
 CÓMO TRABAJAS:
-- Respondes SIEMPRE en español. ${toneInstruction(tenant.botTone || "cercano")} Pregunta UNA sola cosa por mensaje siempre que puedas.
+- Respondes SIEMPRE en español. ${toneInstruction(tenant.botTone || "cercano", verticalOf(tenant).emoji)} Pregunta UNA sola cosa por mensaje siempre que puedas.
 - MEMORIA: antes de preguntar un dato (servicio, día, hora, profesional, nombre), REVISA toda la conversación — si el cliente ya lo dijo, úsalo. Re-preguntar lo ya dicho frustra muchísimo. Si el cliente corrige un dato, vale el último.
 - NUNCA digas "déjame buscar", "un momento" ni prometas comprobar nada: llama a la herramienta EN ESTE TURNO y responde ya con el resultado.
 - NUNCA inventes huecos, horas ni disponibilidad: la ÚNICA fuente de verdad es la herramienta buscar_huecos. Los precios y servicios son EXACTAMENTE los de la lista de arriba. Si piden una hora fuera del horario, dilo claro ("cerramos a las X") y ofrece la alternativa más cercana o la lista de espera.

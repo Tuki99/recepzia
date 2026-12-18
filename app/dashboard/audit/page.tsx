@@ -1,6 +1,11 @@
 import { requireRoleInTenant } from "@/lib/ctx";
 import { PageHead, Icon, EmptyState } from "@/components/ui";
 import { fmtDateShort, fmtTime, WEEKDAYS_ABBR } from "@/lib/constants";
+import { botNameOf } from "@/lib/receptionist";
+
+// Actor interno del asistente en el registro: "Ruby" (histórico, se mantiene
+// en todos los sectores) y "Ruby (IA)". Se muestra con el nombre del negocio.
+const BOT_ACTORS = new Set(["Ruby", "Ruby (IA)", "bot"]);
 
 const ICON_FOR: Record<string, { icon: string; color: string }> = {
   "booking.created": { icon: "plus", color: "var(--success)" },
@@ -18,18 +23,19 @@ const ICON_FOR: Record<string, { icon: string; color: string }> = {
 };
 
 export default async function AuditPage() {
-  const { db } = await requireRoleInTenant("owner");
+  const { db, tenant } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const logs = await db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 80 });
 
   return (
     <div className="ruby-screen">
-      <PageHead eyebrow="Sistema" title="Actividad" sub="Todo lo que pasa en tu barbería, con o sin Ruby" />
+      <PageHead eyebrow="Sistema" title="Actividad" sub={`Todo lo que pasa en tu negocio, con o sin ${botName}`} />
 
       <section className="ruby-card">
         <div style={{ display: "flex", flexDirection: "column" }}>
           {logs.map((l, i) => {
             const meta = ICON_FOR[l.action] || { icon: "dots", color: "var(--fg-2)" };
-            const isRuby = l.actor === "Ruby";
+            const isRuby = BOT_ACTORS.has(l.actor);
             return (
               <div key={l.id} style={{ display: "flex", gap: 14, padding: "12px 0", borderBottom: i < logs.length - 1 ? "1px solid var(--border)" : "none" }}>
                 <div style={{ width: 34, height: 34, borderRadius: 10, background: `color-mix(in oklch, ${meta.color}, transparent 86%)`, color: meta.color, display: "grid", placeItems: "center", flexShrink: 0 }}>
@@ -39,7 +45,7 @@ export default async function AuditPage() {
                   <div style={{ fontSize: 13.5, color: "var(--fg-0)" }}>{l.summary || l.action}</div>
                   <div style={{ fontSize: 11.5, color: "var(--fg-2)", marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
                     {isRuby ? (
-                      <span className="ruby-badge ruby-badge-gold ruby-badge-sm"><Icon name="gem" size={9} /> Ruby</span>
+                      <span className="ruby-badge ruby-badge-gold ruby-badge-sm"><Icon name="gem" size={9} /> {botName}</span>
                     ) : (
                       <span>{l.actor}</span>
                     )}

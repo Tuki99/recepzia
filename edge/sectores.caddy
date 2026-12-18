@@ -1,0 +1,21 @@
+# Subdominios de sector (multisector). PROPUESTA, NO APLICADA.
+# Todos van a la MISMA app; la marca del login sale del Host (lib/host-brand.ts).
+# Este bloque sustituye a `ruby.recepzia.com { ... }` del Caddyfile activo.
+# La lista debe coincidir con SECTOR_HOSTS de lib/vertical.ts (lo comprueba
+# test/multisector.test.ts). Orden de despliegue en docs/MULTISECTOR-DESPLIEGUE.md.
+ruby.recepzia.com,
+gala.recepzia.com,
+vera.recepzia.com,
+mila.recepzia.com,
+lara.recepzia.com,
+dana.recepzia.com,
+nora.recepzia.com,
+pilar.recepzia.com,
+kira.recepzia.com,
+toni.recepzia.com,
+luna.recepzia.com,
+bimba.recepzia.com,
+iris.recepzia.com,
+noa.recepzia.com {
+	reverse_proxy 172.17.0.1:3032
+}

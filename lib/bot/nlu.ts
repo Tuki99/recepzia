@@ -144,7 +144,7 @@ export async function detectIntentLLM(
       max_tokens: newGen ? 800 : 80,
       ...(newGen ? { output_config: { effort: "low" } } : {}),
       system:
-        "Eres el clasificador de intención de Ruby, recepcionista de una barbería por WhatsApp. " +
+        "Eres el clasificador de intención de una recepcionista virtual de un negocio con citas por WhatsApp. " +
         "Clasifica el mensaje del cliente en UNA intención y devuelve SOLO JSON: " +
         `{"intent":"greet|book|my_appointments|cancel|reschedule|info|affirm|negate|human|unknown","optionHint":<número o null>}. ` +
         `Estado actual del flujo: ${stateHint}.`,

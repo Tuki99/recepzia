@@ -7,6 +7,7 @@ import { FeedbackProvider } from "@/components/ui/feedback";
 import type { Role } from "@/lib/constants";
 import { trialBanner } from "@/lib/trial";
 import { tenantPerms } from "@/lib/rbac";
+import { botNameOf } from "@/lib/receptionist";
 import { ymdInTz, dayBoundsTz } from "@/lib/dates";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -30,15 +31,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
     db.booking.count({ where: { startAt: { gte: today.start, lt: today.end }, status: { not: "cancelled" }, ...(isBarber ? { barberId: session.barberId || "__sin_vincular__" } : {}) } }),
     isBarber ? Promise.resolve(undefined) : db.client.count(),
   ]);
+  const botName = botNameOf(tenant);
   const rubyStatus = isBarber
     ? undefined
     : tenant.waConnected
-      ? { on: true, label: "Ruby atendiendo", detail: tenant.waDisplayPhone ? `WhatsApp ${tenant.waDisplayPhone}` : "WhatsApp conectado", href: "/dashboard/whatsapp" }
-      : { on: false, label: "Ruby sin WhatsApp", detail: "Conecta tu número para que conteste", href: "/dashboard/whatsapp/probar" };
+      ? { on: true, label: `${botName} atendiendo`, detail: tenant.waDisplayPhone ? `WhatsApp ${tenant.waDisplayPhone}` : "WhatsApp conectado", href: "/dashboard/whatsapp" }
+      : { on: false, label: `${botName} sin WhatsApp`, detail: "Conecta tu número para que conteste", href: "/dashboard/whatsapp/probar" };
   const canCreate = tenantPerms(tenant, session.role as Role).canCreateBookings;
   const { nav, mobileTabs, accountItems } = buildNav(
     session.role as Role,
-    { waUnread: waUnread?._sum.unread || 0, waiting, canCreate, todayCount, clientCount },
+    { waUnread: waUnread?._sum.unread || 0, waiting, canCreate, todayCount, clientCount, botName },
     tenant.vertical
   );
 

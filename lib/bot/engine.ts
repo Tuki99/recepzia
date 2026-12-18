@@ -34,6 +34,11 @@ type Say = (m: string) => Promise<void>;
 // una oferta de lista de espera — no interceptar ahí (evita secuestrar el flujo).
 const BOOKING_STATES = new Set(["BOOK_SERVICE", "BOOK_BARBER", "BOOK_SLOT", "BOOK_NAME", "BOOK_WAITLIST_NAME"]);
 
+/** Emoji del sector del negocio (💈 en barbería, 🦷 en dental…). */
+async function emojiOf(tenantId: string): Promise<string> {
+  return verticalOf((await getTenant(tenantId)) ?? {}).emoji;
+}
+
 function parseCtx(s: string): BotContext {
   try { return JSON.parse(s) as BotContext; } catch { return {}; }
 }
@@ -93,7 +98,7 @@ export async function handleIncomingMessage(
       const claimed = await db.waConversation.updateMany({ where: { id: conv.id, aiNoticeAt: null }, data: { aiNoticeAt: new Date() } });
       if (claimed.count === 1) {
         const t = await getTenant(tenantId);
-        await sendRaw(aiNoticeFor({ name: t?.name || "el negocio", botName: t?.botName || "Ruby" }));
+        await sendRaw(aiNoticeFor({ name: t?.name || "el negocio", botName: t?.botName || "", vertical: t?.vertical }));
       }
     }
     try {
@@ -132,7 +137,7 @@ export async function handleIncomingMessage(
     if (tenantFull && !isBotOpen({ botSchedule: tenantFull.botSchedule || "", timezone: tenantFull.timezone })) {
       const last = Number(ctx.lastClosedNoticeAt || 0);
       if (Date.now() - last > 2 * 3600_000) {
-        await say(closedMessageFor({ name: tenantFull.name, botName: tenantFull.botName || "Ruby", botClosedMessage: tenantFull.botClosedMessage || "" }));
+        await say(closedMessageFor({ name: tenantFull.name, botName: tenantFull.botName || "", botClosedMessage: tenantFull.botClosedMessage || "", vertical: tenantFull.vertical }));
         await setState(db, conv.id, conv.state, { ...ctx, lastClosedNoticeAt: Date.now() });
       }
       return { replies };
@@ -169,7 +174,7 @@ export async function handleIncomingMessage(
         // fuente del ENVÍO — no volver a llamar sendWa/say aquí, duplicaría el
         // WhatsApp real). Reflejar el mismo texto en `replies` sin reenviar,
         // para que el simulador (que sí pinta `replies`) no se quede en blanco.
-        replies.push(`¡Hecho! ✅ Te esperamos el ${fmtDateShort(booking.startAt)} a las ${fmtTime(booking.startAt)}. ¡Hasta luego! 💈`);
+        replies.push(`¡Hecho! ✅ Te esperamos el ${fmtDateShort(booking.startAt)} a las ${fmtTime(booking.startAt)}. ¡Hasta luego! ${await emojiOf(tenantId)}`);
       } else {
         // Antes el bot se quedaba MUDO aquí (caducada/ocupada entretanto) — avisar.
         await say("Uy, ese hueco ya se ha ocupado o ha caducado 😕 ¿Te busco otro? Escribe *cita*.");
@@ -232,7 +237,7 @@ async function setState(db: TenantDb, convId: string, state: string, context: Bo
 async function sendGreeting(tenantId: string, name: string | null, say: Say, replies: string[]) {
   const tenant = await getTenant(tenantId);
   await say(greetingFor(
-    { name: tenant?.name || "el negocio", botName: tenant?.botName || "Ruby", botGreeting: tenant?.botGreeting || "" },
+    { name: tenant?.name || "el negocio", botName: tenant?.botName || "", botGreeting: tenant?.botGreeting || "", vertical: tenant?.vertical },
     name ? name.split(" ")[0] : null
   ));
   return { replies };
@@ -386,15 +391,15 @@ async function createBooking(tenantId: string, db: TenantDb, convId: string, cli
   await logAudit({ tenantId, actor: "Ruby", action: "booking.created", entity: "booking", entityId: booking.id, summary: `Cita por WhatsApp · ${ctx.serviceName} con ${ctx.barberName?.split(" ")[0]} · ${fmtTime(start)}` });
   const { notifyTenant } = await import("../telegram");
   await notifyTenant(tenantId, `📅 Cita nueva por WhatsApp: ${ctx.serviceName} con ${ctx.barberName?.split(" ")[0]} · ${fmtTime(start)}`);
-  await say(`¡Reservado! ✅\n\n*${ctx.serviceName}* con *${ctx.barberName?.split(" ")[0]}*\n📅 ${WEEKDAYS[start.getDay()]} ${fmtDateShort(start)} · ${fmtTime(start)}\n💶 €${eur(ctx.priceCents ?? 0)}\n\nTe recuerdo el día antes. ¡Nos vemos! 💈`);
+  await say(`¡Reservado! ✅\n\n*${ctx.serviceName}* con *${ctx.barberName?.split(" ")[0]}*\n📅 ${WEEKDAYS[start.getDay()]} ${fmtDateShort(start)} · ${fmtTime(start)}\n💶 €${eur(ctx.priceCents ?? 0)}\n\nTe recuerdo el día antes. ¡Nos vemos! ${await emojiOf(tenantId)}`);
   return { replies };
 }
 
 async function listAppointments(db: TenantDb, phone: string, clientId: string | null, say: Say, replies: string[]) {
   const cid = clientId ?? (await db.client.findFirst({ where: { phone } }))?.id;
-  if (!cid) { await say("No encuentro citas a tu nombre. ¿Quieres reservar una? Escribe *cita* 💈"); return { replies }; }
+  if (!cid) { await say("No encuentro citas a tu nombre. ¿Quieres reservar una? Escribe *cita* 📅"); return { replies }; }
   const upcoming = await db.booking.findMany({ where: { clientId: cid, startAt: { gte: new Date() }, status: { in: ["pending", "confirmed"] } }, include: { service: true, barber: true }, orderBy: { startAt: "asc" }, take: 5 });
-  if (!upcoming.length) { await say("No tienes citas próximas. ¿Reservamos una? Escribe *cita* 💈"); return { replies }; }
+  if (!upcoming.length) { await say("No tienes citas próximas. ¿Reservamos una? Escribe *cita* 📅"); return { replies }; }
   const list = upcoming.map((b) => `• *${WEEKDAYS[b.startAt.getDay()]} ${fmtDateShort(b.startAt)}* · ${fmtTime(b.startAt)} · ${b.service.name} con ${b.barber.name.split(" ")[0]}`).join("\n");
   await say(`Tus próximas citas:\n\n${list}`);
   return { replies };
@@ -414,9 +419,9 @@ async function startCancel(tenantId: string, db: TenantDb, phone: string, client
   await db.booking.updateMany({ where: { id: next.id }, data: { status: "cancelled", cancelledAt: new Date() } });
   await logAudit({ tenantId, actor: "Ruby", action: "booking.cancelled", entity: "booking", entityId: next.id, summary: `Cancelada por WhatsApp · ${fmtTime(next.startAt)}` });
   const { notifyTenant: tgCancel } = await import("../telegram");
-  await tgCancel(tenantId, `❌ Cancelación por WhatsApp: la cita de las ${fmtTime(next.startAt)} queda libre. Ruby intenta recolocar el hueco.`);
+  await tgCancel(tenantId, `❌ Cancelación por WhatsApp: la cita de las ${fmtTime(next.startAt)} queda libre. Se intenta recolocar el hueco con la lista de espera.`);
   await recoverGapForBooking(tenantId, next.id).catch(() => null);
-  await say(`Hecho, he cancelado tu cita del *${fmtDateShort(next.startAt)} a las ${fmtTime(next.startAt)}*. Si quieres, reservamos otra cuando te venga bien 💈`);
+  await say(`Hecho, he cancelado tu cita del *${fmtDateShort(next.startAt)} a las ${fmtTime(next.startAt)}*. Si quieres, reservamos otra cuando te venga bien ${await emojiOf(tenantId)}`);
   return { replies };
 }
 
@@ -424,6 +429,6 @@ async function sendInfo(tenantId: string, db: TenantDb, say: Say, replies: strin
   const tenant = await getTenant(tenantId);
   const services = await db.service.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, take: 6 });
   const prices = services.map((s) => `• ${s.name}: €${eur(s.priceCents)}`).join("\n");
-  await say(`*${tenant?.name || "Barbería"}* 💈\n📍 ${tenant?.address || ""}, ${tenant?.city || ""}\n📞 ${tenant?.phone || ""}\n\n*Precios:*\n${prices}\n\n¿Te reservo una cita? Escribe *cita*.`);
+  await say(`*${tenant?.name || "El negocio"}* ${verticalOf(tenant ?? {}).emoji}\n📍 ${tenant?.address || ""}, ${tenant?.city || ""}\n📞 ${tenant?.phone || ""}\n\n*Precios:*\n${prices}\n\n¿Te reservo una cita? Escribe *cita*.`);
   return { replies };
 }

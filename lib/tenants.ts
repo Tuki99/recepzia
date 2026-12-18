@@ -9,7 +9,7 @@ import crypto from "node:crypto";
 import { prisma } from "./db";
 import { hashPassword } from "./auth";
 import { logAudit } from "./audit";
-import { VERTICALS } from "./vertical";
+import { VERTICALS, assistantNameFor } from "./vertical";
 import { generatePassword } from "./users";
 
 export interface NewTenantInput {
@@ -68,6 +68,7 @@ export async function createTenantFull(input: NewTenantInput): Promise<NewTenant
   const password = generatePassword();
   const passwordHash = await hashPassword(password);
 
+  const vertical = input.vertical && input.vertical in VERTICALS ? input.vertical : "barberia";
   const tenantId = await prisma.$transaction(async (tx) => {
     const tenant = await tx.tenant.create({
       data: {
@@ -78,7 +79,9 @@ export async function createTenantFull(input: NewTenantInput): Promise<NewTenant
         phone: (input.phone || "").trim().slice(0, 24),
         status: "trial",
         trialEndsAt: trialEndFrom(),
-        vertical: input.vertical && input.vertical in VERTICALS ? input.vertical : "barberia",
+        vertical,
+        // Asistente por defecto del sector (Gala, Dana…); el dueño lo puede cambiar.
+        botName: assistantNameFor(vertical),
         plan: "ruby",
         mrrCents: 4900,
         waVerifyToken: "ruby-verify-" + crypto.randomBytes(8).toString("hex"),

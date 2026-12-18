@@ -9,7 +9,7 @@ import "@fontsource-variable/fraunces/opsz.css";
 import "@fontsource-variable/manrope/index.css";
 
 export const metadata: Metadata = {
-  title: "Ruby | Recepzia",
+  title: "Recepzia",
   description: "Recepcionista WhatsApp + CRM para barberías. Una recepcionista de Recepzia.",
 };
 

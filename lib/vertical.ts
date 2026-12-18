@@ -158,3 +158,56 @@ export const VERTICALS: Record<string, VerticalDef> = {
 export function verticalOf(tenant: { vertical?: string | null }): VerticalDef {
   return VERTICALS[tenant.vertical || "barberia"] ?? VERTICALS.barberia;
 }
+
+// ---------- Asistente por sector y subdominio (multisector) ----------
+// Una sola app; cada sector tiene su asistente con nombre propio y su
+// subdominio <nombre>.recepzia.com. El nombre es sólo el valor por defecto:
+// cada negocio puede cambiar su `botName` desde el panel.
+
+export const ROOT_DOMAIN = "recepzia.com";
+
+/** Nombre del asistente por defecto de cada sector (aprobados por Alberto, 18/12/2026). */
+export const ASSISTANT_NAMES: Record<string, string> = {
+  barberia: "Ruby",
+  peluqueria: "Gala",
+  estetica: "Vera",
+  unas: "Mila",
+  cejas: "Lara",
+  dental: "Dana",
+  fisio: "Nora",
+  podologia: "Pilar",
+  tatuaje: "Kira",
+  taller: "Toni",
+  veterinaria: "Luna",
+  peluqueria_canina: "Bimba",
+  clinica: "Iris",
+  otro: "Noa",
+};
+
+/** Nombre del asistente por defecto para un vertical (Ruby si no se conoce). */
+export function assistantNameFor(vertical?: string | null): string {
+  return ASSISTANT_NAMES[vertical || "barberia"] ?? ASSISTANT_NAMES.barberia;
+}
+
+/** Host público del sector: `gala.recepzia.com`. */
+export function hostForVertical(vertical?: string | null): string {
+  const key = vertical && vertical in VERTICALS ? vertical : "barberia";
+  return `${assistantNameFor(key).toLowerCase()}.${ROOT_DOMAIN}`;
+}
+
+/** Lista cerrada de hosts de sector → clave de vertical. */
+export const SECTOR_HOSTS: Record<string, string> = Object.fromEntries(
+  Object.keys(VERTICALS).map((k) => [hostForVertical(k), k])
+);
+
+/**
+ * Sector que corresponde a un Host. Sólo reconoce los hosts de la lista
+ * cerrada (sin puerto, sin mayúsculas, sin punto final); cualquier otro host
+ * devuelve null. Nunca se construye nada a partir del Host recibido.
+ */
+export function verticalForHost(host?: string | null): VerticalDef | null {
+  if (!host) return null;
+  const clean = host.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  const key = SECTOR_HOSTS[clean];
+  return key ? VERTICALS[key] : null;
+}

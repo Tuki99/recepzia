@@ -18,7 +18,7 @@ export async function getTenant(tenantId: string): Promise<Tenant | null> {
 
 /** Branding/identidad por defecto (login, fallback, build sin BD). */
 export const DEFAULT_BRAND = {
-  name: "Ruby",
+  name: "Recepzia",
   tagline: "Gestión inteligente",
   primaryColor: "#16324F",
   accentColor: "#E3B23E",
