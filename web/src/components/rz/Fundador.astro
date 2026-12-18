@@ -1,0 +1,14 @@
+---
+// Plazas de fundador (precio de lanzamiento).
+import { CONDICIONES, plan, waVentas } from '../../data/sitio';
+const f = CONDICIONES.fundadores;
+const p = plan(f.plan);
+---
+<div class="rz-fundador">
+  <div class="rz-fundador__sello" aria-hidden="true"><span><b>{f.plazas}</b>plazas</span></div>
+  <div style="display:grid;gap:6px">
+    <h3>Plazas de fundador: plan {p.nombre} a {f.precio} € al mes, para siempre</h3>
+    <p style="color:var(--humo)">Los {f.plazas} primeros negocios que entren pagan {f.precio} € en vez de {p.precio} € mientras sigan con nosotros. A cambio, nos cuentan qué mejorar.</p>
+  </div>
+  <a class="rz-btn rz-btn--wa" href={waVentas(`Hola, quiero una plaza de fundador de Recepzia (plan ${p.nombre} a ${f.precio} €).`)} rel="noopener">Pedir mi plaza</a>
+</div>

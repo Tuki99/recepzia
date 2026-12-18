@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/rz/Faq.astro';
+import { faqJsonLd, migasJsonLd, paginaJsonLd } from '../lib/jsonld';
+import { CONTACTO } from '../data/sitio';
+const title = 'Seguridad y RGPD · Cómo protege Recepzia tus datos';
+const description = 'Dónde se guardan los datos, quién los procesa, qué firmamos contigo y cómo tratamos los datos de salud. Explicado sin letra pequeña.';
+const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Seguridad y RGPD', path: '/seguridad-y-rgpd' }];
+const faq = [
+  { q: '¿Quién es el responsable de los datos de mis clientes?', a: 'Tú, como negocio. Recepzia actúa como encargado del tratamiento y firmamos contigo el contrato que exige el artículo 28 del RGPD.' },
+  { q: '¿Se usan los mensajes para entrenar la IA?', a: 'No los usamos para entrenar modelos. Trabajamos con proveedores de IA en su modalidad para empresas, que no entrenan con los datos que se les envían.' },
+  { q: '¿Puedo borrar los datos de un cliente?', a: 'Sí. Tus clientes pueden ejercer sus derechos ante ti y tú nos pides que los borremos.' },
+  { q: '¿Qué pasa con los datos si me doy de baja?', a: 'Te los entregamos si los quieres y después los borramos, según el contrato de encargado.' },
+];
+---
+<Base title={title} description={description} path="/seguridad-y-rgpd" jsonld={[paginaJsonLd({ path: '/seguridad-y-rgpd', nombre: title, descripcion: description }), migasJsonLd(migas), faqJsonLd(faq)]}>
+<div class="rz">
+  <section class="rz-sec">
+    <div class="rz-wrap">
+      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Seguridad y RGPD</span></li></ol></nav>
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Seguridad y RGPD</span>
+        <h1>Tus datos, explicados sin letra pequeña</h1>
+        <p class="rz-lead">Atender a tus clientes significa tratar sus datos. Aquí te contamos dónde están, quién los toca y qué firmamos contigo.</p>
+      </div>
+      <div class="rz-grid rz-grid--3">
+        <article class="rz-card"><h3>Guardados en España</h3><p>La agenda, los clientes y las conversaciones se guardan en servidores en España, en la infraestructura de Solunet, que trabaja con el Esquema Nacional de Seguridad (categoría media).</p></article>
+        <article class="rz-card"><h3>Proveedores necesarios</h3><p>WhatsApp es de Meta, y para entender y redactar los mensajes usamos un modelo de IA de un proveedor externo. Son subencargados, con contrato y garantías del RGPD.</p></article>
+        <article class="rz-card"><h3>Contrato contigo</h3><p>Firmamos un contrato de encargado del tratamiento (artículo 28 del RGPD) antes de empezar.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--crema2" aria-labelledby="salud-t">
+    <div class="rz-wrap rz-prosa">
+      <span class="rz-eyebrow">Clínicas y centros de salud</span>
+      <h2 id="salud-t">Datos de salud: más garantías, por defecto</h2>
+      <p>Que un paciente pida cita en una clínica ya es un dato de salud según el artículo 9 del RGPD. Por eso, en fisioterapia, podología, dental y consultas:</p>
+      <ul>
+        <li><strong>No activamos la recepcionista sin el anexo de datos de salud firmado</strong> en el contrato de encargado.</li>
+        <li>Te damos preparada la <strong>evaluación de impacto</strong> (EIPD) para tu centro.</li>
+        <li>La recepcionista <strong>no pregunta síntomas ni motivos</strong>. Si el paciente los cuenta, no los repite y le indica que lo hable en consulta.</li>
+        <li>No da consejos médicos ni diagnostica. Si algo suena a urgencia, indica que llamen al centro.</li>
+      </ul>
+      <p>Este trabajo legal es lo que cubre la cuota de alta de los planes de salud.</p>
+    </div>
+  </section>
+
+  <section class="rz-sec" aria-labelledby="ia-t">
+    <div class="rz-wrap rz-prosa">
+      <span class="rz-eyebrow">Inteligencia artificial</span>
+      <h2 id="ia-t">Una IA que dice que lo es</h2>
+      <p>El Reglamento europeo de Inteligencia Artificial obliga a avisar a las personas cuando hablan con una IA. La recepcionista lo dice en su primer mensaje, y quien prefiera hablar con una persona solo tiene que escribir <strong>PERSONA</strong>.</p>
+      <h2>Seguridad técnica</h2>
+      <ul>
+        <li>Conexiones cifradas (HTTPS) en la web y en el panel.</li>
+        <li>Cada negocio solo ve sus propios datos.</li>
+      </ul>
+      <p>¿Necesitas el contrato de encargado o la lista de subencargados antes de decidir? Pídenoslo en <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a>.</p>
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--crema2" aria-labelledby="faq-t">
+    <div class="rz-wrap"><div class="rz-cabecera"><h2 id="faq-t">Preguntas sobre datos</h2></div><Faq items={faq} /><p style="margin-top:20px"><a href="/privacidad">Política de privacidad</a></p></div>
+  </section>
+</div>
+</Base>

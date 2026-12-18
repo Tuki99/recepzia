@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import BotonDemo from '../components/rz/BotonDemo.astro';
+import { migasJsonLd, paginaJsonLd } from '../lib/jsonld';
+import { CONTACTO, EMPRESA, waVentas } from '../data/sitio';
+const title = 'Quiénes somos · Recepzia, de Solunet Studio (Zaragoza)';
+const description = 'Recepzia es un producto de Solunet Studio, marca de Soluciones Internet S.L., una empresa de Zaragoza que cuida servidores y negocios desde 1997.';
+const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Quiénes somos', path: '/quienes-somos' }];
+---
+<Base title={title} description={description} path="/quienes-somos" jsonld={[paginaJsonLd({ tipo: 'AboutPage', path: '/quienes-somos', nombre: title, descripcion: description }), migasJsonLd(migas)]}>
+<div class="rz">
+  <section class="rz-sec">
+    <div class="rz-wrap">
+      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Quiénes somos</span></li></ol></nav>
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Quiénes somos</span>
+        <h1>Llevamos desde 1997 detrás del mostrador de otros</h1>
+        <p class="rz-lead">Nadie ve el servidor que mantiene en pie una web, ni el correo que llega a su hora. Llevamos casi treinta años haciendo ese trabajo invisible. Recepzia es lo mismo, pero en tu WhatsApp.</p>
+      </div>
+      <div class="rz-prosa">
+        <p class="rz-cita">«Una recepción buena no se nota. Solo se nota cuando falta.»</p>
+        <p>En 1997, cuando en la mayoría de negocios internet era todavía una palabra rara, en Zaragoza nació <strong>Soluciones Internet S.L.</strong>, Solunet. Desde entonces hemos alojado webs, cuidado servidores y llevado el correo de empresas, con infraestructura propia y los datos en España.</p>
+        <p>Por el camino vimos siempre la misma escena en la barbería de la esquina, en la clínica del barrio o en el taller de enfrente: alguien con las manos ocupadas y un móvil que no para de sonar. Mensajes que se contestan tarde, citas que se pierden, huecos que se quedan vacíos porque nadie tuvo tiempo de avisar al siguiente.</p>
+        <p>Con la llegada de la inteligencia artificial vimos la oportunidad de arreglar eso. No con un robot que se hace pasar por persona, sino con una <strong>recepcionista honrada</strong>: que dice que es una IA, que no inventa, que pasa la conversación a una persona cuando hace falta y que trabaja mientras tú haces lo que sabes hacer.</p>
+        <p>Así nació <strong>Recepzia</strong>, dentro de <strong>Solunet Studio</strong>, la marca con la que en Solunet creamos productos propios.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--crema2" aria-labelledby="linea-t">
+    <div class="rz-wrap" style="display:grid;gap:40px">
+      <div class="rz-cabecera" style="margin:0"><span class="rz-eyebrow">De dónde venimos</span><h2 id="linea-t">Casi treinta años de trabajo invisible</h2></div>
+      <ol class="rz-linea">
+        <li><b>1997</b><p>Nace Soluciones Internet S.L. en Zaragoza.</p></li>
+        <li><b>Infraestructura propia</b><p>Centro de datos propio y los datos de nuestros clientes en España. Somos miembro de RIPE NCC, el registro que reparte las direcciones de internet en Europa.</p></li>
+        <li><b>Esquema Nacional de Seguridad</b><p>Solunet trabaja con la certificación del ENS de categoría media, la misma que se exige a quien da servicio a las administraciones públicas.</p></li>
+        <li><b>Hoy</b><p>Solunet Studio lanza Recepzia: la recepcionista con IA para negocios que trabajan con cita.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="rz-sec" aria-labelledby="valores-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera"><span class="rz-eyebrow">Cómo trabajamos</span><h2 id="valores-t">Tres promesas que no cambian</h2></div>
+      <div class="rz-grid rz-grid--3">
+        <article class="rz-card"><span class="rz-card__num">1</span><h3>La verdad por delante</h3><p>La recepcionista dice que es una IA. Nosotros, lo que hace y lo que no hace. Si algo no lo tenemos, te lo decimos.</p></article>
+        <article class="rz-card"><span class="rz-card__num">2</span><h3>Gente de verdad detrás</h3><p>Hablas con nosotros por WhatsApp, por teléfono o por correo. No con un formulario sin respuesta.</p></article>
+        <article class="rz-card"><span class="rz-card__num">3</span><h3>Tus datos, cerca</h3><p>Guardados en España, en la infraestructura de Solunet. No vendemos datos ni los usamos para nada que no sea atender a tus clientes.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--navy" aria-labelledby="datos-t">
+    <div class="rz-wrap rz-prueba">
+      <div class="rz-cabecera" style="margin:0">
+        <span class="rz-eyebrow">Datos de la empresa</span>
+        <h2 id="datos-t">Para que sepas con quién hablas</h2>
+        <p class="rz-lead">{EMPRESA.producto} es un producto de {EMPRESA.marca}, marca de {EMPRESA.razonSocial} (CIF {EMPRESA.cif}), con sede en {EMPRESA.sede}. Desde {EMPRESA.desde}.</p>
+        <div class="rz-btns"><BotonDemo clase="rz-btn--oro" /><a class="rz-btn rz-btn--borde" href={waVentas()} rel="noopener">Hablar con nosotros</a></div>
+        <p class="rz-nota">{CONTACTO.email} · {CONTACTO.telVentasTxt} · {CONTACTO.horario}</p>
+      </div>
+    </div>
+  </section>
+</div>
+</Base>

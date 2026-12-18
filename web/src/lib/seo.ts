@@ -1,3 +1,4 @@
+import { PLANES } from '../data/sitio';
 // Datos estructurados comunes (schema.org) con @id, para que Google enlace
 // Organización → Web → Aplicación en todas las páginas.
 export const SITE = 'https://recepzia.com';
@@ -16,7 +17,15 @@ export const organization = {
   email: 'hola@recepzia.com',
   telephone: '+34611439161',
   sameAs: ['https://www.instagram.com/recepzia'],
-  parentOrganization: { '@type': 'Organization', name: 'Soluciones Internet S.L.', legalName: 'Soluciones Internet S.L.', taxID: 'B50736222' },
+  parentOrganization: {
+    '@type': 'Organization',
+    name: 'Solunet Studio',
+    legalName: 'Soluciones Internet S.L.',
+    taxID: 'B50736222',
+    url: 'https://www.solunet.es/',
+    foundingDate: '1997',
+    address: { '@type': 'PostalAddress', addressLocality: 'La Puebla de Alfindén', addressRegion: 'Zaragoza', addressCountry: 'ES' },
+  },
   contactPoint: {
     '@type': 'ContactPoint',
     email: 'hola@recepzia.com',
@@ -36,7 +45,7 @@ export const website = {
   publisher: { '@id': ORG_ID },
 };
 
-// Sin «offers» hasta que la web publique los precios definitivos.
+// Precios desde data/sitio.ts (los mismos que se ven en /precios).
 export const app = {
   '@type': 'SoftwareApplication',
   '@id': APP_ID,
@@ -49,6 +58,14 @@ export const app = {
   description:
     'Recepcionista virtual con IA que atiende el WhatsApp de tu negocio, agenda las citas y ofrece los huecos cancelados a tu lista de espera.',
   publisher: { '@id': ORG_ID },
+  offers: {
+    '@type': 'AggregateOffer',
+    priceCurrency: 'EUR',
+    lowPrice: Math.min(...PLANES.map((p) => p.precio)),
+    highPrice: Math.max(...PLANES.map((p) => p.precio)),
+    offerCount: PLANES.length,
+    url: `${SITE}/precios`,
+  },
 };
 
 type Json = any;

@@ -1,0 +1,24 @@
+---
+// Rejilla de sectores agrupados. `excepto` quita el sector actual.
+import { SECTORES, GRUPOS } from '../../data/sectores';
+import { plan } from '../../data/sitio';
+interface Props { excepto?: string; titulos?: boolean }
+const { excepto, titulos = true } = Astro.props;
+---
+{GRUPOS.map((g) => {
+  const lista = SECTORES.filter((s) => s.grupo === g.id && s.slug !== excepto);
+  return lista.length > 0 && (
+    <div style="margin-bottom:28px">
+      {titulos && <h3 style="margin-bottom:14px">{g.nombre}</h3>}
+      <div class="rz-grid rz-grid--3">
+        {lista.map((s) => (
+          <a class="rz-card rz-card--link rz-aparece" href={`/${s.slug}`}>
+            {s.salud ? <span class="rz-chip rz-chip--salud">Datos de salud protegidos</span> : <span class="rz-chip">Desde {plan(s.planes[0]).precio} €/mes</span>}
+            <h3>{s.nombre}</h3>
+            <p>{s.dolores[0].t}. {s.dolores[0].d}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+})}

@@ -1,0 +1,28 @@
+---
+// Tarjetas de planes. `ids` filtra (p. ej. solo los de un sector).
+import { PLANES, CONDICIONES, eur, waVentas, type PlanId } from '../../data/sitio';
+interface Props { ids?: PlanId[] }
+const { ids } = Astro.props;
+const lista = ids ? PLANES.filter((p) => ids.includes(p.id)) : PLANES;
+---
+<div class="rz-planes" style={lista.length < 3 ? `grid-template-columns:repeat(auto-fit,minmax(260px,${lista.length === 1 ? '420px' : '1fr'}));justify-content:center` : undefined}>
+  {lista.map((p) => (
+    <article class={`rz-plan ${p.destacado ? 'rz-plan--destacado' : ''}`} aria-labelledby={`plan-${p.id}`}>
+      {p.destacado && <span class="rz-plan__badge">El más elegido</span>}
+      <h3 id={`plan-${p.id}`}>{p.nombre}</h3>
+      <p class="rz-plan__para">{p.para}</p>
+      <p class="rz-plan__precio">{p.precio} €<small> /mes + IVA</small></p>
+      <div class="rz-plan__datos">
+        <span>{p.profesionales}</span>
+        <span>{p.conversaciones} conversaciones al mes</span>
+        <span>{p.alta ? `Alta: ${eur(p.alta)} (incluye la parte legal de datos de salud)` : 'Sin cuota de alta'}</span>
+      </div>
+      <ul>{p.incluye.map((x) => <li>{x}</li>)}</ul>
+      <a class={`rz-btn ${p.destacado ? 'rz-btn--oro' : 'rz-btn--borde'}`} href={waVentas(`Hola, me interesa el plan ${p.nombre} de Recepzia.`)} rel="noopener">Quiero el plan {p.nombre}</a>
+    </article>
+  ))}
+</div>
+<p class="rz-nota" style="margin-top:18px">
+  Precios sin IVA ({CONDICIONES.iva} %). Sin permanencia. Si te pasas de conversaciones, {eur(CONDICIONES.exceso)} por conversación extra.
+  Garantía de {CONDICIONES.garantiaDias} días: si no te convence, te devolvemos la primera cuota. <a href="/condiciones-y-garantia">Condiciones</a>.
+</p>

@@ -1,0 +1,14 @@
+---
+// Ticket de papel con una conversación de WhatsApp que se «escribe» sola (solo CSS).
+import type { Mensaje } from '../../data/sectores';
+interface Props { mensajes: Mensaje[]; negocio?: string; hora?: string; clase?: string; animar?: boolean }
+const { mensajes, negocio = 'Tu negocio', hora = '23:14', clase = '', animar = true } = Astro.props;
+---
+<div class={`rz-ticket ${clase}`} role="figure" aria-label={`Ejemplo de conversación por WhatsApp con la recepcionista de ${negocio}`}>
+  <div class="rz-ticket__cab"><span>{negocio}</span><span>WhatsApp · {hora}</span></div>
+  <div class="rz-chat" data-anim={animar ? '' : undefined} style={`--n:${mensajes.length}`}>
+    {mensajes.map((m, i) => <p class={`rz-msg rz-msg--${m.de}`} style={`--i:${i}`}>{m.txt}</p>)}
+    {animar && <span class="rz-escribiendo" aria-hidden="true"><i></i><i></i><i></i></span>}
+  </div>
+  <div class="rz-ticket__pie"><span>Respuesta en segundos</span><span>Recepzia</span></div>
+</div>

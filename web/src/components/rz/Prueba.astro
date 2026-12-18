@@ -1,0 +1,29 @@
+---
+// Banda navy «pruébala tú»: el número del bot y un ticket de ejemplo.
+import BotonDemo from './BotonDemo.astro';
+import Ticket from './Ticket.astro';
+import { DEMO } from '../../data/sitio';
+import type { Mensaje } from '../../data/sectores';
+interface Props { titulo?: string; mensaje?: string; chat?: Mensaje[] }
+const {
+  titulo = 'No te lo creas: escríbele',
+  mensaje,
+  chat = [
+    { de: 'cliente', txt: '¿Tenéis hueco mañana por la tarde?' },
+    { de: 'recepcion', txt: 'Hola, soy la recepcionista con IA de Wolf Barbershop. Mañana tengo a las 17:30 o a las 19:00. ¿Cuál te va mejor?' },
+  ],
+} = Astro.props;
+---
+<section class="rz-sec rz-sec--navy" aria-labelledby="prueba-t">
+  <div class="rz-wrap rz-prueba">
+    <div class="rz-cabecera" style="margin:0">
+      <span class="rz-eyebrow">Demo en vivo, sin registrarte</span>
+      <h2 id="prueba-t">{titulo}</h2>
+      <p class="rz-lead">Es una barbería de prueba atendida por Recepzia. Pide cita, cambia la hora, cancela o pregunta precios: contesta igual que contestaría en tu negocio.</p>
+      <p class="rz-prueba__tel" aria-label={`Teléfono de la demo: ${DEMO.txt}`}>{DEMO.txt}</p>
+      <div class="rz-btns"><BotonDemo mensaje={mensaje} clase="rz-btn--oro" /></div>
+      <p class="rz-nota">Te contesta una IA y lo dice en su primer mensaje. Escribe PERSONA y te atiende alguien del equipo.</p>
+    </div>
+    <Ticket mensajes={chat} negocio="Wolf Barbershop (demo)" />
+  </div>
+</section>

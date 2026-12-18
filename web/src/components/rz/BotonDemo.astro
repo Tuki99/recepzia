@@ -1,0 +1,8 @@
+---
+// Botón principal: abre WhatsApp con el bot de prueba.
+import { waDemo } from '../../data/sitio';
+import { icoCampana } from './Iconos';
+interface Props { texto?: string; mensaje?: string; clase?: string }
+const { texto = 'Pruébala ahora por WhatsApp', mensaje, clase = '' } = Astro.props;
+---
+<a class={`rz-btn rz-btn--wa ${clase}`} href={waDemo(mensaje)} rel="noopener" data-evento="demo-wa"><Fragment set:html={icoCampana(22)} />{texto}</a>

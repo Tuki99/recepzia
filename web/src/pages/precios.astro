@@ -1,23 +1,84 @@
 ---
-// Importado de la web publicada (rama rediseno-2026-12). Ver web/README.md.
 import Base from '../layouts/Base.astro';
-const meta = {
-  "title": "Precio de la recepcionista virtual con IA · Recepzia",
-  "description": "Cuánto cuesta la recepcionista virtual de Recepzia: plan Ruby y puesta en marcha. Ruby Pro, próximamente.",
-  "canonical": "https://recepzia.com/precios",
-  "ogType": "website",
-  "ogTitle": "Precio de la recepcionista virtual con IA · Recepzia",
-  "ogDescription": "Cuánto cuesta la recepcionista virtual de Recepzia: plan Ruby y puesta en marcha. Ruby Pro, próximamente.",
-  "robots": null
-};
-const jsonld = ["{\"@context\":\"https://schema.org\",\"@type\":\"Product\",\"name\":\"Recepzia · Recepcionista IA\",\"description\":\"Atiende WhatsApp con IA; agenda citas y rescata huecos cancelados desde la lista de espera.\",\"brand\":{\"@type\":\"Brand\",\"name\":\"Recepzia\"}}"];
-const extraHead = "";
----
-<Base {...meta} jsonld={jsonld} extraHead={extraHead} path="/precios">
-<section class="page-header section" data-astro-cid-wu5dj4rx> <div class="container" data-astro-cid-wu5dj4rx>  <h1 data-astro-cid-wu5dj4rx>Precios claros. Sin permanencia<span class='dot'>.</span></h1> <p class="lead" data-astro-cid-wu5dj4rx>Una puesta en marcha y una cuota mensual, sin ataduras. Los importes están por decidir.</p> </div> </section>  <section class="section" style="padding-top:8px" data-astro-cid-374m563m> <div class="container" data-astro-cid-374m563m> <!-- Puesta en marcha: coste de alta único, separado de las cuotas --> <div class="setup" data-astro-cid-374m563m> <div class="setup-txt" data-astro-cid-374m563m> <span class="setup-lab" data-astro-cid-374m563m>Puesta en marcha · pago único</span> <p data-astro-cid-374m563m>Dejamos tu recepción lista para trabajar: tu tono, tus servicios y tu agenda.</p> </div> <div class="setup-price" data-astro-cid-374m563m><strong data-astro-cid-374m563m><mark class="rz-pendiente">[PRECIO POR DECIDIR]</mark></strong> <span data-astro-cid-374m563m>+IVA</span></div> </div> <p class="plans-lab" data-astro-cid-374m563m>Y luego, una cuota mensual. Elige la tuya:</p> <div class="plans rail" data-astro-cid-374m563m> <div class="plan card lift hl" data-astro-cid-374m563m> <span class="ribbon" data-astro-cid-374m563m>Recomendado</span> <h2 data-astro-cid-374m563m>Ruby</h2> <p class="price" data-astro-cid-374m563m><strong data-astro-cid-374m563m><mark class="rz-pendiente">[PRECIO POR DECIDIR]</mark></strong> <span data-astro-cid-374m563m>/mes +IVA</span></p> <ul data-astro-cid-374m563m><li data-astro-cid-374m563m>Asistente con IA en tu WhatsApp</li><li data-astro-cid-374m563m>Agenda propia, clientes y equipo</li><li data-astro-cid-374m563m>Panel con métricas e ingresos</li><li data-astro-cid-374m563m>Lista de espera y rescate de huecos · recordatorios <mark class="rz-pendiente">[POR CONFIRMAR]</mark></li></ul> <a href="/contacto" class="btn btn-gold" data-astro-cid-374m563m>Abrir recepción</a> </div><div class="plan card lift " data-astro-cid-374m563m> <span class="ribbon" data-astro-cid-374m563m>Próximamente</span> <h2 data-astro-cid-374m563m>Ruby Pro</h2> <p class="price" data-astro-cid-374m563m><strong data-astro-cid-374m563m>Sin precio todavía</strong></p> <ul data-astro-cid-374m563m><li data-astro-cid-374m563m>Todo lo de Ruby</li><li data-astro-cid-374m563m>Atención de llamadas (en desarrollo)</li></ul> <a href="/contacto" class="btn btn-ghost" data-astro-cid-374m563m>Avísame cuando esté</a> </div><div class="plan card lift " data-astro-cid-374m563m>  <h2 data-astro-cid-374m563m>A medida</h2> <p class="price" data-astro-cid-374m563m><span class="price-txt" data-astro-cid-374m563m>Para varias sedes</span></p> <ul data-astro-cid-374m563m><li data-astro-cid-374m563m>¿Varias sedes?</li><li data-astro-cid-374m563m>Lo vemos contigo</li></ul> <a href="/contacto" class="btn btn-ghost" data-astro-cid-374m563m>Cuéntanos</a> </div> </div> <p class="rail-hint" data-astro-cid-374m563m>Desliza para comparar</p> <p class="ivanote" data-astro-cid-374m563m>Precios sin IVA. Facturamos con IVA (21%). <strong data-astro-cid-374m563m>Sin permanencia, te vas cuando quieras.</strong></p> </div> </section>
-</Base>
+import Planes from '../components/rz/Planes.astro';
+import Fundador from '../components/rz/Fundador.astro';
+import Prueba from '../components/rz/Prueba.astro';
+import Faq from '../components/rz/Faq.astro';
+import { faqJsonLd, migasJsonLd, paginaJsonLd } from '../lib/jsonld';
+import { PLANES, CONDICIONES, eur } from '../data/sitio';
+import { SECTORES } from '../data/sectores';
+import { SITE, APP_ID } from '../lib/seo';
 
-<style is:global>
-.page-header[data-astro-cid-wu5dj4rx]{padding-top:56px;padding-bottom:8px}.page-header[data-astro-cid-wu5dj4rx] h1[data-astro-cid-wu5dj4rx]{margin-top:8px;max-width:20ch}.page-header[data-astro-cid-wu5dj4rx] .lead[data-astro-cid-wu5dj4rx]{margin-top:18px}
-.setup[data-astro-cid-374m563m]{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:var(--navy);color:var(--crema-hi);border-radius:var(--r-md);padding:24px 28px;box-shadow:0 18px 40px -26px #0f2233b3}.setup-lab[data-astro-cid-374m563m]{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--oro);font-weight:700}.setup-txt[data-astro-cid-374m563m] p[data-astro-cid-374m563m]{margin-top:6px;color:#c7d3df;max-width:46ch}.setup-price[data-astro-cid-374m563m]{font-size:.9rem;color:#c7d3df;text-align:right}.setup-price[data-astro-cid-374m563m] strong[data-astro-cid-374m563m]{display:block;font-family:var(--font-display);font-size:2rem;color:var(--crema-hi)}.plans-lab[data-astro-cid-374m563m]{margin:34px 0 16px;font-family:var(--font-display);font-weight:600;color:var(--navy);font-size:1.1rem}.plans[data-astro-cid-374m563m]{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}.plan[data-astro-cid-374m563m]{position:relative;display:flex;flex-direction:column;gap:14px;min-height:100%}.plan[data-astro-cid-374m563m].hl{border-color:var(--oro);box-shadow:0 0 0 2px #e3b23e47,0 14px 34px -22px #0f223373}.ribbon[data-astro-cid-374m563m]{position:absolute;top:-11px;left:20px;background:var(--oro);color:var(--tinta);font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:var(--r-pill)}.plan[data-astro-cid-374m563m] h2[data-astro-cid-374m563m]{font-size:1.3rem}.price[data-astro-cid-374m563m]{min-height:2.2rem}.price[data-astro-cid-374m563m] strong[data-astro-cid-374m563m]{font-family:var(--font-display);font-size:1.9rem;color:var(--navy)}.price[data-astro-cid-374m563m] span[data-astro-cid-374m563m]{color:var(--humo);font-size:.9rem}.price-txt[data-astro-cid-374m563m]{color:var(--navy-mid);font-weight:500}.plan[data-astro-cid-374m563m] ul[data-astro-cid-374m563m]{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;flex:1}.plan[data-astro-cid-374m563m] li[data-astro-cid-374m563m]{position:relative;padding-left:22px;color:var(--tinta);font-size:.95rem;line-height:1.4}.plan[data-astro-cid-374m563m] li[data-astro-cid-374m563m]:before{content:"";position:absolute;left:0;top:.5em;width:9px;height:5px;border-left:2px solid var(--oro-deep);border-bottom:2px solid var(--oro-deep);transform:rotate(-45deg)}.plan[data-astro-cid-374m563m] .btn[data-astro-cid-374m563m]{margin-top:6px}.ivanote[data-astro-cid-374m563m]{margin-top:24px;color:var(--navy-mid);font-size:.95rem}@media(max-width:860px){.plan[data-astro-cid-374m563m].hl{order:-1}.plan[data-astro-cid-374m563m]{margin-top:12px}.setup[data-astro-cid-374m563m]{padding:18px 20px}.setup-price[data-astro-cid-374m563m]{text-align:left}}
-</style>
+const title = 'Precios de Recepzia · Recepcionista con IA desde 39 €/mes';
+const description = 'Planes Solo, Equipo, Salud y Dental. Sin permanencia, sin comisiones y con 30 días de garantía. Belleza y servicios sin cuota de alta.';
+const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Precios', path: '/precios' }];
+const faq = [
+  { q: '¿Qué cuenta como una conversación?', a: 'Una conversación es el intercambio con un cliente durante un día: da igual que sean 2 o 20 mensajes.' },
+  { q: '¿Qué pasa si me paso del cupo?', a: `Cada conversación extra cuesta ${eur(CONDICIONES.exceso)} sin IVA. Si te pasas a menudo, te proponemos el plan que te sale más barato.` },
+  { q: '¿Hay permanencia?', a: 'No. Pagas mes a mes y te das de baja cuando quieras.' },
+  { q: '¿Por qué los planes de salud tienen cuota de alta?', a: 'Porque tratar datos de salud exige papeles que en belleza no hacen falta: anexo de datos de salud en el contrato de encargado y evaluación de impacto. Te los damos preparados.' },
+  { q: '¿Hay prueba gratis?', a: `No hay periodo de prueba, pero puedes escribir ahora mismo al bot de demostración y tienes ${CONDICIONES.garantiaDias} días de garantía: si no te convence, te devolvemos la primera cuota.` },
+  { q: '¿Cobráis comisión por cliente?', a: 'No. Ni comisiones, ni marketplace, ni porcentaje de tus servicios. Solo la cuota mensual.' },
+  { q: '¿Y si ya uso otro programa de citas?', a: `Te traemos tus clientes y citas por ${eur(CONDICIONES.migracion)}, pago único.` },
+];
+const ofertas = JSON.stringify({
+  '@type': 'Product',
+  '@id': `${SITE}/precios#producto`,
+  name: 'Recepzia',
+  description,
+  brand: { '@type': 'Brand', name: 'Recepzia' },
+  isRelatedTo: { '@id': APP_ID },
+  offers: PLANES.map((p) => ({
+    '@type': 'Offer',
+    name: `Plan ${p.nombre}`,
+    price: p.precio,
+    priceCurrency: 'EUR',
+    url: `${SITE}/precios`,
+    availability: 'https://schema.org/InStock',
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: p.precio, priceCurrency: 'EUR', unitCode: 'MON', valueAddedTaxIncluded: false },
+  })),
+});
+const nombreSectores = (ids: string[]) => SECTORES.filter((s) => s.planes.some((x) => ids.includes(x))).map((s) => s.menu.toLowerCase());
+---
+<Base title={title} description={description} path="/precios" jsonld={[paginaJsonLd({ path: '/precios', nombre: title, descripcion: description }), migasJsonLd(migas), ofertas, faqJsonLd(faq)]}>
+<div class="rz">
+  <section class="rz-sec">
+    <div class="rz-wrap">
+      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Precios</span></li></ol></nav>
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Precios</span>
+        <h1>Precios claros, sin comisiones y sin permanencia</h1>
+        <p class="rz-lead">Pagas una cuota al mes según el tamaño de tu negocio. Nada de porcentajes por cliente ni contratos de un año.</p>
+      </div>
+      <Planes />
+      <div style="margin-top:32px"><Fundador /></div>
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--crema2" aria-labelledby="cual-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera"><span class="rz-eyebrow">¿Cuál es el mío?</span><h2 id="cual-t">El plan según tu sector</h2></div>
+      <div class="rz-tabla-wrap">
+        <table class="rz-tabla">
+          <thead><tr><th scope="col">Plan</th><th scope="col">Para</th><th scope="col">Precio</th><th scope="col">Alta</th><th scope="col">Conversaciones/mes</th></tr></thead>
+          <tbody>
+            {PLANES.map((p) => (
+              <tr><th scope="row">{p.nombre}</th><td>{nombreSectores([p.id]).join(', ')}</td><td>{p.precio} €/mes</td><td>{p.alta ? eur(p.alta) : 'Gratis'}</td><td>{p.conversaciones}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="rz-nota" style="margin-top:14px">Precios sin IVA. Migración desde otro programa: {eur(CONDICIONES.migracion)}. Conversación extra: {eur(CONDICIONES.exceso)}.</p>
+    </div>
+  </section>
+
+  <Prueba titulo="Antes de pagar nada, pruébala" />
+
+  <section class="rz-sec" aria-labelledby="faq-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera"><span class="rz-eyebrow">Dudas</span><h2 id="faq-t">Preguntas sobre precios</h2></div>
+      <Faq items={faq} />
+    </div>
+  </section>
+</div>
+</Base>

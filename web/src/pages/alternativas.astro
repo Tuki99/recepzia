@@ -1,0 +1,69 @@
+---
+// Sustituye a /recepzia-vs-recepcia (301 en edge/Caddyfile).
+import Base from '../layouts/Base.astro';
+import Prueba from '../components/rz/Prueba.astro';
+import Faq from '../components/rz/Faq.astro';
+import { faqJsonLd, migasJsonLd, paginaJsonLd } from '../lib/jsonld';
+import { PLANES } from '../data/sitio';
+const title = 'Alternativas a una recepcionista: qué te conviene · Recepzia';
+const description = 'Contestar tú, contratar a alguien, una agenda online o una recepcionista con IA: comparamos con honestidad qué encaja en tu negocio con cita.';
+const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Alternativas', path: '/alternativas' }];
+const desde = Math.min(...PLANES.map((p) => p.precio));
+const faq = [
+  { q: '¿Recepzia y RecepcIA son lo mismo?', a: 'No. Son empresas y productos distintos, sin relación entre sí. Recepzia es de Solunet Studio, marca de Soluciones Internet S.L. (Zaragoza).' },
+  { q: '¿Puedo usar Recepzia junto con mi agenda actual?', a: 'Hoy la recepcionista trabaja sobre la agenda de Recepzia. Si vienes de otro programa, te traemos tus clientes y citas.' },
+  { q: '¿Sustituye a mi recepcionista?', a: 'No tiene por qué. En negocios con recepción, se ocupa del WhatsApp y de las horas en que no hay nadie, y tu equipo se centra en el mostrador.' },
+];
+---
+<Base title={title} description={description} path="/alternativas" jsonld={[paginaJsonLd({ path: '/alternativas', nombre: title, descripcion: description }), migasJsonLd(migas), faqJsonLd(faq)]}>
+<div class="rz">
+  <section class="rz-sec">
+    <div class="rz-wrap">
+      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Alternativas</span></li></ol></nav>
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Comparativa honesta</span>
+        <h1>Cuatro formas de atender tus citas. Elige con calma</h1>
+        <p class="rz-lead">No todo negocio necesita una recepcionista con IA. Aquí tienes las opciones de verdad, con lo bueno y lo malo de cada una.</p>
+      </div>
+      <div class="rz-tabla-wrap">
+        <table class="rz-tabla">
+          <thead><tr><th scope="col"></th><th scope="col">Contestar tú</th><th scope="col">Contratar a alguien</th><th scope="col">Agenda online con reserva</th><th scope="col">Recepzia</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Atiende fuera de horario</th><td class="rz-no">No</td><td class="rz-no">No</td><td>Solo si el cliente reserva en la web o la app</td><td class="rz-si">Sí, por WhatsApp</td></tr>
+            <tr><th scope="row">Contesta dudas</th><td>Cuando puedes</td><td class="rz-si">Sí</td><td class="rz-no">No</td><td class="rz-si">Sí, con tu información</td></tr>
+            <tr><th scope="row">Llena huecos cancelados</th><td class="rz-no">Si te acuerdas</td><td>Si tiene tiempo</td><td>Algunas, con notificaciones</td><td class="rz-si">Sí, avisa a tu lista de espera</td></tr>
+            <tr><th scope="row">Te interrumpe mientras trabajas</th><td class="rz-no">Sí</td><td class="rz-si">No</td><td class="rz-si">No</td><td class="rz-si">No</td></tr>
+            <tr><th scope="row">Coste</th><td>Tu tiempo</td><td>Un sueldo</td><td>Cuota y, a veces, comisión por cliente nuevo</td><td class="rz-si">Desde {desde} €/mes, sin comisiones</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--crema2" aria-labelledby="cuando-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera"><span class="rz-eyebrow">Sin rodeos</span><h2 id="cuando-t">Cuándo NO te hace falta Recepzia</h2></div>
+      <div class="rz-grid rz-grid--3">
+        <article class="rz-card"><h3>Si casi nadie te escribe</h3><p>Con dos o tres mensajes al día, contestar tú es lo más barato.</p></article>
+        <article class="rz-card"><h3>Si tus clientes reservan solos</h3><p>Si casi todo entra por tu web o una app de reservas y no hay dudas, ya lo tienes resuelto.</p></article>
+        <article class="rz-card"><h3>Si tienes recepción todo el día</h3><p>Aun así, puede servirte para el WhatsApp de la noche y los fines de semana.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="rz-sec" aria-labelledby="dif-t">
+    <div class="rz-wrap rz-prosa">
+      <h2 id="dif-t">Si ya usas una agenda con IA</h2>
+      <p>Muchas agendas online ya añaden un asistente de mensajes. La diferencia de Recepzia está en tres cosas: <strong>la conversación</strong> (habla como tu negocio, no como un formulario), <strong>la lista de espera</strong> (cuando alguien cancela, ofrece el hueco a quien esperaba) y <strong>que lo montamos nosotros contigo</strong>, sin marketplace ni comisiones por cliente.</p>
+      <h2>¿Recepzia o RecepcIA?</h2>
+      <p>Se parecen en el nombre, pero son empresas distintas y sin relación. Recepzia es un producto de Solunet Studio, marca de Soluciones Internet S.L., con sede en Zaragoza. <a href="/quienes-somos">Quiénes somos</a>.</p>
+    </div>
+  </section>
+
+  <Prueba />
+
+  <section class="rz-sec" aria-labelledby="faq-t">
+    <div class="rz-wrap"><div class="rz-cabecera"><h2 id="faq-t">Preguntas</h2></div><Faq items={faq} /></div>
+  </section>
+</div>
+</Base>

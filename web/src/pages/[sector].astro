@@ -1,0 +1,114 @@
+---
+// Una página por sector, con textos propios de data/sectores.ts.
+// Sustituye a barberia.astro, clinica-dental.astro y fisioterapia.astro (mismas URL).
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import mostrador from '../assets/mostrador.png';
+import Ticket from '../components/rz/Ticket.astro';
+import BotonDemo from '../components/rz/BotonDemo.astro';
+import Prueba from '../components/rz/Prueba.astro';
+import Planes from '../components/rz/Planes.astro';
+import SectoresGrid from '../components/rz/SectoresGrid.astro';
+import Faq from '../components/rz/Faq.astro';
+import { faqJsonLd, migasJsonLd, paginaJsonLd } from '../lib/jsonld';
+import { SECTORES, type Sector } from '../data/sectores';
+import { plan, CONDICIONES } from '../data/sitio';
+
+export function getStaticPaths() {
+  return SECTORES.map((s) => ({ params: { sector: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Sector };
+const path = `/${s.slug}`;
+const p0 = plan(s.planes[0]);
+const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Sectores', path: '/sectores' }, { nombre: s.nombre, path }];
+const jsonld = [
+  paginaJsonLd({ path, nombre: s.title, descripcion: s.description, sobre: 'app' }),
+  migasJsonLd(migas),
+  faqJsonLd(s.faq),
+];
+---
+<Base title={s.title} description={s.description} path={path} jsonld={jsonld}>
+<div class="rz">
+
+  <section class="rz-hero" aria-labelledby="hero-t">
+    <div class="rz-wrap">
+      <nav class="rz-migas" aria-label="Migas de pan"><ol>{migas.map((m, i) => <li>{i < migas.length - 1 ? <a href={m.path}>{m.nombre}</a> : <span aria-current="page">{m.nombre}</span>}</li>)}</ol></nav>
+    </div>
+    <div class="rz-wrap rz-hero__grid">
+      <div class="rz-hero__texto">
+        <span class="rz-sello"><b>{s.nombre}</b> Recepcionista virtual con IA</span>
+        <h1 id="hero-t">{s.h1}</h1>
+        <p class="rz-lead">{s.entradilla}</p>
+        <div class="rz-btns">
+          <BotonDemo />
+          <a class="rz-btn rz-btn--borde" href="#precios">Ver precio</a>
+        </div>
+        <p class="rz-nota">{p0.precio} €/mes sin IVA · {p0.alta ? `Alta ${p0.alta} €` : 'Sin cuota de alta'} · Sin permanencia</p>
+      </div>
+      <div class="rz-hero__img">
+        <Picture src={mostrador} formats={['avif', 'webp']} widths={[560, 860, 1300]} sizes="(min-width: 900px) 60vw, 100vw" alt="Mostrador de recepción de cerámica con una campana dorada y un móvil encendido" loading="eager" fetchpriority="high" />
+        <Ticket mensajes={s.chat} negocio={`Tu ${s.nombre.toLowerCase()}`} clase="rz-hero__ticket" />
+      </div>
+    </div>
+  </section>
+
+  <section class="rz-sec" aria-labelledby="dolor-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Hecho para {s.menu.toLowerCase()}</span>
+        <h2 id="dolor-t">Lo que resuelve en tu día a día</h2>
+      </div>
+      <div class="rz-grid rz-grid--3">
+        {s.dolores.map((d) => <div class="rz-dolor rz-aparece"><h3>{d.t}</h3><p>{d.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  {s.salud && (
+    <section class="rz-sec rz-sec--crema2" aria-labelledby="salud-t">
+      <div class="rz-wrap">
+        <div class="rz-cabecera">
+          <span class="rz-eyebrow">Datos de salud</span>
+          <h2 id="salud-t">Los datos de tus pacientes, con las garantías que pide la ley</h2>
+          <p class="rz-lead">Que alguien pida cita en tu {s.nombre.toLowerCase()} ya es un dato de salud según el RGPD. Por eso, antes de activar la recepcionista firmamos contigo:</p>
+        </div>
+        <div class="rz-grid rz-grid--3">
+          <article class="rz-card"><h3>Contrato de encargado</h3><p>Con un anexo específico para datos de salud (artículo 9 del RGPD).</p></article>
+          <article class="rz-card"><h3>Evaluación de impacto</h3><p>Te la damos preparada para tu centro, como parte del alta.</p></article>
+          <article class="rz-card"><h3>Sin preguntas clínicas</h3><p>La recepcionista no pregunta síntomas ni motivos, y si el paciente los cuenta no los repite.</p></article>
+        </div>
+        <p style="margin-top:20px"><a href="/seguridad-y-rgpd">Cómo protegemos los datos</a></p>
+      </div>
+    </section>
+  )}
+
+  <Prueba mensaje={s.chat[0].txt} />
+
+  <section class="rz-sec rz-sec--crema2" id="precios" aria-labelledby="precio-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Precio para {s.menu.toLowerCase()}</span>
+        <h2 id="precio-t">{s.planes.length > 1 ? `Desde ${p0.precio} € al mes` : `${p0.precio} € al mes, todo incluido`}</h2>
+        {!s.salud && <p class="rz-lead">Sin cuota de alta y sin permanencia. Si traes tus citas de otro programa, la migración son {CONDICIONES.migracion} €.</p>}
+        {s.salud && <p class="rz-lead">El alta de {p0.alta} € cubre el anexo de datos de salud y la evaluación de impacto de tu centro. Sin permanencia.</p>}
+      </div>
+      <Planes ids={s.planes} />
+    </div>
+  </section>
+
+  <section class="rz-sec" aria-labelledby="faq-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera"><span class="rz-eyebrow">Dudas</span><h2 id="faq-t">Preguntas de {s.menu.toLowerCase()}</h2></div>
+      <Faq items={s.faq} />
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--crema2" aria-labelledby="otros-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera"><span class="rz-eyebrow">También para</span><h2 id="otros-t">Otros negocios con cita</h2></div>
+      <SectoresGrid excepto={s.slug} />
+    </div>
+  </section>
+
+</div>
+</Base>

@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Ticket from '../components/rz/Ticket.astro';
+import Prueba from '../components/rz/Prueba.astro';
+import BotonDemo from '../components/rz/BotonDemo.astro';
+import { migasJsonLd, paginaJsonLd } from '../lib/jsonld';
+import { SITE } from '../lib/seo';
+const title = 'Cómo funciona Recepzia · Recepcionista con IA en tu WhatsApp';
+const description = 'Del alta a la primera cita: qué necesitamos de tu negocio, cómo se conecta tu WhatsApp, qué hace la recepcionista y qué ves tú en el panel.';
+const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Cómo funciona', path: '/como-funciona' }];
+const pasos = [
+  { t: 'Nos cuentas tu negocio', d: 'Servicios, duración y precio de cada uno, horarios, profesionales y quién hace qué. Con una llamada o por escrito, como te sea más cómodo.' },
+  { t: 'Conectamos tu WhatsApp', d: 'Usamos WhatsApp Business oficial de Meta. Te guiamos paso a paso para conectar tu número.' },
+  { t: 'Probamos juntos', d: 'Antes de abrir al público, haces de cliente: pides cita, cambias, cancelas. Ajustamos lo que haga falta.' },
+  { t: 'Abres la recepción', d: 'Desde ese momento, la recepcionista atiende cada mensaje. Tú ves la agenda y las conversaciones en tu panel.' },
+];
+const howto = JSON.stringify({
+  '@type': 'HowTo',
+  '@id': `${SITE}/como-funciona#howto`,
+  name: 'Cómo poner en marcha Recepzia en tu negocio',
+  step: pasos.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: p.t, text: p.d })),
+});
+const cancelacion = [
+  { de: 'cliente' as const, txt: 'Hola, al final no puedo ir mañana a las 10.' },
+  { de: 'recepcion' as const, txt: 'Sin problema, la he cancelado. ¿Quieres que te busque otro día?' },
+];
+const espera = [
+  { de: 'recepcion' as const, txt: '¡Hola, Laura! Se ha quedado libre mañana a las 10:00. ¿Lo quieres?' },
+  { de: 'cliente' as const, txt: '¡Sí, porfa!' },
+  { de: 'recepcion' as const, txt: 'Hecho, es tuyo. Te esperamos mañana a las 10:00.' },
+];
+---
+<Base title={title} description={description} path="/como-funciona" jsonld={[paginaJsonLd({ path: '/como-funciona', nombre: title, descripcion: description, sobre: 'app' }), migasJsonLd(migas), howto]}>
+<div class="rz">
+  <section class="rz-sec">
+    <div class="rz-wrap">
+      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Cómo funciona</span></li></ol></nav>
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Cómo funciona</span>
+        <h1>De tu mostrador a tu WhatsApp, en cuatro pasos</h1>
+        <p class="rz-lead">No tienes que instalar nada ni aprender un programa nuevo. Lo montamos contigo.</p>
+      </div>
+      <ol class="rz-pasos" style="list-style:none;padding:0;margin:0">
+        {pasos.map((p) => <li class="rz-paso rz-aparece"><h2 style="font-size:1.25rem">{p.t}</h2><p>{p.d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="rz-sec rz-sec--crema2" aria-labelledby="hueco-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera">
+        <span class="rz-eyebrow">Lo que la hace distinta</span>
+        <h2 id="hueco-t">Un hueco cancelado no se queda vacío</h2>
+        <p class="rz-lead">Cuando alguien cancela, la recepcionista libera la cita y se la ofrece a quien estaba en tu lista de espera para ese servicio y ese profesional. Si no la quiere, pasa al siguiente.</p>
+      </div>
+      <div class="rz-grid rz-grid--2" style="align-items:start">
+        <Ticket mensajes={cancelacion} negocio="Cliente que cancela" hora="21:40" />
+        <Ticket mensajes={espera} negocio="Lista de espera" hora="21:41" />
+      </div>
+    </div>
+  </section>
+
+  <section class="rz-sec" aria-labelledby="hace-t">
+    <div class="rz-wrap">
+      <div class="rz-cabecera"><span class="rz-eyebrow">Qué hace y qué no</span><h2 id="hace-t">Las reglas de tu recepcionista</h2></div>
+      <div class="rz-grid rz-grid--2">
+        <article class="rz-card"><h3>Sí hace</h3><ul style="margin:0;padding-left:1.1em;color:var(--humo)"><li>Contestar dudas con la información de tu negocio</li><li>Dar, cambiar y cancelar citas en tu agenda</li><li>Ofrecer huecos libres a tu lista de espera</li><li>Enviar recordatorios de las citas</li><li>Decir siempre que es una IA</li></ul></article>
+        <article class="rz-card"><h3>No hace</h3><ul style="margin:0;padding-left:1.1em;color:var(--humo)"><li>Inventarse precios o servicios</li><li>Dar consejos médicos ni preguntar síntomas</li><li>Cobrar ni pedir datos bancarios</li><li>Retener a quien quiere hablar con una persona: con escribir PERSONA, pasa a tu equipo</li></ul></article>
+      </div>
+      <div class="rz-btns" style="margin-top:28px"><BotonDemo /></div>
+    </div>
+  </section>
+
+  <Prueba />
+</div>
+</Base>

@@ -5,12 +5,13 @@ import Footer from '../components/Footer.astro';
 import StickyCta from '../components/StickyCta.astro';
 import '../styles/legacy/barberia.css';
 import '../styles/marca.css';
+import '../styles/rz.css';
 import { buildGraph } from '../lib/seo';
 
 interface Props {
   title: string;
   description: string;
-  canonical: string;
+  canonical?: string;
   path: string;
   ogType?: string | null;
   ogTitle?: string;
@@ -20,13 +21,15 @@ interface Props {
   extraHead?: string;
   /** Añade SoftwareApplication al grafo (portada). */
   app?: boolean;
+  /** Imagen para redes (URL absoluta). */
+  ogImage?: string;
 }
 const {
-  title, description, canonical, path,
+  title, description, path, canonical = 'https://recepzia.com' + (path === '/' ? '/' : path),
   ogType = 'website', ogTitle = title, ogDescription = description,
   robots = null, jsonld = [], extraHead = '', app = false,
+  ogImage = 'https://recepzia.com/assets/brand/og.png',
 } = Astro.props;
-const ogImage = 'https://recepzia.com/assets/brand/og.png';
 const noindex = !!robots && robots.includes('noindex');
 const graph = buildGraph(jsonld, { app });
 ---
