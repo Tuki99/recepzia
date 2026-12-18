@@ -1,4 +1,5 @@
 import { requireRoleInTenant } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead } from "@/components/ui";
 import ChangePasswordForm from "@/components/settings/ChangePasswordForm";
 import SettingsForm from "@/components/settings/SettingsForm";
@@ -7,12 +8,13 @@ const TABS = ["negocio", "recepcionista", "preferencias", "telegram", "cuenta"] 
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tenant } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const { tab } = await searchParams;
   const initialTab = (TABS as readonly string[]).includes(tab ?? "") ? (tab as (typeof TABS)[number]) : "negocio";
 
   return (
     <div className="ruby-screen">
-      <PageHead eyebrow="Sistema" title="Ajustes" sub="Configura tu negocio y cómo trabaja Ruby" />
+      <PageHead eyebrow="Sistema" title="Ajustes" sub={`Configura tu negocio y cómo trabaja ${botName}`} />
       <SettingsForm
         initialTab={initialTab}
         initial={{

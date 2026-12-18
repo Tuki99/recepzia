@@ -21,7 +21,7 @@ export default function RecoverPage() {
         {sent ? (
           <>
             <p style={{ fontSize: 14, color: "var(--fg-1)", textAlign: "center" }}>
-              Si <strong>{email}</strong> tiene cuenta en Ruby, en un par de minutos recibirá un enlace para
+              Si <strong>{email}</strong> tiene cuenta en Recepzia, en un par de minutos recibirá un enlace para
               restablecer la contraseña. Vale 30 minutos y un solo uso. Revisa también el spam.
             </p>
             <p style={{ textAlign: "center", marginTop: 12 }}>

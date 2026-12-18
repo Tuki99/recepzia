@@ -1,10 +1,12 @@
 import { requireTenantContext } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead, StatTile, HBar, Icon } from "@/components/ui";
 import BarChart from "@/components/metrics/BarChart";
 import { eur, MONTHS_ABBR, type Role } from "@/lib/constants";
 
 export default async function MetricsPage() {
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const role = session.role as Role;
   // "Barberos ven ingresos" (Ajustes): con el toggle OFF, el rol barbero no ve
   // cifras de facturación (sí sus citas y su actividad).
@@ -98,7 +100,7 @@ export default async function MetricsPage() {
         <section className="ruby-card ruby-col-5 ruby-card-gold">
           <div className="ruby-card-head">
             <div>
-              <h2 className="ruby-card-title">Recuperado por Ruby</h2>
+              <h2 className="ruby-card-title">Recuperado por {botName}</h2>
               <p className="ruby-card-sub">Huecos rescatados de cancelaciones</p>
             </div>
           </div>
@@ -108,7 +110,7 @@ export default async function MetricsPage() {
           </div>
           <div className="ruby-foot-note">
             <Icon name="sparkle" size={14} />
-            <span>{seesMoney ? "Dinero que se habría perdido con una agenda normal: cada cancelación rellenada por Ruby es facturación rescatada." : "Citas que se habrían perdido: cuando alguien cancela, Ruby ofrece el hueco a quien espera."}</span>
+            <span>{seesMoney ? `Dinero que se habría perdido con una agenda normal: cada cancelación rellenada por ${botName} es facturación rescatada.` : `Citas que se habrían perdido: cuando alguien cancela, ${botName} ofrece el hueco a quien espera.`}</span>
           </div>
         </section>
       </div>

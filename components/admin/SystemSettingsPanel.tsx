@@ -128,7 +128,7 @@ export default function SystemSettingsPanel({ settings, cuenta }: { settings: Se
         <div className="ruby-card-head">
           <div>
             <h2 className="ruby-card-title">Correo del sistema (SMTP)</h2>
-            <p className="ruby-card-sub">Con qué buzón envía Ruby las recuperaciones, alertas y resúmenes. La contraseña se guarda cifrada. Activo en ≤30s.</p>
+            <p className="ruby-card-sub">Con qué buzón envía Recepzia las recuperaciones, alertas y resúmenes. La contraseña se guarda cifrada. Activo en ≤30s.</p>
           </div>
           <Icon name="mail" size={18} />
         </div>

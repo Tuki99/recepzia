@@ -1,4 +1,5 @@
 import { requireTenantContext } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { tenantPerms } from "@/lib/rbac";
 import { PageHead, EmptyState } from "@/components/ui";
 import { ScheduleEditor, ExceptionForm, RemoveExceptionButton } from "@/components/staff/StaffControls";
@@ -9,6 +10,7 @@ const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${St
 /** Mi horario (barbero): su semana y sus días libres. Editable si el dueño lo permite. */
 export default async function MiHorarioPage() {
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const role = session.role as Role;
   const perms = tenantPerms(tenant, role);
   const barberId = session.barberId;
@@ -38,7 +40,7 @@ export default async function MiHorarioPage() {
       <PageHead
         eyebrow="Lo tuyo"
         title="Mi horario"
-        sub={editable ? "Cambia tus horas y apunta tus días libres. Ruby no dará citas fuera de tu horario." : "Tu horario lo gestiona el dueño. Si necesitas un cambio, pídeselo."}
+        sub={editable ? `Cambia tus horas y apunta tus días libres. ${botName} no dará citas fuera de tu horario.` : "Tu horario lo gestiona el dueño. Si necesitas un cambio, pídeselo."}
       />
 
       <section className="ruby-card mh-week">

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { requireRoleInTenant } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead, Avatar, Icon, Badge, EmptyState } from "@/components/ui";
 import { AddWaitlistForm, RemoveWaitlistButton, PriorityButton } from "@/components/waitlist/WaitlistControls";
 import { fmtDateShort, fmtTime } from "@/lib/constants";
 
 export default async function WaitlistPage() {
-  const { db } = await requireRoleInTenant("owner");
+  const { db, tenant } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const [rows, services, barbers] = await Promise.all([
     db.waitlist.findMany({
       where: { status: { in: ["waiting", "offered"] } },
@@ -36,7 +38,7 @@ export default async function WaitlistPage() {
       <div className="ruby-card">
         {rows.length === 0 && (
           <EmptyState title="Nadie esperando ahora mismo">
-            Cuando Ruby no encuentre hueco para alguien, lo apuntará aquí y le ofrecerá el primer hueco que se libere. También puedes apuntar clientes a mano con «Apuntar cliente».
+            Cuando {botName} no encuentre hueco para alguien, lo apuntará aquí y le ofrecerá el primer hueco que se libere. También puedes apuntar clientes a mano con «Apuntar cliente».
           </EmptyState>
         )}
         {rows.map((r) => (

@@ -1,4 +1,5 @@
 import { requireRoleInTenant } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead, Icon } from "@/components/ui";
 import {
   NewBarberForm,
@@ -11,6 +12,7 @@ import { verticalOf } from "@/lib/vertical";
 
 export default async function StaffPage() {
   const { db, tenant } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const v = verticalOf(tenant);
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -70,7 +72,7 @@ export default async function StaffPage() {
           <div className={`hk-kpi ${withoutSchedule ? "is-gold" : ""}`} role="listitem">
             <span className="hk-kpi-l">Sin horario</span>
             <span className="hk-kpi-v ruby-num">{withoutSchedule}</span>
-            <span className="hk-kpi-d">{withoutSchedule ? "Ruby no puede darles citas" : "todos con horario"}</span>
+            <span className="hk-kpi-d">{withoutSchedule ? `${botName} no puede darles citas` : "todos con horario"}</span>
           </div>
           <div className="hk-kpi" role="listitem">
             <span className="hk-kpi-l">Libranzas próximas</span>

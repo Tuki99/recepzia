@@ -63,6 +63,7 @@ export default function DayView({
   columns,
   canCreate,
   seesMoney,
+  botName = "Ruby",
 }: {
   ymd: string;
   startMin: number;
@@ -72,6 +73,7 @@ export default function DayView({
   columns: DayColumn[];
   canCreate: boolean;
   seesMoney: boolean;
+  botName?: string;
 }) {
   const span = endMin - startMin;
   const hours: number[] = [];
@@ -123,7 +125,7 @@ export default function DayView({
                 if (offer) {
                   return (
                     <div key={`g-${a}`} className="ruby-day-free is-offer" style={{ top: top(a), height: height(a, b) }}>
-                      <span className="ruby-day-free-t">{hhmm(offer.startMin)} · Ruby lo ofrece a {offer.clientName.split(" ")[0]}</span>
+                      <span className="ruby-day-free-t">{hhmm(offer.startMin)} · {botName} lo ofrece a {offer.clientName.split(" ")[0]}</span>
                     </div>
                   );
                 }

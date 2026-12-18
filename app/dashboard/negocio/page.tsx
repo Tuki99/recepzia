@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireRoleInTenant } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead, Icon } from "@/components/ui";
 import { eur } from "@/lib/constants";
 import { operationalColor } from "@/lib/brand";
@@ -14,6 +15,7 @@ const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", 
  */
 export default async function NegocioPage() {
   const { db, tenant } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const lastStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -70,8 +72,8 @@ export default async function NegocioPage() {
     { href: "/dashboard/revenue", icon: "money", title: "Ingresos", text: `Facturación por mes, por ${v.staffSingular.toLowerCase()} y por servicio.` },
     { href: "/dashboard/services", icon: "scissors", title: "Servicios y precios", text: `${services.filter((s) => s.active).length} servicios activos.` },
     { href: "/dashboard/staff", icon: "team", title: v.staffPlural, text: `${barbers.length} en activo · horarios y accesos.` },
-    { href: "/dashboard/audit", icon: "clock", title: "Actividad", text: "Todo lo que ha pasado, hecho por Ruby o por el equipo." },
-    { href: "/dashboard/settings", icon: "cog", title: "Ajustes", text: "Datos del negocio, cómo trabaja Ruby, avisos y fidelidad." },
+    { href: "/dashboard/audit", icon: "clock", title: "Actividad", text: `Todo lo que ha pasado, hecho por ${botName} o por el equipo.` },
+    { href: "/dashboard/settings", icon: "cog", title: "Ajustes", text: `Datos del negocio, cómo trabaja ${botName}, avisos y fidelidad.` },
   ];
 
   const monthName = MONTHS[now.getMonth()];
@@ -90,7 +92,7 @@ export default async function NegocioPage() {
           </span>
         </div>
         <div className="hk-kpi is-gold" role="listitem">
-          <span className="hk-kpi-l">Recuperado por Ruby</span>
+          <span className="hk-kpi-l">Recuperado por {botName}</span>
           <span className="hk-kpi-v ruby-num">{eur(recovered._sum.priceCents ?? 0)} €</span>
           <span className="hk-kpi-d">{recovered._count} {recovered._count === 1 ? "hueco rescatado" : "huecos rescatados"}</span>
         </div>

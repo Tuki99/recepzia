@@ -1,12 +1,14 @@
 // Probar a Ruby: el simulador (habla como un cliente) y la conexión de WhatsApp.
 import { headers } from "next/headers";
 import { requireRoleInTenant } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead } from "@/components/ui";
 import Simulator from "@/components/whatsapp/Simulator";
 import WhatsAppConnect from "@/components/whatsapp/WhatsAppConnect";
 
 export default async function ProbarRubyPage() {
   const { session, tenant, db } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const canConnect = session.role === "owner" || session.role === "admin";
 
   // El simulador puede hablar como quien espera hueco: así se ve en vivo cómo
@@ -34,8 +36,8 @@ export default async function ProbarRubyPage() {
   return (
     <div className="ruby-screen">
       <PageHead
-        eyebrow="Ruby"
-        title="Probar a Ruby"
+        eyebrow={botName}
+        title={`Probar a ${botName}`}
         sub="Escríbele como si fueras un cliente: reserva, cambia o cancela. Las citas que cierre aparecen de verdad en tu agenda."
       />
       <div className="rb-try">

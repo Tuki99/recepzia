@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <Shell
-      shopName="Recepzia · Ruby"
+      shopName="Recepzia"
       user={{ name: session.name, email: session.email, role: session.role as Role }}
       nav={nav}
       mobileTabs={mobileTabs}

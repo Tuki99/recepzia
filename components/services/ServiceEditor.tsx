@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 // Precio y duración de un servicio, editables en la propia fila.
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -9,6 +10,7 @@ export default function ServiceEditor({ id, name, priceCents, durationMin }: { i
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
+  const botName = useBotName();
   const [price, setPrice] = useState((priceCents / 100).toString());
   const [mins, setMins] = useState(String(durationMin));
   const newCents = Math.round(parseFloat(price.replace(",", ".")) * 100);
@@ -26,7 +28,7 @@ export default function ServiceEditor({ id, name, priceCents, durationMin }: { i
         toast("No se pudo guardar", { kind: "error", desc: res.error });
         return;
       }
-      toast(`${name} actualizado`, { kind: "success", desc: "Ruby ya ofrece el precio y la duración nuevos." });
+      toast(`${name} actualizado`, { kind: "success", desc: `${botName} ya ofrece el precio y la duración nuevos.` });
       router.refresh();
     });
 

@@ -3,6 +3,7 @@
 // mes o la semana → vista Día de esa fecha.
 import Link from "next/link";
 import { requireTenantContext } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { Icon, EmptyState } from "@/components/ui";
 import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd, mondayOfYmd, monthGridYmd, hourInTz } from "@/lib/dates";
 import { WEEKDAYS_ABBR, WEEKDAYS, eur, type Role } from "@/lib/constants";
@@ -22,6 +23,7 @@ const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", 
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string; barber?: string }> }) {
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const role = session.role as Role;
   const isBarber = role === "barber";
   // Igual que en la vista Día: solo se limita a su agenda si no puede ver las de todos.
@@ -160,7 +162,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
         {bookings.length === 0 && (
           <EmptyState compact image={null} icon="calendar" title="Sin citas en este periodo">
-            Cuando Ruby agende por WhatsApp, las verás aquí por día y barbero.
+            Cuando {botName} agende por WhatsApp, las verás aquí por día y barbero.
           </EmptyState>
         )}
       </section>
@@ -171,6 +173,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 /** Vista Día: columnas por profesional con citas, huecos libres y ofertas de Ruby. */
 async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; todayYmd: string; href: (v: ViewKey, d: string) => string; barberSel?: string }) {
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const role = session.role as Role;
   const perms = tenantPerms(tenant, role);
   const isBarber = role === "barber";
@@ -277,7 +280,7 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
         <div className="ag-row">
           <div>
             <h1 className="ruby-page-title ag-title">{title.charAt(0).toUpperCase() + title.slice(1)}</h1>
-            <p className="ag-sub">{total === 0 ? (closed ? "Cerrado" : "Sin citas este día") : `${total} ${total === 1 ? "cita" : "citas"}${recovered ? ` · ${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por Ruby` : ""}`}</p>
+            <p className="ag-sub">{total === 0 ? (closed ? "Cerrado" : "Sin citas este día") : `${total} ${total === 1 ? "cita" : "citas"}${recovered ? ` · ${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por ${botName}` : ""}`}</p>
           </div>
           <div className="ag-nav">
             <div className="ag-seg" role="group" aria-label="Vista">
@@ -324,7 +327,7 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
               <div className="hk-kpi" role="listitem">
                 <span className="hk-kpi-l">Previsto</span>
                 <span className="hk-kpi-v ruby-num">{eur(plannedCents)} €</span>
-                <span className="hk-kpi-d">{recovered ? `${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por Ruby` : "según los servicios"}</span>
+                <span className="hk-kpi-d">{recovered ? `${recovered} ${recovered === 1 ? "recuperada" : "recuperadas"} por ${botName}` : "según los servicios"}</span>
               </div>
             )}
           </div>
@@ -353,12 +356,12 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
             <span className="ag-closed-s">Nadie trabaja este día. Elige otro en la tira de arriba.</span>
           </div>
         ) : (
-          <DayView ymd={anchor} startMin={startMin} endMin={endMin} nowMin={nowMin} columns={shown} canCreate={perms.canCreateBookings} seesMoney={seesMoney} />
+          <DayView ymd={anchor} startMin={startMin} endMin={endMin} nowMin={nowMin} columns={shown} canCreate={perms.canCreateBookings} seesMoney={seesMoney} botName={botName} />
         )}
         <div className="ruby-day-legend">
           <span><i className="is-confirmed" /> Confirmada</span>
           <span><i className="is-pending" /> Sin confirmar</span>
-          <span><i className="is-recovered" /> Recuperada por Ruby</span>
+          <span><i className="is-recovered" /> Recuperada por {botName}</span>
           <span><i className="is-free" /> Libre: toca para dar cita</span>
           <span><i className="is-off" /> Fuera de horario</span>
         </div>

@@ -58,7 +58,7 @@ export default async function AuditPage() {
           })}
           {logs.length === 0 && (
             <EmptyState compact image={null} icon="clock" title="Sin actividad todavía">
-              Aquí quedará registrado todo lo que hagan Ruby, el equipo y el asistente.
+              Aquí quedará registrado todo lo que hagan {botName}, el equipo y el asistente.
             </EmptyState>
           )}
         </div>

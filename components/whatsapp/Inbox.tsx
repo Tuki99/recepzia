@@ -4,13 +4,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRoleInTenant } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { Avatar, Badge, Icon, EmptyState } from "@/components/ui";
 import ThreadComposer from "@/components/whatsapp/ThreadComposer";
 import { renderRichText } from "@/lib/richtext";
 import { fmtTime } from "@/lib/constants";
 import { ymdInTz, dayBoundsTz } from "@/lib/dates";
 
-const KIND_LABEL: Record<string, string> = { manual: "Tú", system: "Ruby · aviso", ai: "Ruby" };
+const KIND_LABEL: Record<string, string> = { manual: "Tú", system: "{bot} · aviso", ai: "{bot}" };
 const FILTERS = [
   { key: "", label: "Todas" },
   { key: "unread", label: "Sin leer" },
@@ -19,6 +20,7 @@ const FILTERS = [
 
 export default async function Inbox({ selectedId, filter = "" }: { selectedId: string | null; filter?: string }) {
   const { db, tenant } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const tz = tenant.timezone;
   const today = dayBoundsTz(ymdInTz(new Date(), tz), tz);
   const f = filter === "unread" || filter === "manual" ? filter : "";
@@ -60,7 +62,7 @@ export default async function Inbox({ selectedId, filter = "" }: { selectedId: s
       <aside className="rb-list" aria-label="Conversaciones">
         <div className="rb-stats">
           <span><b className="ruby-num">{chatsToday}</b> chats hoy</span>
-          <span><b className="ruby-num">{bookedToday}</b> {bookedToday === 1 ? "cita cerrada" : "citas cerradas"} por Ruby hoy</span>
+          <span><b className="ruby-num">{bookedToday}</b> {bookedToday === 1 ? "cita cerrada" : "citas cerradas"} por {botName} hoy</span>
         </div>
         <nav className="rb-filters" aria-label="Filtrar conversaciones">
           {FILTERS.map((x) => (
@@ -94,7 +96,7 @@ export default async function Inbox({ selectedId, filter = "" }: { selectedId: s
                   </span>
                   <span className="rb-item-prev">
                     {c.botPaused && <span className="rb-tag">Tú</span>}
-                    {last ? (last.direction === "out" ? "Ruby: " : "") + last.body.replace(/[*_]/g, "") : "Sin mensajes"}
+                    {last ? (last.direction === "out" ? `${botName}: ` : "") + last.body.replace(/[*_]/g, "") : "Sin mensajes"}
                   </span>
                 </span>
                 {c.unread > 0 && <span className="rb-item-n">{c.unread}</span>}
@@ -103,7 +105,7 @@ export default async function Inbox({ selectedId, filter = "" }: { selectedId: s
           })}
           {list.length === 0 && (
             <EmptyState compact image={null} icon="whatsapp" title={f ? "Nada por aquí" : "Aún no hay conversaciones"}>
-              {f ? "No hay chats con este filtro." : "Cuando un cliente escriba a tu WhatsApp aparecerá aquí. Puedes probar a Ruby en «Probar a Ruby»."}
+              {f ? "No hay chats con este filtro." : `Cuando un cliente escriba a tu WhatsApp aparecerá aquí. Puedes probar a ${botName} en «Probar a ${botName}».`}
             </EmptyState>
           )}
         </div>
@@ -131,7 +133,7 @@ export default async function Inbox({ selectedId, filter = "" }: { selectedId: s
               </div>
               <span className="rb-thread-badges">
                 {conv.client?.blocked && <Badge color="danger" icon="x" size="sm">Bloqueado</Badge>}
-                {conv.botPaused ? <Badge color="warning" icon="pause" size="sm">Atiendes tú</Badge> : <Badge color="success" size="sm">Ruby atiende</Badge>}
+                {conv.botPaused ? <Badge color="warning" icon="pause" size="sm">Atiendes tú</Badge> : <Badge color="success" size="sm">{botName} atiende</Badge>}
               </span>
             </header>
 
@@ -143,7 +145,7 @@ export default async function Inbox({ selectedId, filter = "" }: { selectedId: s
                   <div key={m.id} className={`ruby-bubble-row${mine ? " is-mine" : ""}`}>
                     <div className={`ruby-bubble${mine ? " is-mine" : ""} ${m.kind === "manual" ? "is-manual" : ""}`}>
                       <div>{renderRichText(m.body)}</div>
-                      <div className="ruby-bubble-meta">{mine ? `${KIND_LABEL[m.kind] || "Ruby"} · ` : ""}{fmt.format(m.createdAt)}</div>
+                      <div className="ruby-bubble-meta">{mine ? `${(KIND_LABEL[m.kind] || "{bot}").replace("{bot}", botName)} · ` : ""}{fmt.format(m.createdAt)}</div>
                     </div>
                   </div>
                 );

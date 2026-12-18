@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ const TOOL_LABEL: Record<string, string> = {
   create_service: "propuesta: servicio", update_service: "propuesta: servicio", set_barber_schedule: "propuesta: horario",
   add_schedule_exception: "propuesta: día libre", remove_schedule_exception: "propuesta: día libre",
   update_loyalty_settings: "propuesta: fidelidad", add_to_waitlist: "propuesta: lista de espera",
-  remove_from_waitlist: "propuesta: lista de espera", set_booking_status: "propuesta: estado de cita", pause_bot: "propuesta: pausar a Ruby",
+  remove_from_waitlist: "propuesta: lista de espera", set_booking_status: "propuesta: estado de cita", pause_bot: "propuesta: pausar al asistente",
 };
 
 export default function AssistantChat({
@@ -56,6 +57,7 @@ export default function AssistantChat({
   allowProviderSelection: boolean;
 }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  const botName = useBotName();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [provider, setProvider] = useState<Provider>(defaultProvider);
@@ -71,7 +73,7 @@ export default function AssistantChat({
   /** El usuario confirma: el servidor verifica la firma y ejecuta exactamente eso. */
   async function confirmProposal(mi: number, pi: number, p: Proposal) {
     if (new Date(p.expiresAt).getTime() < Date.now()) {
-      setProposal(mi, pi, { state: "failed", message: "Ha caducado. Pídeselo de nuevo a Ruby." });
+      setProposal(mi, pi, { state: "failed", message: `Ha caducado. Pídeselo de nuevo a ${botName}.` });
       return;
     }
     setProposal(mi, pi, { state: "running" });

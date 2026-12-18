@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 // Composer del chat manual: la vía de respuesta humana cuando el bot está
 // pausado (el número vive en la Cloud API, la app normal de WhatsApp no sirve).
 import { useState, useTransition } from "react";
@@ -9,6 +10,7 @@ import { useToast } from "@/components/ui/feedback";
 
 export default function ThreadComposer({ conversationId, botPaused }: { conversationId: string; botPaused: boolean }) {
   const [text, setText] = useState("");
+  const botName = useBotName();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -57,7 +59,7 @@ export default function ThreadComposer({ conversationId, botPaused }: { conversa
       </div>
       <div className="ruby-composer-foot">
         <span className="ruby-composer-hint">
-          {botPaused ? "🤚 Bot en pausa: el cliente habla contigo" : "🤖 Ruby responde automáticamente en este chat"}
+          {botPaused ? "🤚 Bot en pausa: el cliente habla contigo" : `🤖 ${botName} responde automáticamente en este chat`}
         </span>
         <button className="ruby-btn ruby-btn-ghost ruby-btn-sm" onClick={togglePause} disabled={pending}>
           {botPaused ? "▶ Reactivar bot" : "⏸ Pausar bot y atender yo"}

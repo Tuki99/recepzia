@@ -40,7 +40,7 @@ const TITLES: Record<string, string> = {
   add_to_waitlist: "Apuntar en la lista de espera",
   remove_from_waitlist: "Quitar de la lista de espera",
   set_booking_status: "Cambiar estado de una cita",
-  pause_bot: "Pausar o reanudar a Ruby en un chat",
+  pause_bot: "Pausar o reanudar al asistente en un chat",
   send_whatsapp: "Enviar WhatsApp",
 };
 
@@ -217,7 +217,7 @@ export type ExecuteResult =
  */
 export async function executeProposal(token: string, who: { tenantId: string; userId: string }, ctx: ToolCtx): Promise<ExecuteResult> {
   const claims = await verifyActionProposal(token);
-  if (!claims) return { ok: false, error: "La propuesta ha caducado o no es válida. Pídeselo de nuevo a Ruby." };
+  if (!claims) return { ok: false, error: "La propuesta ha caducado o no es válida. Pídemelo de nuevo." };
   if (claims.t !== who.tenantId || claims.u !== who.userId) return { ok: false, error: "Esta propuesta es de otra sesión." };
   if (EXCLUDED_ACTIONS.has(claims.tool)) return { ok: false, error: "Esta acción no está disponible desde el chat." };
   const tool = getTools({ allowActions: true }).find((t) => t.name === claims.tool && t.mutates);
@@ -228,7 +228,7 @@ export async function executeProposal(token: string, who: { tenantId: string; us
   // Lo que se va a tocar tiene que ser lo mismo que vio el usuario en la tarjeta.
   const now = await resolveRefs(ctx.db, claims.tool, args);
   if ("error" in now || now.fingerprint !== String(signedFp ?? "")) {
-    return { ok: false, error: "Los datos han cambiado desde la propuesta (o ya no está claro a quién afecta). Pídeselo de nuevo a Ruby." };
+    return { ok: false, error: "Los datos han cambiado desde la propuesta (o ya no está claro a quién afecta). Pídemelo de nuevo." };
   }
 
   // Un solo uso: el id del registro de auditoría es el nonce; un segundo clic
@@ -242,7 +242,7 @@ export async function executeProposal(token: string, who: { tenantId: string; us
         action: "ai.action.confirmed",
         entity: "assistant",
         entityId: claims.tool,
-        summary: `Ruby (confirmado por ${ctx.actor}) · ${title}`.slice(0, 180),
+        summary: `Asistente (confirmado por ${ctx.actor}) · ${title}`.slice(0, 180),
         meta: JSON.stringify({ args }),
       },
     });

@@ -57,7 +57,7 @@ export default async function AdminPage() {
         <StatTile label="Cuentas de pago" value={active} icon="server" accent="ruby" deltaLabel={`${inTrial} en prueba${churned.length ? ` · ${churned.length} de baja` : ""}`} />
         <StatTile label="MRR" value={`€${eur(mrr)}`} icon="money" accent="gold" deltaLabel="recurrente / mes" />
         <StatTile label="Citas (30 días)" value={bookings30} icon="calendar" accent="violet" />
-        <StatTile label="Recuperado por Ruby" value={`€${Math.round(recoveredEur30 / 100)}`} icon="sparkle" accent="success" deltaLabel={`${recovered30} huecos en 30 días`} />
+        <StatTile label="Recuperado por los asistentes" value={`€${Math.round(recoveredEur30 / 100)}`} icon="sparkle" accent="success" deltaLabel={`${recovered30} huecos en 30 días`} />
       </div>
 
       <div className="ruby-fleet-grid">{live.map(renderTenant)}</div>

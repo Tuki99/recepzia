@@ -4,6 +4,7 @@
 import "server-only";
 import type { TenantDb } from "./tenant-db";
 import { parseTemplates } from "./tenant";
+import { botNameOf } from "./receptionist";
 
 export interface OnboardingStep {
   key: string;
@@ -18,7 +19,7 @@ export interface OnboardingStep {
 
 export async function onboardingSteps(
   db: TenantDb,
-  tenant: { phone: string; address: string; waConnected: boolean; reviewEnabled: boolean; reviewUrl: string; templates: string; botSchedule: string },
+  tenant: { phone: string; address: string; waConnected: boolean; reviewEnabled: boolean; reviewUrl: string; templates: string; botSchedule: string; botName?: string; vertical?: string },
   staffLabel = "barberos"
 ): Promise<OnboardingStep[]> {
   const [services, barbers, withSchedule, withServices] = await Promise.all([
@@ -28,11 +29,12 @@ export async function onboardingSteps(
     db.barber.count({ where: { active: true, services: { some: {} } } }),
   ]);
   const tpl = parseTemplates(tenant.templates || "{}");
+  const bot = botNameOf(tenant);
   return [
     {
       key: "business",
       title: "Datos del negocio",
-      detail: "Teléfono y dirección: Ruby los da a quien pregunta dónde estáis.",
+      detail: `Teléfono y dirección: ${bot} los da a quien pregunta dónde estáis.`,
       done: !!tenant.phone.trim() && !!tenant.address.trim(),
       href: "/dashboard/settings?tab=negocio",
       cta: "Completar",
@@ -40,7 +42,7 @@ export async function onboardingSteps(
     {
       key: "services",
       title: "Servicios y precios",
-      detail: services ? `${services} servicios activos.` : "Sin servicios, Ruby no puede dar citas.",
+      detail: services ? `${services} servicios activos.` : `Sin servicios, ${bot} no puede dar citas.`,
       done: services > 0,
       href: "/dashboard/services",
       cta: "Añadir servicios",
@@ -52,7 +54,7 @@ export async function onboardingSteps(
         barbers === 0
           ? `Da de alta a tus ${staffLabel}.`
           : withSchedule < barbers
-            ? `${barbers - withSchedule} sin horario: Ruby no les dará citas.`
+            ? `${barbers - withSchedule} sin horario: ${bot} no les dará citas.`
             : withServices < barbers
               ? `${barbers - withServices} sin servicios asignados.`
               : `${barbers} con horario y servicios.`,
@@ -63,7 +65,7 @@ export async function onboardingSteps(
     {
       key: "whatsapp",
       title: "WhatsApp conectado",
-      detail: tenant.waConnected ? "Ruby atiende tu número." : "Lo conectamos nosotros contigo; te avisamos cuando esté.",
+      detail: tenant.waConnected ? `${bot} atiende tu número.` : "Lo conectamos nosotros contigo; te avisamos cuando esté.",
       done: tenant.waConnected,
       byRecepzia: true,
     },
@@ -77,7 +79,7 @@ export async function onboardingSteps(
     {
       key: "reviews",
       title: "Reseñas en Google",
-      detail: tenant.reviewEnabled && tenant.reviewUrl ? "Ruby pide reseña tras cada visita." : "Opcional: pega el enlace de tu ficha de Google y Ruby pedirá reseñas.",
+      detail: tenant.reviewEnabled && tenant.reviewUrl ? `${bot} pide reseña tras cada visita.` : `Opcional: pega el enlace de tu ficha de Google y ${bot} pedirá reseñas.`,
       done: tenant.reviewEnabled && !!tenant.reviewUrl,
       href: "/dashboard/settings?tab=preferencias",
       cta: "Activar",

@@ -12,7 +12,7 @@ const DAY_LABELS = ["L", "M", "X", "J", "V", "S", "D"]; // índice UI → weekda
 const UI_TO_WEEKDAY = [1, 2, 3, 4, 5, 6, 0];
 const hm2min = (s: string) => { const [h, m] = s.split(":").map(Number); return h * 60 + (m || 0); };
 
-import { VERTICALS } from "@/lib/vertical";
+import { VERTICALS, hostForVertical, assistantNameFor } from "@/lib/vertical";
 
 const DEFAULT_SERVICES: Svc[] = [
   { name: "Corte", durationMin: 30, priceEur: 15 },
@@ -64,17 +64,17 @@ export default function NewTenantWizard() {
       <section className="ruby-card" style={{ maxWidth: 620 }}>
         <div className="ruby-card-head">
           <div>
-            <h2 className="ruby-card-title">🎉 {biz.name} ya está en Ruby</h2>
+            <h2 className="ruby-card-title">🎉 {biz.name} ya está en Recepzia, con {assistantNameFor(vertical)}</h2>
             <p className="ruby-card-sub">Entrega estas credenciales al dueño — la contraseña NO se volverá a mostrar</p>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "8px 0 16px" }}>
-          <div className="ruby-field"><label>Panel</label><code style={{ fontSize: 14 }}>ruby.recepzia.com</code></div>
+          <div className="ruby-field"><label>Panel</label><code style={{ fontSize: 14 }}>{hostForVertical(vertical)}</code></div>
           <div className="ruby-field"><label>Email</label><code style={{ fontSize: 14 }}>{done.email}</code></div>
           <div className="ruby-field"><label>Contraseña (guárdala AHORA)</label><code style={{ fontSize: 16, letterSpacing: 1 }}>{done.password}</code></div>
           <button
             className="ruby-btn ruby-btn-ghost"
-            onClick={() => { navigator.clipboard.writeText(`Panel: ruby.recepzia.com\nEmail: ${done.email}\nContraseña: ${done.password}`); setCopied(true); }}
+            onClick={() => { navigator.clipboard.writeText(`Panel: ${hostForVertical(vertical)}\nEmail: ${done.email}\nContraseña: ${done.password}`); setCopied(true); }}
           >
             <Icon name="check" size={15} /> {copied ? "Copiado ✓" : "Copiar credenciales"}
           </button>

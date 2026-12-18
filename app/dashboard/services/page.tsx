@@ -1,8 +1,10 @@
 import { requireRoleInTenant } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead, Avatar, EmptyState } from "@/components/ui";
 import { ToggleServiceButton, NewServiceForm } from "@/components/services/ServiceControls";
 import ServiceEditor from "@/components/services/ServiceEditor";
 import { eur } from "@/lib/constants";
+import { verticalOf } from "@/lib/vertical";
 import { operationalColor } from "@/lib/brand";
 
 /**
@@ -10,7 +12,8 @@ import { operationalColor } from "@/lib/brand";
  * duración editables en el sitio, lo que ha rendido este mes y quién lo hace.
  */
 export default async function ServicesPage() {
-  const { db } = await requireRoleInTenant("owner");
+  const { db, tenant } = await requireRoleInTenant("owner");
+  const botName = botNameOf(tenant);
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const [services, monthRows] = await Promise.all([
@@ -39,7 +42,7 @@ export default async function ServicesPage() {
       <PageHead
         eyebrow="Gestión"
         title="Servicios"
-        sub="Lo que ofreces y lo que Ruby puede reservar. Cambia el precio o la duración y pulsa Guardar."
+        sub={`Lo que ofreces y lo que ${botName} puede reservar. Cambia el precio o la duración y pulsa Guardar.`}
         actions={<NewServiceForm />}
       />
 
@@ -66,7 +69,7 @@ export default async function ServicesPage() {
       {services.length === 0 ? (
         <div className="ruby-card">
           <EmptyState image={null} icon="scissors" title="Aún no hay servicios">
-            Crea el primero (corte, barba, tinte…) para que Ruby pueda ofrecerlo y agendar por WhatsApp.
+            Crea el primero {verticalOf(tenant).serviceExamples} para que {botName} pueda ofrecerlo y agendar por WhatsApp.
           </EmptyState>
         </div>
       ) : (
@@ -86,7 +89,7 @@ export default async function ServicesPage() {
                   <i style={{ background: operationalColor(s.color) }} />
                   <span>
                     <b>{s.name}</b>
-                    <small>{s.category}{s.active ? "" : " · desactivado: Ruby no lo ofrece"}</small>
+                    <small>{s.category}{s.active ? "" : ` · desactivado: ${botName} no lo ofrece`}</small>
                   </span>
                 </span>
                 <ServiceEditor id={s.id} name={s.name} priceCents={s.priceCents} durationMin={s.durationMin} />

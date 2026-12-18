@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTenantContext } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { Avatar, Badge, Icon, EmptyState } from "@/components/ui";
 import ClientEditForm from "@/components/clients/ClientEditForm";
 import { loyaltyConfig, stamps, nextVisitIsReward } from "@/lib/loyalty";
@@ -12,6 +13,7 @@ import { operationalColor } from "@/lib/brand";
 
 export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const role = session.role as Role;
   const isOwner = role === "owner" || role === "admin";
   const perms = tenantPerms(tenant, role);
@@ -158,7 +160,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
             </>
           )}
           {conv && (
-            <Link href={`/dashboard/whatsapp/${conv.id}`} className="ruby-btn ruby-btn-secondary"><Icon name="chat" size={18} /> Chat con Ruby</Link>
+            <Link href={`/dashboard/whatsapp/${conv.id}`} className="ruby-btn ruby-btn-secondary"><Icon name="chat" size={18} /> Chat con {botName}</Link>
           )}
         </div>
 
@@ -202,7 +204,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
         </div>
 
         {rewardNext && (
-          <p className="cf-reward">Su <strong>próxima visita completa la tarjeta</strong>{loyalty.reward ? <>: <strong>{loyalty.reward}</strong></> : ""}. Ruby se lo recordará por WhatsApp.</p>
+          <p className="cf-reward">Su <strong>próxima visita completa la tarjeta</strong>{loyalty.reward ? <>: <strong>{loyalty.reward}</strong></> : ""}. {botName} se lo recordará por WhatsApp.</p>
         )}
       </section>
 
@@ -228,7 +230,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
             <div className="ruby-card-head">
               <div>
                 <h2 className="ruby-card-title">Datos y notas</h2>
-                <p className="ruby-card-sub">Lo que solo ves tú y lo que Ruby recuerda de este cliente</p>
+                <p className="ruby-card-sub">Lo que solo ves tú y lo que {botName} recuerda de este cliente</p>
               </div>
             </div>
             <ClientEditForm

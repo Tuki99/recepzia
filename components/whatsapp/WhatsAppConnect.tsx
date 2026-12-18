@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ export default function WhatsAppConnect({ initial, webhookUrl, technical }: { in
 }
 
 function WhatsAppStatus({ connected, phone }: { connected: boolean; phone: string }) {
+  const botName = useBotName();
   return (
     <section className="ruby-card">
       <div className="ruby-card-head" style={{ marginBottom: connected ? 0 : undefined }}>
@@ -42,7 +44,7 @@ function WhatsAppStatus({ connected, phone }: { connected: boolean; phone: strin
           </div>
           <div>
             <h2 className="ruby-card-title">WhatsApp de tu negocio</h2>
-            <p className="ruby-card-sub">{connected ? `Conectado · ${phone || "tu número"} · Ruby está atendiendo` : "Aún sin conectar — Ruby todavía no recibe mensajes reales"}</p>
+            <p className="ruby-card-sub">{connected ? `Conectado · ${phone || "tu número"} · ${botName} está atendiendo` : `Aún sin conectar — ${botName} todavía no recibe mensajes reales`}</p>
           </div>
         </div>
         <span className={`ruby-badge ${connected ? "ruby-badge-success" : "ruby-badge-muted"} ruby-badge-sm`}>{connected ? "Conectado" : "Pendiente"}</span>
@@ -58,6 +60,7 @@ function WhatsAppStatus({ connected, phone }: { connected: boolean; phone: strin
 }
 
 function WhatsAppConnectAdmin({ initial, webhookUrl }: { initial: Initial; webhookUrl: string }) {
+  const botName = useBotName();
   const router = useRouter();
   const [open, setOpen] = useState(!initial.waConnected);
   const [pending, start] = useTransition();
@@ -91,7 +94,7 @@ function WhatsAppConnectAdmin({ initial, webhookUrl }: { initial: Initial; webho
           </div>
           <div>
             <h2 className="ruby-card-title">Conectar WhatsApp</h2>
-            <p className="ruby-card-sub">{connected ? `Conectado · ${initial.waDisplayPhone || "número"}` : "Sin conectar — Ruby aún no recibe mensajes reales"}</p>
+            <p className="ruby-card-sub">{connected ? `Conectado · ${initial.waDisplayPhone || "número"}` : `Sin conectar — ${botName} aún no recibe mensajes reales`}</p>
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

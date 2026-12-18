@@ -131,6 +131,13 @@ describe("textos del bot según el sector", () => {
     expect(greetingFor(t, null)).toContain("quiero un corte el viernes");
   });
 
+  it("el informe semanal habla del asistente del negocio", async () => {
+    const { formatWeekly } = await import("@/lib/weekly");
+    const s = { from: "2026-12-14", to: "2026-12-20", chats: 3, rubyBookings: 2, recovered: 0, recoveredCents: 0, completed: 2, revenueCents: 8000, prevRevenueCents: 0, noShows: 0, newClients: 0, nextWeekBookings: 4 };
+    expect(formatWeekly("Clínica Sonrisa", s, "Dana")).toContain("Dana atendió 3 conversaciones");
+    expect(formatWeekly("Klasse", s)).toContain("Ruby atendió 3 conversaciones");
+  });
+
   it("el tono usa el emoji del sector", () => {
     expect(toneInstruction("cercano")).toContain("💈");
     expect(toneInstruction("cercano", "🦷")).toContain("🦷");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTenantContext } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { tenantPerms } from "@/lib/rbac";
 import { loyaltyConfig, stamps } from "@/lib/loyalty";
 import { Badge, Icon } from "@/components/ui";
@@ -11,7 +12,7 @@ import BookingActions from "@/components/bookings/BookingActions";
 import RescheduleForm from "@/components/bookings/RescheduleForm";
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const SOURCE: Record<string, string> = { whatsapp: "Reservada por Ruby (WhatsApp)", dashboard: "Creada desde el panel", walkin: "Sin cita (entró al local)" };
+const SOURCE: Record<string, string> = { whatsapp: "Reservada por {bot} (WhatsApp)", dashboard: "Creada desde el panel", walkin: "Sin cita (entró al local)" };
 
 function maskPhone(p: string) {
   return p.length > 4 ? `${p.slice(0, 3)} ··· ${p.slice(-3)}` : "···";
@@ -25,6 +26,7 @@ function maskPhone(p: string) {
 export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const role = session.role as Role;
   const perms = tenantPerms(tenant, role);
   const isBarber = role === "barber";
@@ -88,7 +90,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <section className="bk-card bk-appt" style={{ ["--c" as string]: operationalColor(b.barber.color) } as React.CSSProperties}>
             <div className="bk-top">
               <span className="bk-when">{when.charAt(0).toUpperCase() + when.slice(1)}</span>
-              {b.fromWaitlist ? <Badge color="gold">Recuperada por Ruby</Badge> : <Badge status={b.status as BookingStatus} />}
+              {b.fromWaitlist ? <Badge color="gold">Recuperada por {botName}</Badge> : <Badge status={b.status as BookingStatus} />}
             </div>
             <div className="bk-time ruby-num">{fmtTime(b.startAt)}<span>–{fmtTime(b.endAt)}</span></div>
             <h1 className="bk-name">{b.client.name}{b.client.vip ? " ★" : ""}</h1>
@@ -96,7 +98,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
               <span><Icon name="scissors" size={15} /> {b.service.name} · {b.service.durationMin} min</span>
               <span><i className="bk-dot" /> {b.barber.name}</span>
               {seesMoney && <span><Icon name="money" size={15} /> {eur(b.priceCents)} €</span>}
-              <span><Icon name={b.source === "whatsapp" ? "whatsapp" : "calendar"} size={15} /> {SOURCE[b.source] ?? "Creada desde el panel"} · {fmtShort(b.createdAt)}</span>
+              <span><Icon name={b.source === "whatsapp" ? "whatsapp" : "calendar"} size={15} /> {(SOURCE[b.source] ?? "Creada desde el panel").replace("{bot}", botName)} · {fmtShort(b.createdAt)}</span>
             </div>
             {b.notes && <div className="bk-notes"><p><strong>Nota de la cita:</strong> {b.notes}</p></div>}
           </section>
@@ -147,14 +149,14 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           {conv && conv.messages.length > 0 && (
             <section className="bk-card bk-chat">
               <div className="hk-card-head">
-                <h2 className="hk-h2">Lo último con Ruby</h2>
+                <h2 className="hk-h2">Lo último con {botName}</h2>
                 <Link href={`/dashboard/whatsapp/${conv.id}`} className="hk-link">Abrir chat <Icon name="chevronR" size={14} /></Link>
               </div>
               <div className="bk-chat-msgs">
                 {[...conv.messages].reverse().map((m) => (
                   <div key={m.id} className={`bk-msg ${m.direction === "out" ? "is-out" : ""}`}>
                     <span>{m.body.replace(/[*_]/g, "").slice(0, 160)}{m.body.length > 160 ? "…" : ""}</span>
-                    <small>{m.direction === "out" ? (m.kind === "manual" ? "Tú" : "Ruby") : b.client.name.split(" ")[0]} · {fmtShort(m.createdAt)} {fmtTime(m.createdAt)}</small>
+                    <small>{m.direction === "out" ? (m.kind === "manual" ? "Tú" : botName) : b.client.name.split(" ")[0]} · {fmtShort(m.createdAt)} {fmtTime(m.createdAt)}</small>
                   </div>
                 ))}
               </div>

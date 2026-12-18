@@ -32,8 +32,8 @@ export function trialBanner(t: { status: string; trialEndsAt: Date | null }, now
   if (t.status !== "trial" || !t.trialEndsAt) return null;
   const left = trialDaysLeft(t.trialEndsAt, now);
   const date = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" }).format(t.trialEndsAt);
-  if (left < 0) return { tone: "over", text: `Tu periodo de prueba terminó el ${date}. Escríbenos para seguir con Ruby.` };
-  if (left === 0) return { tone: "warn", text: "Tu periodo de prueba termina hoy. Escríbenos para seguir con Ruby." };
+  if (left < 0) return { tone: "over", text: `Tu periodo de prueba terminó el ${date}. Escríbenos para seguir con Recepzia.` };
+  if (left === 0) return { tone: "warn", text: "Tu periodo de prueba termina hoy. Escríbenos para seguir con Recepzia." };
   if (left <= 7) return { tone: left <= 3 ? "warn" : "info", text: `Te ${left === 1 ? "queda 1 día" : `quedan ${left} días`} de prueba (hasta el ${date}).` };
   return null;
 }

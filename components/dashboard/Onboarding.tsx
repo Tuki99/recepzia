@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui";
 import type { OnboardingStep } from "@/lib/onboarding";
 
 /** Tarjeta «Primeros pasos» de Hoy. Desaparece cuando todo lo del dueño está hecho. */
-export default function Onboarding({ steps }: { steps: OnboardingStep[] }) {
+export default function Onboarding({ steps, botName = "Ruby" }: { steps: OnboardingStep[]; botName?: string }) {
   const ownerPending = steps.filter((s) => !s.done && !s.byRecepzia);
   if (ownerPending.length === 0) return null;
   const done = steps.filter((s) => s.done).length;
@@ -13,7 +13,7 @@ export default function Onboarding({ steps }: { steps: OnboardingStep[] }) {
       <div className="ob-head">
         <div>
           <span className="hoy-k">Primeros pasos</span>
-          <h2 className="ob-title">Deja a Ruby lista para trabajar</h2>
+          <h2 className="ob-title">Deja todo listo para que {botName} trabaje</h2>
         </div>
         <span className="ob-count ruby-num">{done}/{steps.length}</span>
       </div>

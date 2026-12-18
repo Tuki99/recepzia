@@ -219,7 +219,7 @@ export const READ_TOOLS: AiTool[] = [
   },
   {
     name: "get_waitlist_and_recovery",
-    description: "Lista de espera actual y huecos recuperados por Ruby este mes.",
+    description: "Lista de espera actual y huecos recuperados por el asistente este mes.",
     input_schema: { type: "object", properties: {}, required: [] },
     run: async (_a, { db }) => {
       const r = ranges();
@@ -467,7 +467,7 @@ export const CONVERSATION_TOOLS: AiTool[] = [
     run: async (args, { db }) => {
       const limit = Math.min(Number(args.limit) || 15, 30);
       const convs = await db.waConversation.findMany({ include: { client: true, messages: { orderBy: { createdAt: "desc" }, take: 1 } }, orderBy: { lastMessageAt: "desc" }, take: limit });
-      return { conversaciones: convs.map((c) => ({ contacto: c.client?.name || c.phone, telefono: c.phone, sin_leer: c.unread, bot_pausado: c.botPaused, ultimo: c.messages[0] ? `${c.messages[0].direction === "out" ? "Ruby: " : ""}${c.messages[0].body.replace(/\*/g, "")}` : null, hora: hhmm(c.lastMessageAt) })) };
+      return { conversaciones: convs.map((c) => ({ contacto: c.client?.name || c.phone, telefono: c.phone, sin_leer: c.unread, bot_pausado: c.botPaused, ultimo: c.messages[0] ? `${c.messages[0].direction === "out" ? "asistente: " : ""}${c.messages[0].body.replace(/\*/g, "")}` : null, hora: hhmm(c.lastMessageAt) })) };
     },
   },
   {
@@ -480,7 +480,7 @@ export const CONVERSATION_TOOLS: AiTool[] = [
       if (!phone) return { error: "indica un teléfono o nombre de cliente" };
       const conv = await db.waConversation.findFirst({ where: { phone }, include: { client: true, messages: { orderBy: { createdAt: "asc" }, take: 50 } } });
       if (!conv) return { error: "no hay conversación con ese contacto" };
-      return { contacto: conv.client?.name || conv.phone, bot_pausado: conv.botPaused, mensajes: conv.messages.map((m) => ({ de: m.direction === "out" ? "Ruby" : "cliente", texto: m.body.replace(/\*/g, ""), hora: hhmm(m.createdAt) })) };
+      return { contacto: conv.client?.name || conv.phone, bot_pausado: conv.botPaused, mensajes: conv.messages.map((m) => ({ de: m.direction === "out" ? "asistente" : "cliente", texto: m.body.replace(/\*/g, ""), hora: hhmm(m.createdAt) })) };
     },
   },
 ];

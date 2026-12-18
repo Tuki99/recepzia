@@ -12,7 +12,7 @@ import { ymdInTz, dayBoundsTz } from "@/lib/dates";
 export const dynamic = "force-dynamic";
 
 async function estadoSistema(): Promise<string> {
-  const lineas: string[] = ["📋 Estado de Ruby"];
+  const lineas: string[] = ["📋 Estado de Recepzia"];
   try {
     await prisma.$queryRaw`SELECT 1`;
     lineas.push("✅ Panel y base de datos: OK");
@@ -45,7 +45,7 @@ async function estadoNegocio(tenantId: string, nombre: string, tz = "Europe/Madr
     prisma.booking.count({ where: { tenantId, startAt: { gte: hoy }, status: "pending" } }),
   ]);
   const lineas = [`📋 ${nombre} — lo que queda hoy`];
-  if (!citas.length) lineas.push("Sin más citas hoy. Ruby sigue atenta al WhatsApp.");
+  if (!citas.length) lineas.push("Sin más citas hoy. Tu asistente sigue pendiente del WhatsApp.");
   for (const b of citas) lineas.push(`· ${fmtTime(b.startAt)} ${b.client.name} — ${b.service.name}`);
   if (pendientes) lineas.push(`⏳ ${pendientes} por confirmar`);
   return lineas.join("\n");

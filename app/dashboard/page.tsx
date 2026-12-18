@@ -1,4 +1,5 @@
 import { requireTenantContext } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import QuickStatus from "@/components/bookings/QuickStatus";
 import DelayButton from "@/components/bookings/DelayButton";
 import Onboarding from "@/components/dashboard/Onboarding";
@@ -33,6 +34,7 @@ function Spark({ data, color }: { data: number[]; color: string }) {
  */
 export default async function HoyPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const role = session.role as Role;
   const isBarber = role === "barber";
   const seesMoney = !isBarber || tenant.barberSeesRevenue;
@@ -136,7 +138,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
       {humanWaiting > 0 && (
         <Link href="/dashboard/whatsapp?f=manual" className="hk-alert">
           <Icon name="chat" size={18} />
-          <span><strong>Ruby te necesita:</strong> {humanWaiting} {humanWaiting === 1 ? "chat espera" : "chats esperan"} tu respuesta.</span>
+          <span><strong>{botName} te necesita:</strong> {humanWaiting} {humanWaiting === 1 ? "chat espera" : "chats esperan"} tu respuesta.</span>
           <Icon name="chevronR" size={16} />
         </Link>
       )}
@@ -158,7 +160,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
           </div>
         )}
         <div className="hk-kpi is-gold" role="listitem">
-          <span className="hk-kpi-l">Recuperado por Ruby · {MONTHS[now.getMonth()]}</span>
+          <span className="hk-kpi-l">Recuperado por {botName} · {MONTHS[now.getMonth()]}</span>
           <span className="hk-kpi-v ruby-num">{seesMoney ? `${eur(recoveredMonth._sum.priceCents ?? 0)} €` : recoveredMonth._count}</span>
           <span className="hk-kpi-d">{recoveredMonth._count} {recoveredMonth._count === 1 ? "hueco rescatado" : "huecos rescatados"}{waitingCount ? ` · ${waitingCount} en espera` : ""}</span>
         </div>
@@ -192,7 +194,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
                     {next ? (
                       <>
                         <Link href={`/dashboard/bookings/${next.id}`} className="hk-chair-name is-next">Siguiente: {fmtTime(next.startAt)}</Link>
-                        <span className="hk-chair-meta">{next.client.name} · {next.service.name}{next.fromWaitlist ? " · recuperada por Ruby" : ""}</span>
+                        <span className="hk-chair-meta">{next.client.name} · {next.service.name}{next.fromWaitlist ? ` · recuperada por ${botName}` : ""}</span>
                       </>
                     ) : (
                       <span className="hk-chair-meta">{works ? "Nada más por hoy." : "—"}</span>
@@ -205,9 +207,9 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
         )}
           {/* Bandeja de Ruby */}
           {!isBarber && (
-            <section className="hk-card hk-inbox" aria-label="Bandeja de Ruby">
+            <section className="hk-card hk-inbox" aria-label={`Bandeja de ${botName}`}>
               <div className="hk-card-head">
-                <h2 className="hk-h2">Bandeja de Ruby</h2>
+                <h2 className="hk-h2">Bandeja de {botName}</h2>
                 <Link href="/dashboard/whatsapp" className="hk-link">Todo <Icon name="chevronR" size={14} /></Link>
               </div>
               {conversations.length === 0 ? (
@@ -222,7 +224,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
                       <span className="hk-msg-av" aria-hidden="true">{c.client?.name ? name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() : c.phone.slice(-2)}</span>
                       <span className="hk-msg-main">
                         <span className="hk-msg-name">{name}{c.unread > 0 && <span className="hk-msg-n">{c.unread}</span>}</span>
-                        <span className="hk-msg-prev">{needs ? "Te necesita · " : last?.direction === "out" ? "Ruby: " : ""}{(last?.body || "").replace(/\*/g, "").slice(0, 70)}</span>
+                        <span className="hk-msg-prev">{needs ? "Te necesita · " : last?.direction === "out" ? `${botName}: ` : ""}{(last?.body || "").replace(/\*/g, "").slice(0, 70)}</span>
                       </span>
                       <span className="hk-msg-t">{fmtTime(c.lastMessageAt)}</span>
                     </Link>
@@ -268,7 +270,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
             </div>
           </div>
         ))}
-        <div className="hk-g-legend"><span><i className="l-done" />Hecha</span><span><i className="l-next" />Por venir</span><span><i className="l-pend" />Sin confirmar</span><span><i className="l-rec" />Recuperada por Ruby</span><span><i className="l-now" />Ahora</span></div>
+        <div className="hk-g-legend"><span><i className="l-done" />Hecha</span><span><i className="l-next" />Por venir</span><span><i className="l-pend" />Sin confirmar</span><span><i className="l-rec" />Recuperada por {botName}</span><span><i className="l-now" />Ahora</span></div>
       </section>
 
       {/* Lo siguiente (móvil, y en PC para el barbero) */}
@@ -294,7 +296,7 @@ export default async function HoyPage({ searchParams }: { searchParams: Promise<
         )}
       </section>
 
-      {steps.length > 0 && <Onboarding steps={steps} />}
+      {steps.length > 0 && <Onboarding steps={steps} botName={botName} />}
     </div>
   );
 }

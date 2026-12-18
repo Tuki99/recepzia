@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 
 import { useState, useRef, useEffect } from "react";
 import { Icon } from "@/components/ui";
@@ -36,6 +37,7 @@ export default function Simulator({ shopName, personas = [] }: { shopName: strin
   const options = personas.length ? personas : [{ label: "Cliente nuevo (prueba)", phone: DEFAULT_PHONE }];
   const [PHONE, setPhone] = useState(options[0].phone);
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  const botName = useBotName();
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -123,7 +125,7 @@ export default function Simulator({ shopName, personas = [] }: { shopName: strin
           <div className="ruby-wa-head">
             <div className="ruby-wa-av">R</div>
             <div style={{ flex: 1 }}>
-              <div className="ruby-wa-name">Ruby · {shopName}</div>
+              <div className="ruby-wa-name">{botName} · {shopName}</div>
               <div className="ruby-wa-status">{typing ? "escribiendo…" : "en línea"}</div>
             </div>
             <button className="ruby-icon-btn" title="Reiniciar conversación" aria-label="Reiniciar conversación" onClick={confirmReset} style={{ color: "#e9edef" }}>
@@ -133,7 +135,7 @@ export default function Simulator({ shopName, personas = [] }: { shopName: strin
           <div className="ruby-wa-chat" ref={chatRef}>
             {loaded && msgs.length === 0 && (
               <div style={{ textAlign: "center", color: "#8696a0", fontSize: 12, marginTop: 20 }}>
-                Escribe a Ruby como si fueras un cliente 👇
+                Escribe a {botName} como si fueras un cliente 👇
               </div>
             )}
             {msgs.map((m, i) => (
@@ -169,7 +171,7 @@ export default function Simulator({ shopName, personas = [] }: { shopName: strin
         <div className="ruby-card">
           <div className="ruby-card-head">
             <div>
-              <h2 className="ruby-card-title">Prueba a Ruby en vivo</h2>
+              <h2 className="ruby-card-title">Prueba a {botName} en vivo</h2>
               <p className="ruby-card-sub">Conversa como lo haría un cliente. Reserva de verdad en tu agenda.</p>
             </div>
           </div>

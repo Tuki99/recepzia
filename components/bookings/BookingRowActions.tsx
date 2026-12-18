@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -27,6 +28,7 @@ export default function BookingRowActions({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const botName = useBotName();
   const [done, setDone] = useState<string | null>(null);
 
   const act = (fn: () => Promise<unknown>, tag: string) =>
@@ -73,7 +75,7 @@ export default function BookingRowActions({
   const cancel = async () => {
     const ok = await confirm({
       title: "¿Cancelar esta cita?",
-      message: "Ruby intentará recuperar el hueco ofreciéndoselo a la lista de espera.",
+      message: `${botName} intentará recuperar el hueco ofreciéndoselo a la lista de espera.`,
       confirmLabel: "Cancelar cita",
       danger: true,
     });
@@ -108,7 +110,7 @@ export default function BookingRowActions({
             <Icon name="sparkle" size={20} />
           </div>
           <div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "var(--fg-0)" }}>Hueco recuperado por Ruby</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 17, color: "var(--fg-0)" }}>Hueco recuperado por {botName}</div>
             <div style={{ fontSize: 12.5, color: "var(--fg-1)", marginTop: 3 }}>
               Ofrecido a <b>{recovery.clientName}</b> ({recovery.time} con {recovery.barberName.split(" ")[0]})
               {recovery.affinity && <span className="ruby-gold"> · su profesional habitual</span>}. Esperando su confirmación por WhatsApp.

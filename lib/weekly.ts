@@ -8,6 +8,7 @@ import { ymdInTz, dayBoundsTz, addDaysYmd, hourInTz } from "./dates";
 import { eur } from "./constants";
 import { prisma } from "./db";
 import { logAudit } from "./audit";
+import { botNameOf } from "./receptionist";
 
 /** Hora local (del negocio) a partir de la cual se envía el informe del lunes. */
 export const WEEKLY_REPORT_HOUR = 9;
@@ -76,10 +77,10 @@ function shortDate(ymd: string): string {
 }
 
 /** Texto del informe (formato WhatsApp: *negrita* con un asterisco). */
-export function formatWeekly(tenantName: string, s: WeeklyStats): string {
+export function formatWeekly(tenantName: string, s: WeeklyStats, botName = "Ruby"): string {
   const lines = [`📊 *Tu semana en ${tenantName}* (${shortDate(s.from)} – ${shortDate(s.to)})`, ""];
-  lines.push(`💬 Ruby atendió ${s.chats} ${s.chats === 1 ? "conversación" : "conversaciones"} por WhatsApp`);
-  lines.push(`📅 Cerró ${s.rubyBookings} ${s.rubyBookings === 1 ? "cita" : "citas"} ella sola`);
+  lines.push(`💬 ${botName} atendió ${s.chats} ${s.chats === 1 ? "conversación" : "conversaciones"} por WhatsApp`);
+  lines.push(`📅 Cerró ${s.rubyBookings} ${s.rubyBookings === 1 ? "cita" : "citas"} sin ayuda`);
   if (s.recovered > 0) lines.push(`💰 Recuperó ${s.recovered} ${s.recovered === 1 ? "hueco" : "huecos"} cancelados: *${eur(s.recoveredCents)} €* que se habrían perdido`);
   let rev = `💶 Facturado: *${eur(s.revenueCents)} €* en ${s.completed} ${s.completed === 1 ? "cita" : "citas"}`;
   if (s.prevRevenueCents > 0) {
@@ -93,12 +94,12 @@ export function formatWeekly(tenantName: string, s: WeeklyStats): string {
   return lines.join("\n");
 }
 
-function toHtml(text: string): string {
+function toHtml(text: string, botName = "Ruby"): string {
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#16202C">${text
     .split("\n")
     .map((l) => (l ? `<p style="margin:0 0 6px">${esc(l).replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>")}</p>` : "<br>"))
-    .join("")}<p style="margin-top:18px;color:#5A6878;font-size:13px">Recepzia · lo puedes desactivar en Ajustes → Cómo trabaja Ruby.</p></div>`;
+    .join("")}<p style="margin-top:18px;color:#5A6878;font-size:13px">Recepzia · lo puedes desactivar en Ajustes → Cómo trabaja ${botName}.</p></div>`;
 }
 
 export interface WeeklyChannels {
@@ -114,7 +115,7 @@ const realChannels: WeeklyChannels = {
   },
   email: async (to, subject, html, text) => {
     const { sendMail } = await import("./email");
-    return (await sendMail({ to, subject, html, text, fromName: "Ruby · Recepzia" })).ok;
+    return (await sendMail({ to, subject, html, text, fromName: "Recepzia" })).ok;
   },
   whatsapp: async (tenantId, phone, text) => {
     const { sendWa } = await import("./wa/send");
@@ -133,7 +134,7 @@ const realChannels: WeeklyChannels = {
  */
 export async function runWeeklyReport(
   db: TenantDb,
-  tenant: { id: string; name: string; timezone: string; weeklyReportEnabled: boolean; lastWeeklyReport: string; telegramChatId?: string; digestPhone: string },
+  tenant: { id: string; name: string; timezone: string; weeklyReportEnabled: boolean; lastWeeklyReport: string; telegramChatId?: string; digestPhone: string; botName?: string; vertical?: string },
   now = new Date(),
   channels: WeeklyChannels = realChannels
 ): Promise<boolean> {
@@ -147,7 +148,8 @@ export async function runWeeklyReport(
   if (claimed.count !== 1) return false;
 
   const stats = await weeklyStats(db, tz, now);
-  const text = formatWeekly(tenant.name, stats);
+  const botName = botNameOf(tenant);
+  const text = formatWeekly(tenant.name, stats, botName);
   const delivered: string[] = [];
 
   if ((tenant.telegramChatId || "").trim()) {
@@ -156,7 +158,7 @@ export async function runWeeklyReport(
   const owners = await prisma.user.findMany({ where: { tenantId: tenant.id, role: "owner", active: true }, select: { email: true } });
   for (const o of owners) {
     if (!o.email.includes("@")) continue;
-    const ok = await channels.email(o.email, `Tu semana en ${tenant.name}`, toHtml(text), text.replace(/\*/g, "")).catch(() => false);
+    const ok = await channels.email(o.email, `Tu semana en ${tenant.name}`, toHtml(text, botName), text.replace(/\*/g, "")).catch(() => false);
     if (ok) delivered.push(`correo (${o.email})`);
   }
   if (!delivered.length && tenant.digestPhone.trim()) {

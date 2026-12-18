@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireTenantContext } from "@/lib/ctx";
+import { botNameOf } from "@/lib/receptionist";
 import { PageHead, Avatar, Badge, Icon, EmptyState } from "@/components/ui";
 import BookingRowActions from "@/components/bookings/BookingRowActions";
 import WalkinExpress from "@/components/bookings/WalkinExpress";
@@ -38,6 +39,7 @@ export default async function BookingsPage({
   searchParams: Promise<{ range?: string; status?: string; barber?: string }>;
 }) {
   const { session, db, tenant } = await requireTenantContext();
+  const botName = botNameOf(tenant);
   const loyalty = loyaltyConfig(tenant);
   const v = verticalOf(tenant);
   const role = session.role as Role;
@@ -267,7 +269,7 @@ export default async function BookingsPage({
                 <span className="hoy-row-bar" style={{ background: operationalColor(b.barber.color) }} />
                 <span className="hoy-row-main">
                   <span className="hoy-row-name">{b.client.name}{b.client.vip ? " ★" : ""}</span>
-                  <span className="hoy-row-meta">{b.service.name} · {b.barber.name.split(" ")[0]}{b.source === "whatsapp" ? " · por Ruby" : ""}{seesMoney ? ` · ${eur(b.priceCents)} €` : ""}</span>
+                  <span className="hoy-row-meta">{b.service.name} · {b.barber.name.split(" ")[0]}{b.source === "whatsapp" ? ` · por ${botName}` : ""}{seesMoney ? ` · ${eur(b.priceCents)} €` : ""}</span>
                 </span>
                 <span className="hoy-row-right">{b.fromWaitlist ? <Badge color="gold" size="sm">Recuperada</Badge> : <Badge status={b.status as BookingStatus} size="sm" />}</span>
               </Link>

@@ -42,7 +42,11 @@ La fuente única es `ASSISTANT_NAMES` en `lib/vertical.ts`. El subdominio es el 
 
 ## Pendiente (fuera de esta rama)
 
-- **Textos del panel:** quedan unos 60 textos con «Ruby» fijo, como «Recuperado por Ruby», la ayuda, el simulador y los toasts. Hay que pasarles `botName`.
+- **Textos del panel:** hechos. Las páginas de servidor usan `botNameOf(tenant)` y los componentes de cliente usan `useBotName()` (`components/BotName.tsx`, que se rellena en `app/dashboard/layout.tsx`). El admin, Telegram y los correos de sistema dicen «Recepzia» o «el asistente». Siguen con «Ruby» a propósito:
+  - el actor interno del registro;
+  - los nombres de plan (`ruby`, `ruby_pro`);
+  - la política de privacidad (`app/privacidad`), que es un texto legal y debe revisarlo quien lleva el RGPD;
+  - los textos comerciales de leads (`lib/leads/copy.ts`), que hoy son de barbería.
 - **Mensajes al cliente** que no están en el motor (lista de espera, recordatorios, reseñas, herramientas de IA) todavía llevan 💈.
 - **Web y personajes** (rama `web-astro`): los nombres deben coincidir con esta tabla.
 - **Datos de salud** (dental, fisio, podología, clínica): ver la lista de comprobación en `MULTISECTOR.md` §3 antes de vender. No es asesoramiento legal.

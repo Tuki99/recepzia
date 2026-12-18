@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 // Campana de notificaciones del topbar: dropdown con los últimos eventos del
 // negocio (citas por WhatsApp, huecos recuperados, escaladas a humano…) y
 // badge de no-vistos. Abrirla marca todo como visto.
@@ -19,6 +20,7 @@ function timeAgo(iso: string): string {
 
 export default function NotificationsBell({ items, unseenCount }: { items: NotificationItem[]; unseenCount: number }) {
   const [open, setOpen] = useState(false);
+  const botName = useBotName();
   const [, startTransition] = useTransition();
   const boxRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -74,7 +76,7 @@ export default function NotificationsBell({ items, unseenCount }: { items: Notif
           <div style={{ maxHeight: 380, overflowY: "auto" }}>
             {items.length === 0 && (
               <div style={{ padding: 20, fontSize: 12.5, color: "var(--fg-2)", textAlign: "center" }}>
-                Nada nuevo por aquí. Cuando Ruby agende citas, recupere huecos o necesite tu ayuda, lo verás en esta campana. 💈
+                Nada nuevo por aquí. Cuando {botName} agende citas, recupere huecos o necesite tu ayuda, lo verás en esta campana.
               </div>
             )}
             {items.map((n) => (

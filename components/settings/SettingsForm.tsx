@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -70,6 +71,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
     accentColor: normaliseAccentColor(initial.accentColor),
   }));
   const [pending, start] = useTransition();
+  const botName = useBotName();
   const [saved, setSaved] = useState(false);
   // Foto de lo último guardado: así se sabe si hay cambios pendientes.
   const [base, setBase] = useState(() => JSON.stringify(s));
@@ -104,7 +106,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
 
   const TABS = [
     { k: "negocio" as const, l: "Negocio", d: "Nombre, contacto y colores", i: "home" },
-    { k: "recepcionista" as const, l: "Recepcionista", d: "Cómo habla y cuándo atiende Ruby", i: "sparkle" },
+    { k: "recepcionista" as const, l: "Recepcionista", d: `Cómo habla y cuándo atiende ${botName}`, i: "sparkle" },
     { k: "preferencias" as const, l: "Avisos y fidelidad", d: "Recordatorios, reseñas, sellos y permisos", i: "bell" },
     { k: "telegram" as const, l: "Telegram", d: "Resumen diario en tu móvil", i: "send" },
     { k: "cuenta" as const, l: "Cuenta", d: "Tu contraseña", i: "shield" },
@@ -172,20 +174,20 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
       <section className="ruby-card" style={{ display: tab === "preferencias" ? undefined : "none" }}>
         <div className="ruby-card-head">
           <div>
-            <h2 className="ruby-card-title">Cómo trabaja Ruby</h2>
+            <h2 className="ruby-card-title">Cómo trabaja {botName}</h2>
             <p className="ruby-card-sub">Comportamiento del bot y el panel</p>
           </div>
         </div>
         <div className="ruby-settings-grid">
-          <Toggle on={s.waitlistEnabled} onClick={() => set("waitlistEnabled", !s.waitlistEnabled)} label="Recuperación de huecos" desc="Cuando se cancela una cita, Ruby ofrece el hueco al siguiente de la lista de espera." />
+          <Toggle on={s.waitlistEnabled} onClick={() => set("waitlistEnabled", !s.waitlistEnabled)} label="Recuperación de huecos" desc={`Cuando se cancela una cita, ${botName} ofrece el hueco al siguiente de la lista de espera.`} />
           <Toggle on={s.barberSeesAllCalendars} onClick={() => set("barberSeesAllCalendars", !s.barberSeesAllCalendars)} label="El equipo ve todas las agendas" desc="Apagado: cada profesional solo ve y gestiona sus propias citas." />
           <Toggle on={s.barberCanCreateBookings} onClick={() => set("barberCanCreateBookings", !s.barberCanCreateBookings)} label="El equipo puede crear citas" desc="Apagado: solo tú (o recepción) agendáis; ellos solo consultan." />
           <Toggle on={s.barberCanEditClients} onClick={() => set("barberCanEditClients", !s.barberCanEditClients)} label="El equipo edita fichas de cliente" desc="Notas y datos de contacto. Bloquear, VIP y borrar siguen siendo solo tuyos." />
           <Toggle on={s.barberCanManageOwnSchedule} onClick={() => set("barberCanManageOwnSchedule", !s.barberCanManageOwnSchedule)} label="Cada uno gestiona su horario" desc="Sus franjas y días libres, nunca los de otros." />
           <Toggle on={s.barberSeesClientPhones} onClick={() => set("barberSeesClientPhones", !s.barberSeesClientPhones)} label="El equipo ve teléfonos de clientes" desc="Apagado: los teléfonos se enmascaran para el equipo." />
           <Toggle on={s.barberSeesRevenue} onClick={() => set("barberSeesRevenue", !s.barberSeesRevenue)} label="Barberos ven ingresos" desc="Si está activo, cada barbero ve su facturación y comisión. Útil para barberos a comisión." />
-          <Toggle on={s.autoBlockAbuse} onClick={() => set("autoBlockAbuse", !s.autoBlockAbuse)} label="Bloqueo automático por faltas de respeto" desc="Ante insultos, Ruby avisa con educación; si el cliente reitera, se despide, lo bloquea y te lo deja anotado. Lo desbloqueas desde su ficha." />
-          <Toggle on={s.digestEnabled} onClick={() => set("digestEnabled", !s.digestEnabled)} label="Resumen diario al dueño" desc="Cada noche, Ruby te manda a tu móvil el resumen del día: citas, facturación, huecos recuperados y lo de mañana. (Hasta aprobar la plantilla de Meta, llega si has escrito a Ruby en las últimas 24h)." />
+          <Toggle on={s.autoBlockAbuse} onClick={() => set("autoBlockAbuse", !s.autoBlockAbuse)} label="Bloqueo automático por faltas de respeto" desc={`Ante insultos, ${botName} avisa con educación; si el cliente reitera, se despide, lo bloquea y te lo deja anotado. Lo desbloqueas desde su ficha.`} />
+          <Toggle on={s.digestEnabled} onClick={() => set("digestEnabled", !s.digestEnabled)} label="Resumen diario al dueño" desc={`Cada noche, ${botName} te manda a tu móvil el resumen del día: citas, facturación, huecos recuperados y lo de mañana. (Hasta aprobar la plantilla de Meta, llega si has escrito a ${botName} en las últimas 24h).`} />
           {s.digestEnabled && (
             <div className="ruby-grid ruby-grid-2" style={{ gap: 10, paddingLeft: 4 }}>
               <div className="ruby-field">
@@ -202,15 +204,15 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
               </div>
             </div>
           )}
-          <Toggle on={s.weeklyReportEnabled} onClick={() => set("weeklyReportEnabled", !s.weeklyReportEnabled)} label="Informe semanal" desc="Cada lunes por la mañana: conversaciones que atendió Ruby, citas que cerró, huecos recuperados y facturación de la semana. Llega por correo (y por Telegram si lo tienes vinculado)." />
-          <Toggle on={s.reviewEnabled} onClick={() => set("reviewEnabled", !s.reviewEnabled)} label="Pedir reseña en Google" desc="Hora y media después de una cita completada, Ruby da las gracias al cliente y le deja el enlace para valorarte. Como mucho una vez cada 3 meses por cliente." />
+          <Toggle on={s.weeklyReportEnabled} onClick={() => set("weeklyReportEnabled", !s.weeklyReportEnabled)} label="Informe semanal" desc={`Cada lunes por la mañana: conversaciones que atendió ${botName}, citas que cerró, huecos recuperados y facturación de la semana. Llega por correo (y por Telegram si lo tienes vinculado).`} />
+          <Toggle on={s.reviewEnabled} onClick={() => set("reviewEnabled", !s.reviewEnabled)} label="Pedir reseña en Google" desc={`Hora y media después de una cita completada, ${botName} da las gracias al cliente y le deja el enlace para valorarte. Como mucho una vez cada 3 meses por cliente.`} />
           {s.reviewEnabled && (
             <div className="ruby-field" style={{ paddingLeft: 4 }}>
               <label>Enlace de tu ficha de Google para dejar reseña</label>
               <input className="ruby-input" value={s.reviewUrl} onChange={(e) => set("reviewUrl", e.target.value)} placeholder="https://g.page/r/…/review" maxLength={300} />
             </div>
           )}
-          <Toggle on={s.loyaltyEnabled} onClick={() => set("loyaltyEnabled", !s.loyaltyEnabled)} label="Fidelidad por sellos" desc="Cada visita completada suma un sello. Al llenar la tarjeta, premio. Ruby se lo recuerda al cliente por WhatsApp." />
+          <Toggle on={s.loyaltyEnabled} onClick={() => set("loyaltyEnabled", !s.loyaltyEnabled)} label="Fidelidad por sellos" desc={`Cada visita completada suma un sello. Al llenar la tarjeta, premio. ${botName} se lo recuerda al cliente por WhatsApp.`} />
           {s.loyaltyEnabled && (
             <div className="ruby-grid ruby-grid-2" style={{ gap: 10, paddingLeft: 4 }}>
               <div className="ruby-field">

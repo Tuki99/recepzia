@@ -122,7 +122,7 @@ export default async function SystemPage() {
 
   return (
     <div className="ruby-screen">
-      <PageHead eyebrow="Orquestador" title="Estado del sistema" sub="Salud de la instancia y servicios de Ruby" />
+      <PageHead eyebrow="Orquestador" title="Estado del sistema" sub="Salud de la instancia y servicios de Recepzia" />
 
       <div className="ruby-grid ruby-grid-2 ruby-stagger">
         {services.map((s) => (
@@ -173,7 +173,7 @@ export default async function SystemPage() {
           <div>
             <h2 className="ruby-card-title">Uso y coste por barbería · 7 días</h2>
             <p className="ruby-card-sub">
-              Respuestas de Ruby (IA) y plantillas de WhatsApp enviadas, que son las que cobra Meta.
+              Respuestas de los asistentes (IA) y plantillas de WhatsApp enviadas, que son las que cobra Meta.
               {pricing ? " Coste estimado con los precios de Ajustes." : " Pon el precio por millón de tokens en Ajustes para ver el coste de la IA."}
             </p>
           </div>

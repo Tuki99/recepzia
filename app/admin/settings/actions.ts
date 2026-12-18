@@ -58,7 +58,7 @@ export async function testSystemSmtp(): Promise<Result> {
   if (!v.ok) return { ok: false, error: `Conexión/credenciales: ${v.error}` };
   const r = await sendMail({
     to: s.email,
-    subject: "Prueba de correo de Ruby ✓",
+    subject: "Prueba de correo de Recepzia ✓",
     html: `<p>Este es el email de prueba del panel. Si lo estás leyendo, el correo del sistema funciona.</p>`,
   });
   if (!r.ok) return { ok: false, error: `Envío: ${r.error}` };

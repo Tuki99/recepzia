@@ -1,4 +1,5 @@
 "use client";
+import { useBotName } from "@/components/BotName";
 // Acciones grandes de la ficha de cita (v4). Mismas acciones de servidor que
 // la agenda: confirmar, vino, no vino (con deshacer), repetir y cancelar
 // (Ruby ofrece el hueco a la lista de espera).
@@ -13,6 +14,7 @@ export default function BookingActions({ bookingId, status, clientName, backHref
   const toast = useToast();
   const confirm = useConfirm();
   const [pending, start] = useTransition();
+  const botName = useBotName();
   const open = status === "pending" || status === "confirmed";
 
   const mark = (next: "completed" | "no_show") =>
@@ -51,14 +53,14 @@ export default function BookingActions({ bookingId, status, clientName, backHref
   const cancel = async () => {
     const ok = await confirm({
       title: `¿Cancelar la cita de ${clientName}?`,
-      message: "Ruby ofrecerá el hueco a quien esté en la lista de espera.",
+      message: `${botName} ofrecerá el hueco a quien esté en la lista de espera.`,
       confirmLabel: "Cancelar cita",
       danger: true,
     });
     if (!ok) return;
     start(async () => {
       const res = (await cancelAndRecover(bookingId)) as { recovered?: { clientName: string; time: string } | null };
-      toast(res?.recovered ? `Cancelada. Ruby ofrece el hueco a ${res.recovered.clientName}.` : "Cita cancelada", { kind: "info" });
+      toast(res?.recovered ? `Cancelada. ${botName} ofrece el hueco a ${res.recovered.clientName}.` : "Cita cancelada", { kind: "info" });
       router.push(backHref);
       router.refresh();
     });
@@ -87,7 +89,7 @@ export default function BookingActions({ bookingId, status, clientName, backHref
       </button>
       <button className="bk-act is-soft" onClick={repeat} disabled={pending}><Icon name="refresh" size={18} /> Repetir</button>
       <button className="bk-act is-soft" onClick={cancel} disabled={pending}><Icon name="trash" size={18} /> Cancelar cita</button>
-      <p className="bk-hint">Al cancelar, Ruby ofrece el hueco a la lista de espera.</p>
+      <p className="bk-hint">Al cancelar, {botName} ofrece el hueco a la lista de espera.</p>
     </div>
   );
 }

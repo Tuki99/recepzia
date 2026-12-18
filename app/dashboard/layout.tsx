@@ -4,6 +4,7 @@ import { getNotifications } from "@/lib/notifications";
 import { prisma } from "@/lib/db";
 import Shell from "@/components/layout/Shell";
 import { FeedbackProvider } from "@/components/ui/feedback";
+import { BotNameProvider } from "@/components/BotName";
 import type { Role } from "@/lib/constants";
 import { trialBanner } from "@/lib/trial";
 import { tenantPerms } from "@/lib/rbac";
@@ -47,6 +48,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const banner = session.role === "barber" ? null : trialBanner(tenant);
 
   return (
+    <BotNameProvider name={botName}>
     <Shell
       shopName={tenant.name}
       user={{ name: session.name, email: session.email, role: session.role as Role }}
@@ -67,5 +69,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
       )}
       <FeedbackProvider>{children}</FeedbackProvider>
     </Shell>
+    </BotNameProvider>
   );
 }
