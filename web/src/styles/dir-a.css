@@ -20,9 +20,17 @@
 .dA-eyebrow--tinta { color: var(--navy-mid); }
 .dA-oro .dA-eyebrow--tinta { color: var(--tinta); }
 
+/* .dx delante: «.rz h2» (rz.css) pesa más que una clase sola y dejaba todos los h2 a 2,6rem. */
 .dA-h1, .dA h1 { font-size: clamp(2.5rem, 6.4vw, 5.2rem); line-height: .96; }
-.dA-h2 { font-size: clamp(2rem, 5vw, 3.9rem); line-height: 1; max-width: 18ch; }
-.dA-h2--s { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom: 28px !important; }
+.dx .dA-h2 { font-size: clamp(2.1rem, 5.4vw, 4.3rem); line-height: .98; max-width: 17ch; }
+.dx .dA-h2--s { font-size: clamp(1.8rem, 3.8vw, 2.8rem); margin-bottom: 28px !important; }
+
+/* Grano de papel en las bandas de noche: quita el «plano digital» */
+.dA-heroe, .dA-noche { position: relative; isolation: isolate; }
+.dA-heroe::before, .dA-noche::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Filete dorado fino entre bandas de noche y crema */
+.dA-noche + .dA-crema, .dA-crema + .dA-noche, .dA-oro + .dA-noche { box-shadow: inset 0 1px 0 rgba(227,178,62,.45); }
 .dA-lead { font-size: clamp(1.08rem, 2.2vw, 1.32rem); color: #c9d5e2; max-width: 34em; }
 .dA-lead--sec { margin-top: 18px !important; }
 .dA-nota { font-size: .86rem; color: #a9b8c8; }
@@ -43,20 +51,25 @@
 .dA-heroe__aura { display: none !important; }
 @media (min-width: 960px) {
   .dA-heroe__grid { grid-template-columns: 1.15fr .85fr; gap: 56px; }
-  .dA-heroe__aura { display: inline-grid !important; position: absolute; left: -150px; top: 4%; z-index: 0; }
+  /* La campana se esconde tras el móvil, como la lámpara del mostrador: halo, no pegatina */
+  .dA-heroe__aura { display: inline-grid !important; position: absolute; right: -40px; top: -54px; z-index: 0; opacity: .9; }
   .dA-heroe__demo .dx-demo { position: relative; z-index: 1; }
 }
+/* El mostrador: canto dorado al pie del héroe, donde «apoya» el móvil */
+.dA-heroe::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: linear-gradient(180deg, rgba(227,178,62,.85) 0 2px, #0B1A27 2px 100%); box-shadow: 0 -30px 60px -20px rgba(227,178,62,.18); }
 
 /* ---------- Dolor ---------- */
 .dA-dolor { display: grid; gap: 18px; margin-top: 48px; }
 @media (min-width: 820px) { .dA-dolor { grid-template-columns: repeat(3, 1fr); gap: 28px; } }
-.dA-dolor article { display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 3px solid var(--navy); }
-.dA-dolor b { font-family: var(--font-display); font-stretch: 118%; font-weight: 800; letter-spacing: -.03em; font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1; color: var(--navy); }
+.dA-dolor article { position: relative; display: grid; gap: 12px; align-content: start; padding-top: 22px; border-top: 3px solid var(--navy); }
+.dA-dolor article::before { content: ""; position: absolute; top: -8px; left: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 4px var(--crema); }
+.dA-dolor b { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; letter-spacing: -.04em; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: .95; color: var(--navy); }
+.dA-dolor article:first-child b { font-variant-numeric: tabular-nums; font-size: clamp(2.6rem, 6vw, 4.6rem); }
 .dA-dolor p { color: #31404f; font-size: 1.05rem; }
 
 /* ---------- Pasos ---------- */
 .dA-pasos { list-style: none; margin: 48px 0 0; padding: 0; display: grid; gap: 30px; }
-@media (min-width: 820px) { .dA-pasos { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 820px) { .dA-pasos { grid-template-columns: repeat(3, 1fr); gap: 0; } .dA-pasos li { padding-inline: 0 32px; } .dA-pasos li + li { padding-left: 32px; border-left: 1px solid rgba(227,178,62,.28); } }
 .dA-pasos li { display: grid; gap: 10px; align-content: start; }
 .dA-pasos__n { font-family: var(--font-display); font-weight: 800; font-stretch: 125%; font-size: clamp(4.5rem, 10vw, 7rem); line-height: .85; color: transparent; -webkit-text-stroke: 2px var(--oro); }
 .dA-pasos h3 { font-size: 1.35rem; }
@@ -66,8 +79,11 @@
 .dA-hace { list-style: none; margin: 48px 0 0; padding: 0; display: grid; gap: 14px; }
 @media (min-width: 640px) { .dA-hace { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 980px) { .dA-hace { grid-template-columns: repeat(3, 1fr); } }
-.dA-hace li { display: grid; gap: 8px; align-content: start; padding: 24px; border-radius: 18px; background: var(--crema-hi); box-shadow: 0 18px 40px -28px rgba(15,34,51,.45); border-left: 4px solid var(--oro); }
-.dA-hace h3 { font-size: 1.15rem; color: var(--navy); }
+/* Placas de latón: doble filete (tinta fuera, oro dentro) en vez de tarjeta con borde lateral */
+.dA-hace li { display: grid; gap: 8px; align-content: start; padding: 28px 26px; border-radius: 6px; background: var(--crema-hi);
+  box-shadow: inset 0 0 0 1px rgba(15,34,51,.16), inset 0 0 0 6px var(--crema-hi), inset 0 0 0 7px rgba(227,178,62,.75), 0 22px 40px -30px rgba(15,34,51,.5); }
+.dA-hace h3 { display: flex; align-items: baseline; gap: 10px; font-size: 1.18rem; color: var(--navy); }
+.dA-hace h3::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 2px var(--navy); transform: translateY(-2px); }
 .dA-hace p { color: #3c4a58; }
 
 /* ---------- Comparativa: ticket de comisión ---------- */
@@ -93,6 +109,9 @@
 
 /* ---------- Casillero de llaves ---------- */
 .dA-llavero { list-style: none; margin: 40px 0 0; padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #0B1A27; border-radius: 20px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 40px 80px -40px rgba(0,0,0,.65); }
+/* Placa de latón «Recepción» que corona el casillero */
+.dA-llavero::before { content: "Recepción"; grid-column: 1 / -1; justify-self: center; margin: 2px 0 6px; padding: 6px 22px; border-radius: 4px; background: linear-gradient(180deg, #F0C95E 0%, #E3B23E 55%, #C9952A 100%); color: var(--tinta); font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-size: .72rem; letter-spacing: .32em; text-transform: uppercase; box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 6px 14px -6px rgba(0,0,0,.7); }
+.dA-llavero { border: 1px solid rgba(227,178,62,.22); }
 @media (min-width: 700px) { .dA-llavero { grid-template-columns: repeat(5, 1fr); padding: 16px; } }
 @media (min-width: 1100px) { .dA-llavero { grid-template-columns: repeat(7, 1fr); } }
 .dA-casilla { display: flex; }
@@ -142,7 +161,9 @@
 .dA .dx-precio__nombre { color: var(--navy-mid); }
 .dA .dx-precio__cifra { color: var(--navy); }
 .dA .dx-precio__det { color: var(--humo); }
-.dA .dx-precio--destacado { background: var(--navy); color: var(--crema-hi); }
+.dA .dx-precio { border-radius: 8px; }
+.dA .dx-precio--destacado { background: var(--navy); color: var(--crema-hi); box-shadow: inset 0 4px 0 var(--oro), 0 30px 50px -28px rgba(15,34,51,.7); }
+@media (min-width: 1040px) { .dA .dx-precio--destacado { translate: 0 -10px; } }
 .dA .dx-precio--destacado .dx-precio__nombre { color: var(--oro); }
 .dA .dx-precio--destacado .dx-precio__cifra { color: var(--crema-hi); }
 .dA .dx-precio--destacado .dx-precio__det { color: #c9d5e2; }
@@ -162,5 +183,35 @@
 .dA-migas a, .dA-migas { color: #a9b8c8 !important; }
 .dA-migas li + li::before { color: #4c6884; }
 
-/* FAQ sobre crema-2 */
+/* FAQ sobre crema-2: dos columnas en escritorio (título fijo a la izquierda) */
 .dA-crema2 .rz-faq details { background: var(--crema-hi); }
+.dA-faq { display: grid; gap: 8px; }
+@media (min-width: 960px) {
+  .dA-faq { grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; }
+  .dA-faq__cab { position: sticky; top: 110px; }
+}
+.dA-faq__cab .dA-h2--s { max-width: 11ch; }
+
+/* /sectores: remate con la acción principal */
+.dA-remate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; margin-top: 40px; padding: 26px 28px; border-radius: 14px; border: 1px solid rgba(227,178,62,.4); background: rgba(11,26,39,.5); }
+.dA-remate p { font-family: var(--font-display); font-stretch: 118%; font-weight: 800; font-size: clamp(1.25rem, 2.6vw, 1.7rem); line-height: 1.1; letter-spacing: -.02em; color: var(--crema-hi); }
+.dA-remate .dx-it { color: var(--oro); }
+
+/* Barra fija en móvil: WhatsApp en oro */
+.sticky-cta .sc-wa { background: var(--oro) !important; color: var(--tinta) !important; }
+.sticky-cta .sc-wa svg g, .sticky-cta .sc-wa svg [stroke] { stroke: var(--tinta) !important; }
+.sticky-cta .sc-wa svg circle { fill: var(--tinta); }
+
+/* Móvil: casillero compacto de 3 columnas; la etiqueta lleva a la página del oficio */
+@media (max-width: 699px) {
+  .dA-llavero { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
+  .dA-llave { padding: 8px 6px 10px; }
+  .dA-casilla__num { font-size: .62rem; padding: 1px 5px; }
+  .dA-casilla__llave svg { width: 18px; height: 40px; }
+  .dA-llavero .dA-etq__dorso { display: none; }
+  .dA-etq__frente { padding: 20px 6px 10px; gap: 6px; }
+  .dA-etq__frente svg { width: 30px; height: 30px; }
+  .dA-llavero .dA-etq__nombre { font-size: .74rem; font-stretch: 100%; letter-spacing: -.01em; overflow-wrap: normal; hyphens: auto; }
+  .dA-casilla--recepcion { grid-column: 1 / -1; }
+  .dA-casilla--recepcion .dA-llave { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 34px 14px 16px; gap: 6px 12px; }
+}

@@ -32,7 +32,7 @@ const dias = CONDICIONES.pruebaDias;
         <h1 id="hero-t">Mientras cortas, <span class="dx-it">tu WhatsApp</span> pierde clientes.</h1>
         <p class="dA-lead">Recepzia contesta por ti, busca un hueco real en tu agenda y deja la cita apuntada. A las 23:14 también.</p>
         <div class="dA-ctas">
-          <a class="rz-btn rz-btn--oro dA-cta" href={waDemo()} rel="noopener" data-evento="demo-wa"><Campana tam={24} tinta="#0F2233" halo={false} /> Pruébala por WhatsApp</a>
+          <a class="rz-btn rz-btn--oro dA-cta" href={waDemo()} rel="noopener" data-evento="demo-wa"><Campana tam={24} tinta="#0F2233" arco="#16324F" halo={false} /> Pruébala por WhatsApp</a>
           <a class="dA-secundario" href={waVentas(MSG_PRUEBA)} rel="noopener">o empieza tus {dias} días gratis →</a>
         </div>
         <p class="dA-nota">0&nbsp;% de comisión · Sin permanencia · Desde {DESDE}&nbsp;€/mes + IVA</p>
@@ -124,10 +124,13 @@ const dias = CONDICIONES.pruebaDias;
   </section>
 
   <section class="dA-sec dA-crema2" aria-labelledby="faq-t">
-    <div class="rz-wrap">
-      <h2 id="faq-t" class="dA-h2 dA-h2--s">Preguntas de mostrador</h2>
+    <div class="rz-wrap dA-faq">
+      <div class="dA-faq__cab">
+        <p class="dA-eyebrow dA-eyebrow--tinta">Dudas</p>
+        <h2 id="faq-t" class="dA-h2 dA-h2--s">Preguntas de mostrador</h2>
+        <p class="dA-mas dA-mas--tinta"><a href="/faq">Todas las preguntas</a></p>
+      </div>
       <Faq items={FAQ_PORTADA} />
-      <p class="dA-mas dA-mas--tinta"><a href="/faq">Todas las preguntas</a></p>
     </div>
   </section>
 
