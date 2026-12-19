@@ -52,7 +52,7 @@ export default async function WaitlistPage() {
                 {r.status === "offered" && <Badge color="gold" size="sm"><Icon name="bell" size={11} /> Oferta enviada</Badge>}
               </div>
               <div className="ruby-wl-meta">
-                {r.service.name} · {r.barber ? r.barber.name.split(" ")[0] : "cualquier barbero"}
+                {r.service.name} · {r.barber ? r.barber.name.split(" ")[0] : "cualquiera del equipo"}
                 {` · ${r.client.visits} visitas`}
                 {` · esperando desde ${fmtDateShort(r.createdAt)}`}
                 {r.offeredBookingSlot && ` · ofertado ${fmtDateShort(r.offeredBookingSlot)} ${fmtTime(r.offeredBookingSlot)}`}

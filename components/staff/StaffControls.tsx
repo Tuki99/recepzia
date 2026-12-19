@@ -518,7 +518,7 @@ export function ExceptionForm({ barberId }: { barberId: string | null }) {
     <form className="ruby-staff-action-form ruby-exception-form" onSubmit={(event) => { event.preventDefault(); submit(); }}>
       <fieldset>
         <legend>Añadir día no disponible</legend>
-        <p>{barberId ? "Esta ausencia solo afectará a la agenda de este profesional." : "Este cierre afectará a toda la agenda de la barbería."}</p>
+        <p>{barberId ? "Esta ausencia solo afectará a la agenda de este profesional." : "Este cierre afectará a toda la agenda del negocio."}</p>
         <div className="ruby-exception-fields">
           <div className="ruby-field-stack">
             <label htmlFor={`exception-${barberId || "all"}-date`}>Fecha</label>

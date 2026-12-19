@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Icon, RubyMark, Avatar } from "@/components/ui";
 import { logoutAction } from "@/app/login/actions";
 import { ROLE_LABEL, type Role } from "@/lib/constants";
+import { useSector } from "@/components/BotName";
 
 export interface NavItem {
   href: string;
@@ -59,6 +60,8 @@ interface ShellProps {
 
 export default function Shell({ shopName, user, nav, mobileTabs, accountItems = [], notifications, showNotifications = true, tz = "Europe/Madrid", primaryAction, hidePrimaryAction = false, rubyStatus, children }: ShellProps) {
   const pathname = usePathname();
+  const sector = useSector();
+  const roleLabel = user.role === "barber" ? sector.staffSingular : ROLE_LABEL[user.role];
   const [mOpen, setMOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -158,7 +161,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
             <Avatar name={user.name} hue={18} size={34} />
             <div className="ruby-user-meta">
               <div className="ruby-user-name">{user.name}</div>
-              <div className="ruby-user-role">{ROLE_LABEL[user.role]}</div>
+              <div className="ruby-user-role">{roleLabel}</div>
             </div>
           </div>
           <form action={logoutAction}>
@@ -237,7 +240,7 @@ export default function Shell({ shopName, user, nav, mobileTabs, accountItems = 
                 <Avatar name={user.name} hue={18} size={44} />
                 <div>
                   <div className="ruby-msheet-title">{user.name}</div>
-                  <div className="ruby-msheet-sub">{ROLE_LABEL[user.role]} · {shopName}</div>
+                  <div className="ruby-msheet-sub">{roleLabel} · {shopName}</div>
                 </div>
               </div>
               <div className="ruby-msheet-list">

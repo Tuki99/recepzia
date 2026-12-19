@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { requireTenantContext } from "@/lib/ctx";
 import { botNameOf } from "@/lib/receptionist";
+import { verticalOf } from "@/lib/vertical";
 import { Icon, EmptyState } from "@/components/ui";
 import { ymdInTz, parseYmd, dayBoundsTz, addDaysYmd, mondayOfYmd, monthGridYmd, hourInTz } from "@/lib/dates";
 import { WEEKDAYS_ABBR, WEEKDAYS, eur, type Role } from "@/lib/constants";
@@ -162,7 +163,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
         {bookings.length === 0 && (
           <EmptyState compact image={null} icon="calendar" title="Sin citas en este periodo">
-            Cuando {botName} agende por WhatsApp, las verás aquí por día y barbero.
+            Cuando {botName} agende por WhatsApp, las verás aquí por día y por {verticalOf(tenant).staffSingular.toLowerCase()}.
           </EmptyState>
         )}
       </section>
@@ -348,7 +349,7 @@ async function DayPage({ anchor, todayYmd, href, barberSel }: { anchor: string; 
       <section className="ruby-card ruby-day-card">
         {columns.length === 0 ? (
           <EmptyState compact image={null} icon="team" title="Sin profesionales activos">
-            Da de alta a tu equipo en Gestión → Barberos y servicios para ver su agenda.
+            Da de alta a tu equipo en Equipo → {verticalOf(tenant).staffPlural} para ver su agenda.
           </EmptyState>
         ) : closed ? (
           <div className="ag-closed">

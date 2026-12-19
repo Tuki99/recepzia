@@ -80,7 +80,7 @@ export default async function AdminPage() {
                 <div className="ruby-tenant-mark" style={{ background: `linear-gradient(135deg, ${operationalColor(t.primaryColor)}, color-mix(in oklch, ${operationalColor(t.primaryColor)}, black 25%))` }}>{t.name.charAt(0)}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <Link href={`/admin/tenants/${t.id}`} className="ruby-tenant-name" style={{ display: "block" }} title="Abrir ficha (plan, precio, plantillas, baja)">{t.name} <span style={{ fontSize: 11, color: "var(--fg-2)" }}>· editar</span></Link>
-                  <div className="ruby-tenant-city">{t.city} · {cnt(barberG, t.id)} barberos {waSet.has(t.id) ? "· WA ✓" : ""}</div>
+                  <div className="ruby-tenant-city">{t.city} · {cnt(barberG, t.id)} profesionales {waSet.has(t.id) ? "· WA ✓" : ""}</div>
                 </div>
                 <span className={`ruby-badge ${badge.cls} ruby-badge-sm`}>{badge.label}</span>
               </div>

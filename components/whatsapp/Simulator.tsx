@@ -1,5 +1,5 @@
 "use client";
-import { useBotName } from "@/components/BotName";
+import { useBotName, useSector } from "@/components/BotName";
 
 import { useState, useRef, useEffect } from "react";
 import { Icon } from "@/components/ui";
@@ -18,9 +18,9 @@ function renderBody(body: string) {
   );
 }
 
-const CHIPS = [
+const chipsFor = (sectorKey: string) => [
   "Hola",
-  "Quiero un corte",
+  sectorKey === "barberia" ? "Quiero un corte" : "Quiero una cita",
   "¿Qué precios tenéis?",
   "Mis citas",
   "Cancelar mi cita",
@@ -38,6 +38,8 @@ export default function Simulator({ shopName, personas = [] }: { shopName: strin
   const [PHONE, setPhone] = useState(options[0].phone);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const botName = useBotName();
+  const sector = useSector();
+  const CHIPS = chipsFor(sector.key);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -123,7 +125,7 @@ export default function Simulator({ shopName, personas = [] }: { shopName: strin
         <div className="ruby-phone-notch" />
         <div className="ruby-phone-screen">
           <div className="ruby-wa-head">
-            <div className="ruby-wa-av">R</div>
+            <div className="ruby-wa-av">{botName.charAt(0).toUpperCase()}</div>
             <div style={{ flex: 1 }}>
               <div className="ruby-wa-name">{botName} · {shopName}</div>
               <div className="ruby-wa-status">{typing ? "escribiendo…" : "en línea"}</div>
@@ -199,7 +201,7 @@ export default function Simulator({ shopName, personas = [] }: { shopName: strin
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {[
               ["chat", "Entiende lenguaje natural", "Tus clientes escriben como siempre; nada de menús de botones."],
-              ["calendar", "Agenda sola", "Comprueba huecos reales del barbero y crea la cita confirmada."],
+              ["calendar", "Agenda sola", "Comprueba huecos reales de tu equipo y crea la cita confirmada."],
               ["sparkle", "Recupera cancelaciones", "Cuando se cae una cita, ofrece el hueco al de la lista de espera. Pruébalo: cancela como un cliente y luego habla como el primero de la lista."],
             ].map(([ic, t, d]) => (
               <div key={t} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>

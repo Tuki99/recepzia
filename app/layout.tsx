@@ -10,7 +10,7 @@ import "@fontsource-variable/manrope/index.css";
 
 export const metadata: Metadata = {
   title: "Recepzia",
-  description: "Recepcionista WhatsApp + CRM para barberías. Una recepcionista de Recepzia.",
+  description: "Recepcionista WhatsApp + CRM para negocios con cita. Una recepcionista de Recepzia.",
 };
 
 export const viewport: Viewport = {

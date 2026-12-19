@@ -39,8 +39,8 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
       <PageHead eyebrow="Recepzia" title="Auditoría global" sub={`Últimos ${rows.length} eventos de toda la plataforma`} />
 
       <form method="GET" className="ruby-card" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <select className="ruby-input" name="tenant" defaultValue={tenant} style={{ maxWidth: 220 }} aria-label="Filtrar por barbería">
-          <option value="">Todas las barberías</option>
+        <select className="ruby-input" name="tenant" defaultValue={tenant} style={{ maxWidth: 220 }} aria-label="Filtrar por negocio">
+          <option value="">Todos los negocios</option>
           {tenants.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
         <input className="ruby-input" name="q" defaultValue={q} placeholder="Filtrar por acción (login, backup, cron…)" style={{ maxWidth: 280 }} aria-label="Filtrar por acción" />
@@ -50,7 +50,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
       <div className="ruby-card ruby-table-wrap">
         <table className="ruby-table">
           <thead>
-            <tr><th>Cuándo</th><th>Barbería</th><th>Acción</th><th>Quién</th><th>Detalle</th></tr>
+            <tr><th>Cuándo</th><th>Negocio</th><th>Acción</th><th>Quién</th><th>Detalle</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (

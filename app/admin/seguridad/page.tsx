@@ -15,7 +15,7 @@ export default async function SeguridadPage() {
       <PageHead
         eyebrow="Tu cuenta"
         title="Seguridad"
-        sub="Tu cuenta abre todas las barberías: protégela con un código del móvil además de la contraseña."
+        sub="Tu cuenta abre todos los negocios: protégela con un código del móvil además de la contraseña."
       />
       <TwoFactorSetup enabledAt={enabledAt} account={u?.email ?? ""} />
     </div>

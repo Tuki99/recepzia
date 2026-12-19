@@ -88,8 +88,8 @@ export function UserCreate({ tenants }: { tenants: TenantOpt[] }) {
           <option value="admin">Admin (Recepzia)</option>
         </select>
         {role !== "admin" && (
-          <select className="ruby-input" value={tenantId} onChange={(e) => setTenantId(e.target.value)} aria-label="Barbería">
-            <option value="">— Elegir barbería</option>
+          <select className="ruby-input" value={tenantId} onChange={(e) => setTenantId(e.target.value)} aria-label="Negocio">
+            <option value="">— Elegir negocio</option>
             {tenants.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         )}

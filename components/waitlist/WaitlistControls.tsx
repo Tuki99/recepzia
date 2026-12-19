@@ -92,8 +92,8 @@ export function AddWaitlistForm({ services, barbers }: { services: Option[]; bar
         <select className="ruby-input" value={serviceId} onChange={(e) => setServiceId(e.target.value)} aria-label="Servicio deseado">
           {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
-        <select className="ruby-input" value={barberId} onChange={(e) => setBarberId(e.target.value)} aria-label="Barbero preferido">
-          <option value="">Cualquier barbero</option>
+        <select className="ruby-input" value={barberId} onChange={(e) => setBarberId(e.target.value)} aria-label="Profesional preferido">
+          <option value="">Cualquiera del equipo</option>
           {barbers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
         <button className="ruby-btn ruby-btn-primary" onClick={submit} disabled={pending || !name.trim() || !phone.trim() || !serviceId}>

@@ -21,7 +21,7 @@ async function buildSettings(): Promise<SettingView[]> {
     { key: "ai.bot.testTenants", label: "Negocios que prueban ese modelo (slugs, separados por comas)", placeholder: "barberia-demo" },
     { key: "ai.assistant.provider", label: "Proveedor del asistente", options: PROVIDER_OPTS },
     { key: "ai.assistant.model", label: "Modelo del asistente", placeholder: "claude-haiku-4-5" },
-    { key: "ai.bot.dailyLimit", label: "Límite diario global (runs IA/día por barbería)", placeholder: "200" },
+    { key: "ai.bot.dailyLimit", label: "Límite diario global (runs IA/día por negocio)", placeholder: "200" },
     { key: "ai.transcribe.model", label: "Modelo para transcribir notas de voz (necesita la clave OpenAI)", placeholder: "gpt-4o-mini-transcribe" },
     { key: "billing.trialDays", label: "Días de prueba para negocios nuevos", placeholder: "14" },
     { key: "ai.cost.inputPerMTok", label: "Precio IA: entrada ($ por millón de tokens, para estimar el coste)", placeholder: "consulta la tarifa del modelo" },

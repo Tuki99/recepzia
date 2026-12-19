@@ -33,7 +33,7 @@ export default async function AdminUsersPage() {
             <tr>
               <th>Usuario</th>
               <th>Rol</th>
-              <th>Barbería</th>
+              <th>Negocio</th>
               <th>Estado</th>
               <th style={{ textAlign: "right" }}>Acciones</th>
             </tr>

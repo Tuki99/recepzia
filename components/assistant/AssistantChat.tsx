@@ -1,5 +1,5 @@
 "use client";
-import { useBotName } from "@/components/BotName";
+import { useBotName, useSector } from "@/components/BotName";
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -31,7 +31,7 @@ interface Msg {
 
 const TOOL_LABEL: Record<string, string> = {
   get_overview: "resumen", get_revenue: "ingresos", get_agenda: "agenda", query_bookings: "citas",
-  get_barber_stats: "barberos", find_clients: "clientes", get_waitlist_and_recovery: "lista de espera",
+  get_barber_stats: "equipo", find_clients: "clientes", get_waitlist_and_recovery: "lista de espera",
   list_conversations: "conversaciones", get_conversation: "chat",
   get_my_day: "mi agenda", get_my_next_client: "próxima cita", get_my_free_slots: "mis huecos",
   get_my_services: "mis servicios", get_my_schedule: "mi horario", get_my_activity: "mi actividad",
@@ -58,6 +58,7 @@ export default function AssistantChat({
 }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const botName = useBotName();
+  const sector = useSector();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [provider, setProvider] = useState<Provider>(defaultProvider);
@@ -102,9 +103,10 @@ export default function AssistantChat({
     if (SR) setVoiceOk(true);
   }, []);
 
+  const esBarberia = sector.key === "barberia";
   const SUGERENCIAS = mode === "barber"
-    ? ["¿Qué tengo hoy?", "¿Quién es mi siguiente cliente?", "¿Qué huecos tengo mañana para un corte?", "¿Qué servicios realizo?", "¿Cuál es mi horario esta semana?", "Resume mi actividad esta semana"]
-    : ["¿Cómo va el día de hoy?", "¿Qué huecos quedan mañana?", "¿Cómo está la lista de espera?", "Pon libre a un barbero el próximo lunes", "Mueve una cita de mañana a otra hora", "Sube el precio del corte a 16 €"];
+    ? ["¿Qué tengo hoy?", "¿Quién es mi siguiente cliente?", esBarberia ? "¿Qué huecos tengo mañana para un corte?" : "¿Qué huecos tengo mañana?", "¿Qué servicios realizo?", "¿Cuál es mi horario esta semana?", "Resume mi actividad esta semana"]
+    : ["¿Cómo va el día de hoy?", "¿Qué huecos quedan mañana?", "¿Cómo está la lista de espera?", esBarberia ? "Pon libre a un barbero el próximo lunes" : "Pon libre a alguien del equipo el próximo lunes", "Mueve una cita de mañana a otra hora", esBarberia ? "Sube el precio del corte a 16 €" : "Sube 2 € el precio de un servicio"];
 
   async function send(text: string) {
     const q = text.trim();

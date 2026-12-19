@@ -108,7 +108,7 @@ export default async function StaffPage() {
         })}
         {barbers.length === 0 && (
           <div className="ruby-card" style={{ gridColumn: "1 / -1", textAlign: "center", padding: 32, color: "var(--fg-2)" }}>
-            Todavía no hay barberos. Da de alta al primero para empezar a recibir reservas.
+            Todavía no hay nadie en el equipo. Da de alta al primero para empezar a recibir reservas.
           </div>
         )}
       </div>
@@ -116,8 +116,8 @@ export default async function StaffPage() {
       <div className="ruby-card" style={{ marginTop: 24 }}>
         <div className="ruby-card-head">
           <div>
-            <h2 className="ruby-card-title" style={{ fontSize: 16 }}><Icon name="calendar" size={15} /> Cierres de toda la barbería</h2>
-            <p className="ruby-card-sub">Festivos u otros días que afectan a todos los barberos a la vez.</p>
+            <h2 className="ruby-card-title" style={{ fontSize: 16 }}><Icon name="calendar" size={15} /> Cierres de todo el negocio</h2>
+            <p className="ruby-card-sub">Festivos u otros días que afectan a todo el equipo a la vez.</p>
           </div>
           <ExceptionForm barberId={null} />
         </div>
