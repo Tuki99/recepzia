@@ -22,6 +22,8 @@ export const SETTING_ENV: Record<string, string> = {
   "wa.cost.utility": "RUBY_WA_COST_UTILITY",
   "wa.cost.marketing": "RUBY_WA_COST_MARKETING",
   "billing.trialDays": "RUBY_TRIAL_DAYS",
+  // Demo por sector: slug del negocio que tiene conectado el número de la demo
+  "demo.hubTenant": "RECEPZIA_DEMO_HUB",
   "ai.key.anthropic": "ANTHROPIC_API_KEY",
   "ai.key.openai": "OPENAI_API_KEY",
   "smtp.host": "SMTP_HOST",

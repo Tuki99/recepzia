@@ -10,6 +10,8 @@ import { getTenant } from "../tenant";
 import { buildBotPrompts } from "./prompt";
 import { getBotTools, type BotToolCtx } from "./agent-tools";
 import { checkBudget, recordUsage } from "./spend";
+import { isDemoSlug } from "../demo";
+import { demoHubId } from "../demo-hub";
 
 /** Proveedor del BOT (independiente de LLM_PROVIDER, que es del dashboard). */
 
@@ -52,7 +54,11 @@ export async function tryAgentTurn(args: {
     const tenant = await getTenant(tenantId);
     if (!tenant) return null;
 
-    if (!(await checkBudget(tenantId, tenant.timezone))) return null;
+    // Demo por sector: los negocios ficticios comparten el tope diario del
+    // número de la demo (el mismo que tenía antes de repartirse por sectores).
+    const demo = isDemoSlug(tenant.slug);
+    const budgetId = demo ? (await demoHubId()) ?? tenantId : tenantId;
+    if (!(await checkBudget(budgetId, tenant.timezone))) return null;
 
     const prompts = await buildBotPrompts(tenantId, db, client ? { id: client.id, name: client.name, botNotes: client.botNotes || "" } : null);
     if (!prompts) return null; // negocio sin configurar → reglas
@@ -102,7 +108,7 @@ export async function tryAgentTurn(args: {
       promptCache: provider === "anthropic",
     };
     let result = await runAgent(agentInput);
-    await recordUsage(tenantId, result.usage, tenant.timezone).catch(() => {});
+    await recordUsage(budgetId, result.usage, tenant.timezone).catch(() => {});
 
     // GUARDARRAÍLES anti-palabras-sin-hechos (ambos de casos reales):
     // 1) Confirmación fantasma: "¡Listo! Tu cita está confirmada ✅" SIN llamar
@@ -132,7 +138,7 @@ export async function tryAgentTurn(args: {
         ...agentInput,
         messages: [...messages, { role: "assistant" as const, content: result.answer }, { role: "user" as const, content: correction }],
       });
-      await recordUsage(tenantId, result.usage, tenant.timezone).catch(() => {});
+      await recordUsage(budgetId, result.usage, tenant.timezone).catch(() => {});
     }
 
     let answer = (result.answer || "").trim();
@@ -149,7 +155,7 @@ export async function tryAgentTurn(args: {
     if (!answer) return null;
     // La IA ha contestado de verdad: cuenta para el cupo mensual del plan
     // (una vez por cliente y ventana de 24 h). Nunca bloquea la respuesta.
-    if (args.countQuota !== false) {
+    if (args.countQuota !== false && !demo) {
       const { countConversation } = await import("../quota");
       await countConversation(tenantId, conv.id).catch((e) => console.error(`cupo: fallo contando (tenant ${tenantId})`, e));
     }

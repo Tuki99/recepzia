@@ -24,6 +24,7 @@ async function buildSettings(): Promise<SettingView[]> {
     { key: "ai.bot.dailyLimit", label: "Límite diario global (runs IA/día por negocio)", placeholder: "200" },
     { key: "ai.transcribe.model", label: "Modelo para transcribir notas de voz (necesita la clave OpenAI)", placeholder: "gpt-4o-mini-transcribe" },
     { key: "billing.trialDays", label: "Días de prueba para negocios nuevos", placeholder: "14" },
+    { key: "demo.hubTenant", label: "Negocio con el número de la demo (slug; vacío = demo por sector apagada)", placeholder: "recepzia-demo" },
     { key: "ai.cost.inputPerMTok", label: "Precio IA: entrada ($ por millón de tokens, para estimar el coste)", placeholder: "consulta la tarifa del modelo" },
     { key: "ai.cost.outputPerMTok", label: "Precio IA: salida ($ por millón de tokens)", placeholder: "consulta la tarifa del modelo" },
     { key: "ai.cost.cachePerMTok", label: "Precio IA: lectura de caché ($ por millón de tokens)", placeholder: "consulta la tarifa del modelo" },

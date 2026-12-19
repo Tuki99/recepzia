@@ -1,5 +1,6 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
+import { waCredsFor } from "../demo-hub";
 import { prisma } from "../db";
 import { tenantDb } from "../tenant-db";
 import { decryptSecret } from "../crypto";
@@ -66,7 +67,8 @@ export async function dispatchSend(tenantId: string, phone: string, body: string
 }
 
 async function sendViaMeta(tenantId: string, phone: string, body: string): Promise<void> {
-  const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { waAccessToken: true, waPhoneNumberId: true } });
+  // Los negocios ficticios de la demo por sector envían con el número de la demo.
+  const tenant = await waCredsFor(tenantId);
   const token = decryptSecret(tenant?.waAccessToken);
   const phoneId = tenant?.waPhoneNumberId;
   if (!token || !phoneId) return; // sin credenciales: solo dev (no se envía a Meta) — esto NO es un fallo

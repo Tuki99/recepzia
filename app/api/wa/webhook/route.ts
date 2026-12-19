@@ -8,6 +8,8 @@ import { handleIncomingMedia } from "@/lib/bot/media";
 import { decryptSecret } from "@/lib/crypto";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { recordIncident, explainMetaCode } from "@/lib/incidents";
+import { isDemoHub } from "@/lib/demo-hub";
+import { routeDemoMessage, routeDemoMedia } from "@/lib/bot/demo-router";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +89,8 @@ export async function POST(req: Request) {
         // Kill-switch por barbería: pausada o de baja → el bot no procesa ni
         // responde (corte de emergencia de una barbería entera, no chat a chat).
         if (tenant.status === "paused" || tenant.status === "churned") continue;
+        // Número de la demo: reparte cada cliente al negocio ficticio de su sector.
+        const demoHub = await isDemoHub(tenant.slug);
         for (const m of value?.messages || []) {
           // extractIncomingText traduce tanto texto normal como respuestas
           // interactivas (botón/lista) a texto plano — antes solo se leía
@@ -98,7 +102,8 @@ export async function POST(req: Request) {
             const media = extractIncomingMedia(m);
             if (!media) continue;
             try {
-              await handleIncomingMedia(tenant.id, m.from, media, { waMessageId: m.id });
+              if (demoHub) await routeDemoMedia(tenant.id, m.from, media, { waMessageId: m.id });
+              else await handleIncomingMedia(tenant.id, m.from, media, { waMessageId: m.id });
             } catch (e) {
               console.error(`webhook: fallo procesando multimedia ${m.id ?? "(sin id)"} (tenant ${tenant.id})`, e);
             }
@@ -113,7 +118,8 @@ export async function POST(req: Request) {
           // mensajes/statuses/changes de ESTE MISMO payload, perdiendo
           // mensajes de otros clientes que nada tenían que ver con el fallo.
           try {
-            await handleIncomingMessage(tenant.id, m.from, text, { waMessageId: m.id });
+            if (demoHub) await routeDemoMessage(tenant.id, m.from, text, { waMessageId: m.id });
+            else await handleIncomingMessage(tenant.id, m.from, text, { waMessageId: m.id });
           } catch (e) {
             console.error(`webhook: fallo procesando mensaje ${m.id ?? "(sin id)"} (tenant ${tenant.id})`, e);
           }
