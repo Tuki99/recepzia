@@ -33,6 +33,7 @@ const n = SECTORES.length;
     {SECTORES.map((s, i) => {
       const a = ASISTENTES[s.slug];
       const img = IMG[s.slug];
+      const primera = s.chat.findIndex((m) => m.de === 'recepcion');
       return (
         <li class={`rf-story rf-story--${tonos[i % 3]}`} style={`--sc:${a.color}`} data-story>
           <span class="rf-story__progreso" aria-hidden="true"><i></i></span>
@@ -48,7 +49,7 @@ const n = SECTORES.length;
           <ol class="rf-story__chat" role="list">
             {s.chat.map((m, j) => (
               <li class={`rf-sb rf-sb--${m.de}`} style={`--j:${j}`}>
-                <span class="rf-sr">{m.de === 'cliente' ? 'Cliente: ' : `${a.nombre}: `}</span>{m.de === 'recepcion' ? conNombre(s, m.txt) : m.txt}
+                <span class="rf-sr">{m.de === 'cliente' ? 'Cliente: ' : `${a.nombre}: `}</span>{j === primera ? conNombre(s, m.txt) : m.txt}
               </li>
             ))}
           </ol>

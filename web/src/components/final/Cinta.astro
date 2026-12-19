@@ -11,9 +11,9 @@ const { frases } = Astro.props;
       {[0, 1].map(() => <span class="rf-cinta__trozo">{[...frases, ...frases].map((c) => <span>{c}<i></i></span>)}</span>)}
     </span>
   </p>
-  <button type="button" class="rf-cinta__pausa" data-cinta-pausa aria-pressed="false">
+  <button type="button" class="rf-cinta__pausa" data-cinta-pausa>
     <span class="rf-cinta__ico-pausa"><Icono n="pausa" tam={16} /></span><span class="rf-cinta__ico-play"><Icono n="play" tam={16} /></span>
-    <span>Pausar cinta</span>
+    <span class="rf-cinta__lbl"><span class="rf-cinta__txt-pausa">Pausar cinta</span><span class="rf-cinta__txt-play">Reanudar cinta</span></span>
   </button>
 </div>
 <script>
@@ -22,7 +22,6 @@ const { frases } = Astro.props;
     b?.addEventListener('click', () => {
       const p = !w.classList.contains('pausada');
       w.classList.toggle('pausada', p);
-      b.setAttribute('aria-pressed', String(p));
     });
   });
 </script>

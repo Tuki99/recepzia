@@ -15,7 +15,7 @@ const title = 'Sectores: recepcionista con IA para negocios con cita · Recepzia
 const description = 'Barberías, peluquerías, estética, uñas, tatuaje, talleres, veterinarias, fisioterapia, podología, dental y consultas: Recepzia se adapta a tu oficio.';
 const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Sectores', path: '/sectores' }];
 ---
-<Base title={title} description={description} path="/sectores" jsonld={[paginaJsonLd({ tipo: 'CollectionPage', path: '/sectores', nombre: title, descripcion: description }), migasJsonLd(migas)]}>
+<Base title={title} description={description} path="/sectores" legacy={false} jsonld={[paginaJsonLd({ tipo: 'CollectionPage', path: '/sectores', nombre: title, descripcion: description }), migasJsonLd(migas)]}>
 <Movimiento />
 <div class="rf">
   <section class="rf-sec rf-tinta rf-oscuro rf-sect rf-sect--top" aria-labelledby="sect-h1">

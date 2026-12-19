@@ -11,6 +11,7 @@ import { slugApp } from './dir';
 export interface Asistente {
   nombre: string;   // nombre de la asistente en ese sector
   etiqueta: string; // «mi <etiqueta>» en el mensaje de la demo
+  lugar: string;    // «la recepcionista con IA de <lugar>» (con artículo)
   color: string;    // color propio del sector (solo decorativo: medallón de la story)
 }
 
@@ -19,29 +20,37 @@ export interface Asistente {
 // slugApp es la clave de la app (lib/vertical.ts), en SLUG_APP de dir.ts: «… para mi clínica dental [dental]».
 // Las rutas /wa/<...> usan el slug de la URL de la web.
 export const ASISTENTES: Record<string, Asistente> = {
-  barberia: { nombre: 'Ruby', etiqueta: 'barbería', color: '#8C2F39' },
-  peluqueria: { nombre: 'Gala', etiqueta: 'peluquería', color: '#B8742A' },
-  estetica: { nombre: 'Vera', etiqueta: 'centro de estética', color: '#C2654D' },
-  unas: { nombre: 'Mila', etiqueta: 'salón de uñas', color: '#7A5A9E' },
-  'cejas-y-pestanas': { nombre: 'Lara', etiqueta: 'estudio de cejas y pestañas', color: '#A86F7D' },
-  tatuaje: { nombre: 'Kira', etiqueta: 'estudio de tatuaje', color: '#2A2A33' },
-  taller: { nombre: 'Toni', etiqueta: 'taller', color: '#9A5424' },
-  veterinaria: { nombre: 'Luna', etiqueta: 'clínica veterinaria', color: '#5E8A6B' },
-  'peluqueria-canina': { nombre: 'Bimba', etiqueta: 'peluquería canina', color: '#2F8A86' },
-  fisioterapia: { nombre: 'Nora', etiqueta: 'clínica de fisioterapia', color: '#2F7A5D' },
-  podologia: { nombre: 'Pilar', etiqueta: 'consulta de podología', color: '#A9572F' },
-  'clinica-dental': { nombre: 'Dana', etiqueta: 'clínica dental', color: '#4F7FA6' },
-  clinica: { nombre: 'Iris', etiqueta: 'consulta', color: '#3F6E99' },
+  barberia: { nombre: 'Ruby', etiqueta: 'barbería', lugar: 'la barbería', color: '#8C2F39' },
+  peluqueria: { nombre: 'Gala', etiqueta: 'peluquería', lugar: 'la peluquería', color: '#B8742A' },
+  estetica: { nombre: 'Vera', etiqueta: 'centro de estética', lugar: 'el centro', color: '#C2654D' },
+  unas: { nombre: 'Mila', etiqueta: 'salón de uñas', lugar: 'el salón', color: '#7A5A9E' },
+  'cejas-y-pestanas': { nombre: 'Lara', etiqueta: 'estudio de cejas y pestañas', lugar: 'el estudio', color: '#A86F7D' },
+  tatuaje: { nombre: 'Kira', etiqueta: 'estudio de tatuaje', lugar: 'el estudio', color: '#2A2A33' },
+  taller: { nombre: 'Toni', etiqueta: 'taller', lugar: 'el taller', color: '#9A5424' },
+  veterinaria: { nombre: 'Luna', etiqueta: 'clínica veterinaria', lugar: 'la clínica', color: '#5E8A6B' },
+  'peluqueria-canina': { nombre: 'Bimba', etiqueta: 'peluquería canina', lugar: 'la peluquería', color: '#2F8A86' },
+  fisioterapia: { nombre: 'Nora', etiqueta: 'clínica de fisioterapia', lugar: 'el centro', color: '#2F7A5D' },
+  podologia: { nombre: 'Pilar', etiqueta: 'consulta de podología', lugar: 'la consulta', color: '#A9572F' },
+  'clinica-dental': { nombre: 'Dana', etiqueta: 'clínica dental', lugar: 'la clínica', color: '#4F7FA6' },
+  clinica: { nombre: 'Iris', etiqueta: 'consulta', lugar: 'la consulta', color: '#3F6E99' },
 };
 export const asistente = (s: Sector) => ASISTENTES[s.slug];
 
 export const mensajeSector = (s: Sector) =>
   `Hola, quiero probar la demo para mi ${ASISTENTES[s.slug].etiqueta} [${slugApp(s)}]`;
 
-// Saludo de la story con el nombre de la asistente («Hola, soy Ruby, la recepcionista con IA…»).
-export const conNombre = (s: Sector, txt: string) =>
-  txt.replace(/soy la recepcionista con IA/i, `soy ${ASISTENTES[s.slug].nombre}, la recepcionista con IA`);
-
+// Primera respuesta de cada story: la asistente se presenta con su nombre y dice que es una IA
+// (promesa de marca). Conserva la mayúscula del texto original y el saludo si lo hay.
+export const conNombre = (s: Sector, txt: string) => {
+  const a = ASISTENTES[s.slug];
+  if (/soy la recepcionista con IA/i.test(txt)) {
+    return txt.replace(/(s)oy la recepcionista con IA/i, (_, ese: string) => `${ese}oy ${a.nombre}, la recepcionista con IA`);
+  }
+  const de = a.lugar.replace(/^el /, 'del ').replace(/^la /, 'de la ');
+  const yo = `Soy ${a.nombre}, la recepcionista con IA ${de}.`;
+  const m = txt.match(/^(¡[^!]+!|Hola,)\s*/);
+  return m ? `${m[1]} ${yo} ${txt.slice(m[0].length)}` : `${yo} ${txt}`;
+};
 const pf = plan(CONDICIONES.fundadores.plan);
 export const MSG_PRUEBA = `Hola, quiero probar Recepzia ${CONDICIONES.pruebaDias} días gratis en mi negocio.`;
 export const MSG_FUNDADOR = `Hola, quiero una plaza de fundador de Recepzia (plan ${pf.nombre} a ${CONDICIONES.fundadores.precio} €).`;

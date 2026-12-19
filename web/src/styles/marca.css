@@ -11,7 +11,7 @@
   texto navy encima, o como color de texto sobre navy.
 */
 /* Títulos: Archivo ancha (cambio de marca 18-dic-2026, commit 104a932 de ~/recepzia). */
-@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var.woff2") format("woff2"); font-weight: 800; font-stretch: 100% 125%; font-display: swap; unicode-range: U+0020-00FF, U+2013-2026, U+20AC, U+2018-201E, U+2022; }
 :root {
   --navy: #16324F;
   --tinta: #0F2233;

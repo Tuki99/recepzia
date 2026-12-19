@@ -179,9 +179,11 @@
 .rf-cinta__pausa { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 2px solid var(--tinta); border-radius: var(--rf-r-pill); background: var(--crema-hi); color: var(--tinta); font: inherit; font-weight: 800; font-size: .82rem; cursor: pointer; }
 .rf-cinta__ico-play { display: none; }
 .rf-cinta.pausada .rf-cinta__ico-play { display: block; }
+.rf-cinta__txt-play, .rf-cinta.pausada .rf-cinta__txt-pausa { display: none; }
+.rf-cinta.pausada .rf-cinta__txt-play { display: inline; }
 .rf-cinta.pausada .rf-cinta__ico-pausa { display: none; }
-.rf-cinta__pausa[aria-pressed="true"] { background: var(--tinta); color: var(--crema-hi); }
-@media (max-width: 520px) { .rf-cinta__pausa span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .rf-cinta__pausa { padding: 0 12px; } }
+.rf-cinta.pausada .rf-cinta__pausa { background: var(--tinta); color: var(--crema-hi); }
+@media (max-width: 520px) { .rf-cinta__pausa .rf-cinta__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .rf-cinta__pausa { padding: 0 12px; } }
 @media (prefers-reduced-motion: reduce) {
   .rf-cinta__pausa { display: none; }
   .rf-cinta__pista { width: auto; flex-wrap: wrap; justify-content: center; }

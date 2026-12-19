@@ -34,7 +34,7 @@ const notas = [
   { h: '10:02', t: 'Te cancelan la de las 11. A las 11, el hueco sigue vacío.' },
 ];
 ---
-<Base title={title} description={description} path="/" app
+<Base title={title} description={description} path="/" app legacy={false}
   jsonld={[paginaJsonLd({ path: '/', nombre: title, descripcion: description, sobre: 'app' }), faqJsonLd(FAQ_PORTADA)]}>
 <Movimiento />
 <div class="rf">
@@ -91,8 +91,8 @@ const notas = [
   <section class="rf-sec rf-navy rf-oscuro rf-carta-sec" aria-labelledby="hace-t">
     <div class="rf-wrap rf-carta-sec__grid">
       <div class="rf-carta-sec__txt">
-        <Titular id="hace-t" clase="rf-h2" partes={[{ t: 'Hace de recepcionista.' }, { t: 'No se inventa nada.', it: true }]} />
-        <p class="rf-lead">Responde con la información que tú le das. Si no sabe algo, no se lo inventa: te pasa la conversación.</p>
+        <Titular id="hace-t" clase="rf-h2" partes={[{ t: 'Hace de recepcionista.' }, { t: 'Solo ofrece huecos reales de tu agenda.', it: true }]} />
+        <p class="rf-lead">Responde con la información que tú le das. Si no sabe algo, te pasa la conversación.</p>
       </div>
       <div class="rf-carta" data-rv>
         <p class="rf-sello rf-sello--ia">Avisa de que es una IA</p>
@@ -124,7 +124,7 @@ const notas = [
           </tbody>
         </table>
         <p class="rf-ticket-grande__gracias" aria-hidden="true">Gracias por su visita</p>
-        <p class="rf-fuente">{COMPARATIVA.fuente} Treatwell exige 12 meses de permanencia, según la misma fuente.</p>
+        <p class="rf-fuente">{COMPARATIVA.fuente}</p>
       </div>
     </div>
   </section>

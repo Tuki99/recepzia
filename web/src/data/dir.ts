@@ -45,7 +45,7 @@ export const COMPARATIVA = {
 export const HACE = [
   { t: 'Busca huecos reales y da la cita', d: 'Mira tu agenda de verdad y reserva. También con el profesional que pide el cliente.' },
   { t: 'Recuerda la cita 24 h antes', d: 'El día anterior, el cliente recibe su recordatorio por WhatsApp.' },
-  { t: 'Rellena los huecos cancelados', d: 'Si alguien cancela, ofrece el hueco a tu lista de espera.' },
+  { t: 'Ofrece los huecos cancelados a tu lista de espera', d: 'Si alguien cancela, ofrece el hueco a tu lista de espera.' },
   { t: 'Pide la reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo decides tú.' },
   { t: 'Te pasa la conversación', d: 'Si el cliente escribe PERSONA, o si no sabe algo, la conversación pasa a alguien de tu equipo.' },
   { t: 'Abierta 24/7 por WhatsApp', d: 'De día y de noche. Si se agota el tope de IA de tu plan, sigue contestando con respuestas fijas.' },

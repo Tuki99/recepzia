@@ -205,10 +205,10 @@ export const SECTORES: Sector[] = [
       { t: 'Urgencias', d: 'La recepcionista no diagnostica: si algo suena a urgencia, te avisa y da tu teléfono.' },
     ],
     chat: [
-      { de: 'cliente', txt: 'Hola, quería cita para vacunar a Luna.' },
+      { de: 'cliente', txt: 'Hola, quería cita para vacunar a Coco.' },
       { de: 'recepcion', txt: '¡Hola! Para vacunación tengo el jueves a las 10:30 o a las 17:00. ¿Cuál os va mejor?' },
       { de: 'cliente', txt: 'El jueves a las 17:00.' },
-      { de: 'recepcion', txt: 'Reservado: jueves a las 17:00, vacunación de Luna.' },
+      { de: 'recepcion', txt: 'Reservado: jueves a las 17:00, vacunación de Coco.' },
     ],
     faq: [
       { q: '¿Qué hace con las urgencias?', a: 'No da consejos médicos. Si un mensaje parece urgente, indica que llamen a la clínica y te lo marca.' },

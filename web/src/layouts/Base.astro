@@ -3,7 +3,8 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StickyCta from '../components/StickyCta.astro';
-import '../styles/legacy/barberia.css';
+// CSS heredado: solo en las páginas que aún no se han rediseñado (la portada y /sectores no lo cargan).
+import legacyCss from '../styles/legacy/barberia.css?url';
 import '../styles/marca.css';
 import '../styles/rz.css';
 import '../styles/base.css';
@@ -25,11 +26,13 @@ interface Props {
   app?: boolean;
   /** Imagen para redes (URL absoluta). */
   ogImage?: string;
+  /** Carga el CSS heredado (por defecto sí; la portada y /sectores no lo necesitan). */
+  legacy?: boolean;
 }
 const {
   title, description, path, canonical = 'https://recepzia.com' + (path === '/' ? '/' : path),
   ogType = 'website', ogTitle = title, ogDescription = description,
-  robots = null, jsonld = [], extraHead = '', app = false,
+  robots = null, jsonld = [], extraHead = '', app = false, legacy = true,
   ogImage = 'https://recepzia.com/assets/brand/og.png',
 } = Astro.props;
 const noindex = !!robots && robots.includes('noindex');
@@ -64,6 +67,7 @@ const clave = claveWa(path);
     <meta name="twitter:image" content={ogImage}>
     <Fragment set:html={extraHead} />
     <meta name="color-scheme" content="light">
+    {legacy && <link rel="stylesheet" href={legacyCss}>}
     <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
     <script type="application/ld+json" set:html={graph} />

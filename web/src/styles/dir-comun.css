@@ -3,7 +3,7 @@
   Solo la cargan index.astro y sectores.astro. Prefijo .dx-.
   Contraste: oro como texto solo sobre navy/tinta; sobre oro, texto tinta.
 */
-@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-italic-var.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-italic-var.woff2") format("woff2"); font-weight: 500 600; font-style: italic; font-display: swap; unicode-range: U+0020-00FF, U+2013-2026, U+20AC, U+2018-201E, U+2022; }
 
 .dx { overflow-x: clip; }
 .dx-it { font-family: "Fraunces", Georgia, "Times New Roman", serif; font-style: italic; font-weight: 600; font-stretch: normal; letter-spacing: -.01em; }

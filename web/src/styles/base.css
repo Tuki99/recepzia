@@ -5,9 +5,10 @@
   Prefijo .rf- (Recepzia final). Tokens de color en marca.css (:root).
   Contraste: el oro nunca es texto sobre crema. Sobre oro, texto tinta. Sobre navy, oro o crema.
 */
-@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-italic-var.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+/* Fuentes recortadas a latín y a los ejes usados (web/scripts/recortar-fuentes.mjs). */
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-var.woff2") format("woff2"); font-weight: 800; font-stretch: 100% 125%; font-display: swap; unicode-range: U+0020-00FF, U+2013-2026, U+20AC, U+2018-201E, U+2022; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-var.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0020-00FF, U+2013-2026, U+20AC, U+2018-201E, U+2022; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-italic-var.woff2") format("woff2"); font-weight: 500 600; font-style: italic; font-display: swap; unicode-range: U+0020-00FF, U+2013-2026, U+20AC, U+2018-201E, U+2022; }
 
 :root {
   --rf-ease: cubic-bezier(0.23, 1, 0.32, 1);
