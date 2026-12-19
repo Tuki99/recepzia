@@ -23,8 +23,8 @@ import Campana from './Campana.astro';
             <span class="dA-etq__nombre">{s.nombre}</span>
           </span>
           <span class="dA-etq__cara dA-etq__dorso">
-            <span class="dA-etq__mini">{s.nombre}</span>
-            {servicios(s).map((x) => <span class="dA-etq__serv">{x}</span>)}
+            <span class="dA-etq__mini" aria-hidden="true">{s.nombre}</span>
+            {servicios(s).map((x) => <><span class="dA-etq__serv">{x}</span>{" "}</>)}
             <span class="dA-etq__ir">Ver la página →</span>
           </span>
         </span>

@@ -50,7 +50,10 @@
 .dA-heroe__demo { position: relative; color: var(--crema-hi); }
 .dA-heroe__aura { display: none !important; }
 @media (min-width: 960px) {
-  .dA-heroe__grid { grid-template-columns: 1.15fr .85fr; gap: 56px; }
+  .dA-heroe__grid { grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: start; }
+  .dA-heroe { padding-top: clamp(32px, 6vh, 64px); }
+  .dA-heroe__texto { gap: 18px; padding-top: 8px; }
+  .dA-heroe #hero-t { font-size: clamp(2.5rem, min(5.6vw, 9.4vh), 5.2rem); }
   /* La campana se esconde tras el móvil, como la lámpara del mostrador: halo, no pegatina */
   .dA-heroe__aura { display: inline-grid !important; position: absolute; right: -40px; top: -54px; z-index: 0; opacity: .9; }
   .dA-heroe__demo .dx-demo { position: relative; z-index: 1; }
@@ -204,14 +207,17 @@
 
 /* Móvil: casillero compacto de 3 columnas; la etiqueta lleva a la página del oficio */
 @media (max-width: 699px) {
-  .dA-llavero { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
+  .dA-llavero { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
   .dA-llave { padding: 8px 6px 10px; }
   .dA-casilla__num { font-size: .62rem; padding: 1px 5px; }
   .dA-casilla__llave svg { width: 18px; height: 40px; }
-  .dA-llavero .dA-etq__dorso { display: none; }
+  .dA-llavero .dA-etq__dorso { display: block; padding: 2px 2px 0; font-size: .76rem; line-height: 1.35; color: #d3dce6; }
+  .dA-llavero .dA-etq__serv { display: inline; }
+  .dA-llavero .dA-etq__serv::before { content: none; }
+  .dA-llavero .dA-etq__serv + .dA-etq__serv::before { content: "· "; color: var(--oro); }
+  .dA-llavero .dA-etq__ir { display: none; }
   .dA-etq__frente { padding: 20px 6px 10px; gap: 6px; }
   .dA-etq__frente svg { width: 30px; height: 30px; }
-  .dA-llavero .dA-etq__nombre { font-size: .74rem; font-stretch: 100%; letter-spacing: -.01em; overflow-wrap: normal; hyphens: auto; }
-  .dA-casilla--recepcion { grid-column: 1 / -1; }
-  .dA-casilla--recepcion .dA-llave { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 34px 14px 16px; gap: 6px 12px; }
+  .dA-llavero .dA-etq__nombre { font-size: .9rem; font-stretch: 100%; letter-spacing: -.01em; overflow-wrap: normal; hyphens: auto; }
+  .dA-casilla--recepcion .dA-llave { padding: 34px 10px 14px; gap: 8px; }
 }

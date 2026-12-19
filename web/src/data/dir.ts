@@ -6,14 +6,14 @@ import type { Sector } from './sectores';
 export const SERVICIOS: Record<string, string[]> = {
   barberia: ['Corte y barba', 'Degradado', 'Con el barbero que pidas'],
   peluqueria: ['Color y corte', 'Mechas', 'Con tu estilista'],
-  estetica: ['Limpieza facial', 'Tratamientos de cabina', 'Precios y duración'],
+  estetica: ['Limpieza facial', 'Tratamientos de cabina', 'Tratamientos largos'],
   unas: ['Semipermanente', 'Gel', 'Relleno'],
   'cejas-y-pestanas': ['Lifting de pestañas', 'Extensiones', 'Diseño de cejas'],
   tatuaje: ['Tatuaje pequeño', 'Sesión con tu artista', 'Retoque'],
   taller: ['Revisión', 'Cambio de aceite', 'Pre-ITV'],
   veterinaria: ['Consulta', 'Vacunas', 'Revisiones'],
   'peluqueria-canina': ['Baño', 'Corte', 'Deslanado'],
-  fisioterapia: ['Sesión con tu fisio', 'Valoración', 'Bonos de sesiones'],
+  fisioterapia: ['Sesión con tu fisio', 'Valoración', 'Sesiones de seguimiento'],
   podologia: ['Quiropodia', 'Estudio de la pisada', 'Revisiones'],
   'clinica-dental': ['Revisión', 'Limpieza', 'Con tu doctor'],
   clinica: ['Primera consulta', 'Revisión', 'Seguimiento'],
@@ -43,7 +43,7 @@ export const HACE = [
 export const PASOS = [
   { t: 'Nos cuentas tu negocio', d: 'Servicios, duración, precios, horarios y quién hace qué.' },
   { t: 'Conectamos tu WhatsApp', d: 'WhatsApp Business oficial, con el número de tu negocio. Te acompañamos en el alta.' },
-  { t: 'Ella atiende. Tú lo ves', d: 'Responde, da cita, cambia y cancela, y dice que es una IA. Tú lo sigues todo en tu panel.' },
+  { t: 'Ella atiende. Tú lo ves', d: 'Responde, busca hueco, da la cita y dice que es una IA. Tú lo sigues todo en tu panel.' },
 ];
 
 // Conversación de ejemplo del héroe (barbería de ejemplo, sin clientes reales).
