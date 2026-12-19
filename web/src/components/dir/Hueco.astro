@@ -1,0 +1,11 @@
+---
+// Hueco para una imagen que aún no existe. Muestra el nombre de archivo final.
+// No se usan fotos de stock ni imágenes inventadas.
+interface Props { archivo: string; texto: string; clase?: string }
+const { archivo, texto, clase = '' } = Astro.props;
+---
+<span class={`dx-hueco ${clase}`} role="note" aria-label={`Imagen pendiente: ${texto}`}>
+  <span class="dx-hueco__t">POR CONFIRMAR · imagen</span>
+  <span class="dx-hueco__d">{texto}</span>
+  <code>{archivo}</code>
+</span>

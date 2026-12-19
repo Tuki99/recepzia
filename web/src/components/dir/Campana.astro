@@ -1,0 +1,14 @@
+---
+// La campana del logotipo (brand/logos/logo-bell.svg), mismas formas. Opcional: halo dorado.
+interface Props { tam?: number; tinta?: string; halo?: boolean; respira?: boolean; clase?: string }
+const { tam = 48, tinta = '#F5EDDD', halo = true, respira = false, clase = '' } = Astro.props;
+---
+<span class={`dx-campana ${respira ? 'dx-campana--respira' : ''} ${clase}`} style={`--tam:${tam}px`} aria-hidden="true">
+  {halo && <span class="dx-campana__halo"></span>}
+  <svg viewBox="0 0 240 210" width={tam} height={Math.round((tam * 210) / 240)}>
+    <rect x="100" y="26" width="40" height="18" rx="9" fill={tinta} />
+    <rect x="115" y="42" width="10" height="16" rx="5" fill={tinta} />
+    <path d="M58 122 A62 62 0 0 1 182 122" fill="none" stroke="#E3B23E" stroke-width="14" stroke-linecap="round" />
+    <rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke={tinta} stroke-width="12" />
+  </svg>
+</span>
