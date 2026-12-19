@@ -1,0 +1,14 @@
+---
+// Tipografía cinética: las palabras entran una a una al llegar a pantalla.
+// partes: trozos de texto; los marcados con it van en Fraunces cursiva.
+import { palabras } from '../../data/dir';
+interface Props { as?: 'h1' | 'h2' | 'p'; id?: string; clase?: string; partes: { t: string; it?: boolean }[] }
+const { as: Tag = 'h2', id, clase = '', partes } = Astro.props;
+let n = 0;
+const trozos = partes.map((p) => ({ it: !!p.it, ws: palabras(p.t).map((w) => ({ w, i: n++ })) }));
+---
+<Tag id={id} class={`dC-cin ${clase}`} data-rv>
+  {trozos.map((tr) => tr.ws.map((x) => (
+    <><span class={`dC-w ${tr.it ? 'dx-it' : ''}`} style={`--w:${x.i}`}>{x.w}</span>{' '}</>
+  )))}
+</Tag>

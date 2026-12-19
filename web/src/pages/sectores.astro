@@ -1,25 +1,34 @@
 ---
+// /sectores · Dirección C «Reel»: las stories de sectores.
 import Base from '../layouts/Base.astro';
-import SectoresGrid from '../components/rz/SectoresGrid.astro';
-import BotonDemo from '../components/rz/BotonDemo.astro';
+import Movimiento from '../components/dir/Movimiento.astro';
+import SectoresStories from '../components/dir/SectoresStories.astro';
+import Cinetica from '../components/dir/Cinetica.astro';
+import Campana from '../components/dir/Campana.astro';
 import { migasJsonLd, paginaJsonLd } from '../lib/jsonld';
 import { SECTORES } from '../data/sectores';
+import { CONDICIONES, waDemo, waVentas } from '../data/sitio';
+import { MSG_PRUEBA } from '../data/dirFaq';
+import '../styles/dir-comun.css';
+import '../styles/dir-c.css';
 const title = 'Sectores: recepcionista con IA para negocios con cita · Recepzia';
 const description = 'Barberías, peluquerías, estética, uñas, tatuaje, talleres, veterinarias, fisioterapia, podología, dental y consultas: Recepzia se adapta a tu oficio.';
 const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Sectores', path: '/sectores' }];
 ---
 <Base title={title} description={description} path="/sectores" jsonld={[paginaJsonLd({ tipo: 'CollectionPage', path: '/sectores', nombre: title, descripcion: description }), migasJsonLd(migas)]}>
-<div class="rz">
-  <section class="rz-sec">
+<Movimiento />
+<div class="rz dx dC">
+  <section class="dC-sec dC-tinta dC-sectores-top dx-oscuro" aria-labelledby="sect-h1">
     <div class="rz-wrap">
-      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Sectores</span></li></ol></nav>
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">{SECTORES.length} sectores</span>
-        <h1>Una recepcionista que habla el idioma de tu oficio</h1>
-        <p class="rz-lead">Cada sector tiene sus servicios, sus tiempos y sus palabras. Elige el tuyo; si no está, escríbenos: casi cualquier negocio que trabaje con cita encaja.</p>
-        <div class="rz-btns"><BotonDemo /></div>
+      <nav class="rz-migas dC-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Sectores</span></li></ol></nav>
+      <p class="dC-eti">{SECTORES.length} sectores · {SECTORES.length} stories</p>
+      <Cinetica as="h1" id="sect-h1" clase="dC-h1" partes={[{ t: 'Una recepcionista que habla' }, { t: 'el idioma de tu oficio.', it: true }]} />
+      <p class="dC-lead">Cada story es una conversación de ejemplo de un sector, con sus servicios. ¿El tuyo no está? Pregúntanos: casi cualquier negocio con cita encaja.</p>
+      <div class="dC-ctas">
+        <a class="rz-btn rz-btn--oro dC-cta" href={waDemo()} rel="noopener" data-evento="demo-wa"><Campana tam={24} tinta="#0F2233" halo={false} /> Pruébala por WhatsApp</a>
+        <a class="dC-secundario" href={waVentas(MSG_PRUEBA)} rel="noopener">{CONDICIONES.pruebaDias} días gratis →</a>
       </div>
-      <SectoresGrid />
+      <SectoresStories />
     </div>
   </section>
 </div>

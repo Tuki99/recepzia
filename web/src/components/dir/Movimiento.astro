@@ -1,0 +1,24 @@
+---
+// Animaciones al hacer scroll: [data-rv] recibe .visto al entrar en pantalla.
+// Sin JS, o con prefers-reduced-motion, todo se ve desde el principio.
+---
+<script is:inline>
+document.documentElement.classList.add('dx-js');
+setTimeout(function () { if (!window.__dxMov) document.documentElement.classList.remove('dx-js'); }, 3000);
+</script>
+<script>
+  (window as any).__dxMov = 1;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = document.querySelectorAll<HTMLElement>('[data-rv]');
+  if (rm || !('IntersectionObserver' in window)) {
+    els.forEach((e) => e.classList.add('visto'));
+  } else {
+    const io = new IntersectionObserver(
+      (entradas) => entradas.forEach((x) => {
+        if (x.isIntersecting) { x.target.classList.add('visto'); io.unobserve(x.target); }
+      }),
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    );
+    els.forEach((e) => io.observe(e));
+  }
+</script>
