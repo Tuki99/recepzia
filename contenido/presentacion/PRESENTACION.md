@@ -8,7 +8,7 @@ Decidido con Alberto el 18-dic: habla solo la marca (sin caras ni nombres) y apu
 2. **Nombre** (el campo «Nombre», que sale en el buscador): `Recepzia · Recepcionista por WhatsApp`
 3. **Biografía** (unos 150 caracteres):
    > Tu recepcionista por WhatsApp 🛎️
-   > Contesta a tus clientes en segundos y les da cita, a cualquier hora.
+   > Contesta a tus clientes al momento y les da cita, a cualquier hora.
    > Barberías · estética · clínicas · talleres
    > 👇 Escríbenos y te la enseñamos
 4. **Categoría**: «Software» o «Servicio empresarial». POR CONFIRMAR cuál ofrece Instagram al configurar la cuenta profesional.

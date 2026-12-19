@@ -84,7 +84,7 @@ En clínicas y consultas, la demo no usa datos de pacientes, ni de ejemplo.
 
 **Reel 4 · «Manos ocupadas»** (lunes 28)
 > Cuando tienes las manos ocupadas, el WhatsApp espera. Y el cliente no. 📱
-> Recepzia contesta por ti en segundos y deja la cita apuntada.
+> Recepzia contesta por ti al momento y deja la cita apuntada.
 > Comenta CITA y te enseñamos cómo queda en tu negocio.
 > #barberia #estetica #fisioterapia #taller #agendadecitas #whatsappbusiness
 

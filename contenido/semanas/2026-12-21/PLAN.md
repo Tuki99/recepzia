@@ -88,7 +88,7 @@ Mi recomendación es no escribir a nadie hasta que estas tres cosas estén clara
 
 **Reel 1 · «21:47»** (lunes 21)
 > 21:47. Marcos te escribe para cortarse mañana. Tú ya has cerrado. Él no espera: reserva en la de enfrente. 🛎️
-> Recepzia contesta tu WhatsApp en segundos, a cualquier hora, y deja la cita en tu agenda.
+> Recepzia contesta tu WhatsApp al momento, a cualquier hora, y deja la cita en tu agenda.
 > Comenta CITA y te enseño cómo quedaría en tu barbería.
 > #barberia #barberos #barberiaespaña #agendadecitas #whatsappbusiness
 

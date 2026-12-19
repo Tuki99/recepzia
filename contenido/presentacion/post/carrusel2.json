@@ -6,7 +6,7 @@
       "memb": ["Recepzia", "Hola"],
       "kicker": "Hola, somos Recepzia",
       "titulo": "Tu recepcionista *por WhatsApp.*",
-      "texto": "Contesta a tus clientes en segundos, a cualquier hora, y les da cita."
+      "texto": "Contesta a tus clientes al momento, a cualquier hora, y les da cita."
     },
     {
       "tipo": "plantilla",
@@ -54,5 +54,5 @@
       "pide": "Escríbenos por privado"
     }
   ],
-  "pie": "Hola, somos Recepzia 🛎️\n\nLa recepcionista que contesta el WhatsApp de tu negocio en segundos, a cualquier hora, y da las citas mirando tus horas libres.\n\nPara barberías, peluquerías, estética, clínicas, dentistas, fisios, estudios de tatuaje y talleres.\n\nEscríbenos por privado y te la enseñamos en 10 minutos.\n\n#recepcionista #whatsappbusiness #agendadecitas #barberia #estetica #fisioterapia #taller"
+  "pie": "Hola, somos Recepzia 🛎️\n\nLa recepcionista que contesta el WhatsApp de tu negocio al momento, a cualquier hora, y da las citas mirando tus horas libres.\n\nPara barberías, peluquerías, estética, clínicas, dentistas, fisios, estudios de tatuaje y talleres.\n\nEscríbenos por privado y te la enseñamos en 10 minutos.\n\n#recepcionista #whatsappbusiness #agendadecitas #barberia #estetica #fisioterapia #taller"
 }
