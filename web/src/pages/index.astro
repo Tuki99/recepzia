@@ -93,9 +93,9 @@ const notas = [
       <div class="rf-carta-sec__txt">
         <Titular id="hace-t" clase="rf-h2" partes={[{ t: 'Hace de recepcionista.' }, { t: 'No se inventa nada.', it: true }]} />
         <p class="rf-lead">Responde con la información que tú le das. Si no sabe algo, no se lo inventa: te pasa la conversación.</p>
-        <p class="rf-sello rf-sello--ia">Avisa de que es una IA</p>
       </div>
       <div class="rf-carta" data-rv>
+        <p class="rf-sello rf-sello--ia">Avisa de que es una IA</p>
         <p class="rf-carta__rotulo" aria-hidden="true"><Campana tam={26} tinta="#0F2233" arco="#16324F" /> Carta de la casa</p>
         <ul class="rf-carta__lista" role="list">
           {HACE.map((h) => <li><span class="rf-carta__t">{h.t}</span><span class="rf-carta__d">{h.d}</span></li>)}

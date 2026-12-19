@@ -44,6 +44,7 @@ const n = SECTORES.length;
             </span>
             <H class="rf-story__nombre"><span class="rf-it">{a.nombre}</span><span class="rf-story__sector">{s.nombre}</span></H>
           </div>
+          <p class="rf-story__servs">{servicios(s).map((x) => <span>{x}</span>)}</p>
           <ol class="rf-story__chat" role="list">
             {s.chat.map((m, j) => (
               <li class={`rf-sb rf-sb--${m.de}`} style={`--j:${j}`}>
@@ -51,7 +52,6 @@ const n = SECTORES.length;
               </li>
             ))}
           </ol>
-          <p class="rf-story__servs">{servicios(s).map((x) => <span>{x}</span>)}</p>
           <a class="rf-story__wa" href={wa(s.slug)} rel="nofollow" data-evento="demo-wa">Escríbele a {a.nombre}</a>
           <a class="rf-story__ir" href={`/${s.slug}`}>Ver {s.menu.toLowerCase()}</a>
         </li>
