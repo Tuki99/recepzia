@@ -43,12 +43,24 @@ const cinta = ['0 % comisión', '24/7', 'Sin permanencia', 'Recordatorio 24 h', 
     </div>
   </section>
 
-  <p class="dC-cinta dC-oro">
-    <span class="dC-sr">{cinta.join(' · ')}</span>
-    <span class="dC-cinta__pista" aria-hidden="true">
-      {[0, 1].map(() => <span class="dC-cinta__trozo">{[...cinta, ...cinta].map((c) => <span>{c}<i>●</i></span>)}</span>)}
-    </span>
-  </p>
+  <div class="dC-cinta-wrap" data-cinta>
+    <p class="dC-cinta dC-oro">
+      <span class="dC-sr">{cinta.join(' · ')}</span>
+      <span class="dC-cinta__pista" aria-hidden="true">
+        {[0, 1].map(() => <span class="dC-cinta__trozo">{[...cinta, ...cinta].map((c) => <span>{c}<i>●</i></span>)}</span>)}
+      </span>
+    </p>
+    <button type="button" class="dC-cinta__pausa" data-cinta-pausa aria-pressed="false"><span aria-hidden="true">❚❚</span> Pausar cinta</button>
+  </div>
+  <script>
+    const w = document.querySelector<HTMLElement>('[data-cinta]');
+    const b = w?.querySelector<HTMLButtonElement>('[data-cinta-pausa]');
+    b?.addEventListener('click', () => {
+      const p = !w!.classList.contains('pausada');
+      w!.classList.toggle('pausada', p);
+      b.setAttribute('aria-pressed', String(p));
+    });
+  </script>
 
   <section class="dC-pantalla dC-crema" aria-labelledby="dolor-t">
     <div class="rz-wrap">
