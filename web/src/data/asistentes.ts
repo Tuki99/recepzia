@@ -5,7 +5,7 @@
 // - En la vista previa, /wa/<clave> es una página estática que redirige (src/pages/wa/[clave].astro).
 // - En producción, Caddy hará la redirección y la contará en su registro (edge/Caddyfile, regla comentada).
 import { SECTORES, type Sector } from './sectores';
-import { CONDICIONES, DEMO, plan, waDemo, waVentas } from './sitio';
+import { CONDICIONES, DEMO, PLANES, plan, waDemo, waVentas } from './sitio';
 import { slugApp } from './dir';
 
 export interface Asistente {
@@ -65,6 +65,11 @@ export const DESTINOS_WA: DestinoWa[] = [
   { clave: 'prueba', url: waVentas(MSG_PRUEBA), texto: MSG_PRUEBA, quien: 'ventas' },
   { clave: 'fundador', url: waVentas(MSG_FUNDADOR), texto: MSG_FUNDADOR, quien: 'ventas' },
   { clave: 'ventas', url: waVentas(), texto: 'Hola, me interesa Recepzia para mi negocio.', quien: 'ventas' },
+  // Botones de cada plan en /precios (los mismos mensajes que tenían los enlaces directos).
+  ...PLANES.map((p) => {
+    const texto = `Hola, me interesa el plan ${p.nombre} de Recepzia.`;
+    return { clave: `plan-${p.id}`, url: waVentas(texto), texto, quien: 'ventas' as const };
+  }),
 ];
 
 /** Ruta del contador: /wa/<clave>. */

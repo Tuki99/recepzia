@@ -46,6 +46,10 @@ recepzia.com {
 	# redir /wa/inicio "https://wa.me/34632275202?text=Hola%2C%20%C2%BFten%C3%A9is%20hueco%20ma%C3%B1ana%20por%20la%20tarde%3F" 302
 	# redir /wa/peluqueria-canina "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20peluquer%C3%ADa%20canina%20%5Bpeluqueria_canina%5D" 302
 	# redir /wa/peluqueria "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20peluquer%C3%ADa%20%5Bpeluqueria%5D" 302
+	# redir /wa/plan-dental "https://wa.me/34611439161?text=Hola%2C%20me%20interesa%20el%20plan%20Dental%20de%20Recepzia." 302
+	# redir /wa/plan-equipo "https://wa.me/34611439161?text=Hola%2C%20me%20interesa%20el%20plan%20Equipo%20de%20Recepzia." 302
+	# redir /wa/plan-salud "https://wa.me/34611439161?text=Hola%2C%20me%20interesa%20el%20plan%20Salud%20de%20Recepzia." 302
+	# redir /wa/plan-solo "https://wa.me/34611439161?text=Hola%2C%20me%20interesa%20el%20plan%20Solo%20de%20Recepzia." 302
 	# redir /wa/podologia "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20consulta%20de%20podolog%C3%ADa%20%5Bpodologia%5D" 302
 	# redir /wa/precios "https://wa.me/34632275202?text=Hola%2C%20%C2%BFten%C3%A9is%20hueco%20ma%C3%B1ana%20por%20la%20tarde%3F" 302
 	# redir /wa/prueba "https://wa.me/34611439161?text=Hola%2C%20quiero%20probar%20Recepzia%2014%20d%C3%ADas%20gratis%20en%20mi%20negocio." 302

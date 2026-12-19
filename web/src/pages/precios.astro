@@ -1,25 +1,44 @@
 ---
+// /precios · web final, fase 2 (dic-2026). «C con alma de B»: la carta de precios del mostrador.
+// Todos los importes salen de sitio.ts (PLANES y CONDICIONES); los «con IVA» se calculan (lib/iva.ts).
+// Jerarquía a propósito desigual: Equipo manda (oro, grande), Solo es la etiqueta pequeña y
+// Salud y Dental van juntos en su ficha (comparten el alta de 149 €). La migración, discreta.
+// Todos los botones de WhatsApp van por el contador /wa/<clave>.
 import Base from '../layouts/Base.astro';
-import Planes from '../components/rz/Planes.astro';
-import Fundador from '../components/rz/Fundador.astro';
-import Prueba from '../components/rz/Prueba.astro';
+import Movimiento from '../components/dir/Movimiento.astro';
+import Titular from '../components/final/Titular.astro';
+import Campana from '../components/final/Campana.astro';
+import Icono from '../components/final/Icono.astro';
 import Faq from '../components/rz/Faq.astro';
 import { faqJsonLd, migasJsonLd, paginaJsonLd } from '../lib/jsonld';
-import { PLANES, CONDICIONES, eur } from '../data/sitio';
-import { SECTORES } from '../data/sectores';
+import { PLANES, CONDICIONES, eur, plan } from '../data/sitio';
+import { COMPARATIVA } from '../data/dir';
+import { wa } from '../data/asistentes';
+import { eurIva } from '../lib/iva';
 import { SITE, APP_ID } from '../lib/seo';
+import '../styles/final.css';
+import '../styles/paginas.css';
 
 const title = 'Precios de Recepzia · Recepcionista con IA desde 39 €/mes';
 const description = 'Planes Solo, Equipo, Salud y Dental. Sin permanencia, sin comisiones y con 14 días de prueba gratis. Belleza y servicios sin cuota de alta.';
 const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Precios', path: '/precios' }];
+const C = CONDICIONES;
+const fu = C.fundadores;
+const pf = plan(fu.plan);
+const solo = plan('solo');
+const equipo = plan('equipo');
+const salud = plan('salud');
+const dental = plan('dental');
+// Las preguntas de siempre (se mantienen tal cual) + la del IVA.
 const faq = [
   { q: '¿Qué cuenta como una conversación?', a: 'Una conversación es el intercambio con un cliente durante un día: da igual que sean 2 o 20 mensajes.' },
-  { q: '¿Qué pasa si me paso del cupo?', a: `Cada conversación extra cuesta ${eur(CONDICIONES.exceso)} sin IVA. Si te pasas a menudo, te proponemos el plan que te sale más barato.` },
+  { q: '¿Qué pasa si me paso del cupo?', a: `Cada conversación extra cuesta ${eur(C.exceso)} sin IVA. Si te pasas a menudo, te proponemos el plan que te sale más barato.` },
   { q: '¿Hay permanencia?', a: 'No. Pagas mes a mes y te das de baja cuando quieras.' },
   { q: '¿Por qué los planes de salud tienen cuota de alta?', a: 'Porque tratar datos de salud exige papeles que en belleza no hacen falta: anexo de datos de salud en el contrato de encargado y evaluación de impacto. Te los damos preparados.' },
-  { q: '¿Hay prueba gratis?', a: `Sí: los primeros ${CONDICIONES.pruebaDias} días son gratis y sin tarjeta, desde que la recepcionista empieza a atender a tus clientes. Y antes de nada puedes escribir al bot de demostración.` },
+  { q: '¿Hay prueba gratis?', a: `Sí: los primeros ${C.pruebaDias} días son gratis y sin tarjeta, desde que la recepcionista empieza a atender a tus clientes. Y antes de nada puedes escribir al bot de demostración.` },
   { q: '¿Cobráis comisión por cliente?', a: 'No. Ni comisiones, ni marketplace, ni porcentaje de tus servicios. Solo la cuota mensual.' },
-  { q: '¿Y si ya uso otro programa de citas?', a: `Te traemos tus clientes y citas por ${eur(CONDICIONES.migracion)}, pago único.` },
+  { q: '¿Y si ya uso otro programa de citas?', a: `Te traemos tus clientes y citas por ${eur(C.migracion)}, pago único.` },
+  { q: '¿Los precios llevan IVA?', a: `No. Todos los precios de esta página son sin IVA; se suma el ${C.iva} %. Por ejemplo, el plan ${equipo.nombre} son ${eur(equipo.precio)} + IVA = ${eurIva(equipo.precio)} al mes.` },
 ];
 const ofertas = JSON.stringify({
   '@type': 'Product',
@@ -38,47 +57,186 @@ const ofertas = JSON.stringify({
     priceSpecification: { '@type': 'UnitPriceSpecification', price: p.precio, priceCurrency: 'EUR', unitCode: 'MON', valueAddedTaxIncluded: false },
   })),
 });
-const nombreSectores = (ids: string[]) => SECTORES.filter((s) => s.planes.some((x) => ids.includes(x))).map((s) => s.menu.toLowerCase());
+// Lo que llevan todos los planes: la base común de sitio.ts (el primer plan) + condiciones.
+const todos = [...solo.incluye, `${C.pruebaDias} días gratis`, 'Sin permanencia', '0 % de comisión por cliente'];
+// Lo que añade cada plan respecto a Solo.
+const extra = (p: typeof solo) => p.incluye.filter((x) => !solo.incluye.includes(x));
 ---
-<Base title={title} description={description} path="/precios" jsonld={[paginaJsonLd({ path: '/precios', nombre: title, descripcion: description }), migasJsonLd(migas), ofertas, faqJsonLd(faq)]}>
-<div class="rz">
-  <section class="rz-sec">
-    <div class="rz-wrap">
-      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Precios</span></li></ol></nav>
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Precios</span>
-        <h1>Precios claros, sin comisiones y sin permanencia</h1>
-        <p class="rz-lead">Pagas una cuota al mes según el tamaño de tu negocio. Nada de porcentajes por cliente ni contratos de un año.</p>
+<Base title={title} description={description} path="/precios" legacy={false} jsonld={[paginaJsonLd({ path: '/precios', nombre: title, descripcion: description }), migasJsonLd(migas), ofertas, faqJsonLd(faq)]}>
+<Movimiento />
+<div class="rf">
+
+  <section class="rf-heroe rf-oscuro rf-heroe--pag" aria-labelledby="hero-t">
+    <div class="rf-wrap">
+      <nav class="rf-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Precios</span></li></ol></nav>
+      <div class="rf-heroe-pag__grid">
+        <Titular as="h1" id="hero-t" clase="rf-h1 rf-h1--pag" partes={[{ t: 'Una cuota al mes.' }, { t: 'Ni un euro por cliente.', it: true }]} />
+        <div class="rf-heroe-pag__txt">
+          <p class="rf-lead">Pagas según el tamaño de tu negocio, desde {solo.precio}&nbsp;€ al mes + IVA. Sin porcentajes por cliente nuevo y sin contratos de un año.</p>
+          <div class="rf-ctas">
+            <a class="rf-btn rf-btn--oro rf-cta" href={wa('precios')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
+            <a class="rf-sec-link" href={wa('prueba')} rel="nofollow">Prueba {C.pruebaDias} días gratis</a>
+          </div>
+        </div>
       </div>
-      <Planes />
-      <div style="margin-top:32px"><Fundador /></div>
     </div>
   </section>
 
-  <section class="rz-sec rz-sec--crema2" aria-labelledby="cual-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera"><span class="rz-eyebrow">¿Cuál es el mío?</span><h2 id="cual-t">El plan según tu sector</h2></div>
-      <div class="rz-tabla-wrap">
-        <table class="rz-tabla">
-          <thead><tr><th scope="col">Plan</th><th scope="col">Para</th><th scope="col">Precio</th><th scope="col">Alta</th><th scope="col">Conversaciones/mes</th></tr></thead>
-          <tbody>
-            {PLANES.map((p) => (
-              <tr><th scope="row">{p.nombre}</th><td>{nombreSectores([p.id]).join(', ')}</td><td>{p.precio} €/mes</td><td>{p.alta ? eur(p.alta) : 'Gratis'}</td><td>{p.conversaciones}</td></tr>
+  <section class="rf-sec rf-crema rf-papel rf-carta-precios" aria-labelledby="planes-t">
+    <div class="rf-wrap">
+      <h2 id="planes-t" class="rf-h2 rf-h2--s" data-rv>Cuatro planes. <span class="rf-it">Elige por tamaño, no por comisión.</span></h2>
+      <div class="rf-planes">
+
+        <article class="rf-plan rf-plan--solo" aria-labelledby="plan-solo" data-rv>
+          <h3 id="plan-solo" class="rf-plan__nombre">{solo.nombre}</h3>
+          <p class="rf-plan__para">{solo.para}</p>
+          <p class="rf-plan__cifra">{solo.precio}&nbsp;€<small>/mes + IVA</small></p>
+          <p class="rf-plan__iva">{eurIva(solo.precio)} con IVA</p>
+          <ul class="rf-plan__datos" role="list"><li>{solo.profesionales}</li><li>{solo.conversaciones} conversaciones al mes</li><li>Sin cuota de alta</li></ul>
+          <a class="rf-btn rf-btn--navy" href={wa('plan-solo')} rel="nofollow">Quiero el plan {solo.nombre}</a>
+        </article>
+
+        <article class="rf-plan rf-plan--equipo" aria-labelledby="plan-equipo" data-rv style="--i:1">
+          <p class="rf-sello rf-sello--fund" aria-hidden="true"><b>{fu.precio}&nbsp;€</b>Fundadores</p>
+          <h3 id="plan-equipo" class="rf-plan__nombre">{equipo.nombre}</h3>
+          <p class="rf-plan__para">{equipo.para}</p>
+          <p class="rf-plan__cifra">{equipo.precio}&nbsp;€<small>/mes + IVA</small></p>
+          <p class="rf-plan__iva">{eurIva(equipo.precio)} con IVA</p>
+          <ul class="rf-plan__datos" role="list"><li>{equipo.profesionales}</li><li>{equipo.conversaciones} conversaciones al mes</li><li>Sin cuota de alta</li>{extra(equipo).map((x) => <li>{x}</li>)}</ul>
+          <div class="rf-ctas">
+            <a class="rf-btn rf-btn--navy rf-cta" href={wa('plan-equipo')} rel="nofollow">Quiero el plan {equipo.nombre}</a>
+            <a class="rf-sec-link" href="#fundadores">Plazas de fundador</a>
+          </div>
+        </article>
+
+        <article class="rf-plan rf-plan--salud" aria-labelledby="plan-salud-t" data-rv style="--i:2">
+          <h3 id="plan-salud-t" class="rf-plan__nombre">Salud y Dental</h3>
+          <p class="rf-plan__para">Para los centros que tratan datos de salud. Los dos llevan un alta de {eur(salud.alta)} + IVA.</p>
+          <div class="rf-plan__dos">
+            {[salud, dental].map((p) => (
+              <div>
+                <p class="rf-plan__sub">{p.nombre}</p>
+                <p class="rf-plan__cifra">{p.precio}&nbsp;€<small>/mes + IVA</small></p>
+                <p class="rf-plan__iva">{eurIva(p.precio)} con IVA</p>
+                <p class="rf-plan__para2">{p.para}</p>
+                <a class="rf-btn rf-btn--oro" href={wa(`plan-${p.id}`)} rel="nofollow">Quiero el plan {p.nombre}</a>
+              </div>
             ))}
+          </div>
+          <ul class="rf-plan__datos" role="list"><li>{salud.profesionales}</li><li>{salud.conversaciones} conversaciones al mes</li>{extra(salud).map((x) => <li>{x}</li>)}</ul>
+          <p class="rf-plan__porque"><a href="#alta">Por qué hay alta en salud</a></p>
+        </article>
+      </div>
+
+      <div class="rf-todos" data-rv>
+        <p class="rf-todos__t">En todos los planes</p>
+        <ul role="list">{todos.map((x) => <li><Icono n="ok" tam={18} />{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-oro rf-fund" id="fundadores" aria-labelledby="fund-t">
+    <div class="rf-wrap rf-fund__grid">
+      <p class="rf-fund__sello" aria-hidden="true"><b>{fu.plazas}</b>plazas</p>
+      <div class="rf-fund__txt">
+        <h2 id="fund-t" class="rf-h2 rf-h2--s" data-rv>Plazas de fundador: plan {pf.nombre} a {fu.precio} € al mes, para siempre</h2>
+        <p class="rf-lead">Los {fu.plazas} primeros negocios que entren pagan {fu.precio} € en vez de {pf.precio} € mientras sigan con nosotros. A cambio, nos cuentan qué mejorar.</p>
+        <p class="rf-nota">{fu.precio} € + IVA = {eurIva(fu.precio)} al mes.</p>
+        <div class="rf-ctas"><a class="rf-btn rf-btn--navy rf-cta" href={wa('fundador')} rel="nofollow">Pedir mi plaza</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-crema rf-papel rf-cero" aria-labelledby="comp-t">
+    <div class="rf-wrap rf-cero__grid">
+      <div class="rf-cero__txt">
+        <p class="rf-cero__cifra" aria-hidden="true">0&nbsp;%</p>
+        <h2 id="comp-t" class="rf-h2" data-rv>Lo que pagas por cliente nuevo: <span class="rf-it">nada.</span></h2>
+        <p class="rf-cero__p">Los marketplaces te traen clientes nuevos y se quedan una parte de cada uno. Recepzia atiende a los tuyos por WhatsApp por una cuota fija, sin porcentajes y sin permanencia.</p>
+      </div>
+      <div class="rf-ticket-grande" data-rv>
+        <p class="rf-ticket-grande__cab"><span>La cuenta, por favor</span><span>Por cliente nuevo</span></p>
+        <table>
+          <caption class="rf-sr">Comisión por cliente nuevo</caption>
+          <thead class="rf-sr"><tr><th scope="col">Quién</th><th scope="col">Comisión</th></tr></thead>
+          <tbody>
+            {COMPARATIVA.rivales.map((r) => (
+              <tr><th scope="row"><b>{r.quien}</b><small>{r.detalle}{r.extra ? ` (${r.extra})` : ''}</small></th><td>{r.cifra}</td></tr>
+            ))}
+            <tr class="rf-ticket-grande__total"><th scope="row"><b>{COMPARATIVA.nosotros.quien}</b><small>{COMPARATIVA.nosotros.detalle}</small></th><td>{COMPARATIVA.nosotros.cifra}</td></tr>
           </tbody>
         </table>
+        <p class="rf-ticket-grande__gracias" aria-hidden="true">Gracias por su visita</p>
+        <p class="rf-fuente">{COMPARATIVA.fuente}</p>
       </div>
-      <p class="rz-nota" style="margin-top:14px">Precios sin IVA. Migración desde otro programa: {eur(CONDICIONES.migracion)}. Conversación extra: {eur(CONDICIONES.exceso)}.</p>
     </div>
   </section>
 
-  <Prueba titulo="Antes de pagar nada, pruébala" />
+  <section class="rf-sec rf-navy rf-oscuro rf-letra" aria-labelledby="letra-t">
+    <div class="rf-wrap rf-letra__grid">
+      <div class="rf-letra__txt">
+        <Titular id="letra-t" clase="rf-h2" partes={[{ t: 'La letra pequeña,' }, { t: 'en grande.', it: true }]} />
+        <p class="rf-lead">Todo lo que puede sumar o restar a tu cuota, con IVA y sin IVA. No hay más.</p>
+      </div>
+      <div class="rf-recibo" data-rv>
+        <p class="rf-recibo__cab" aria-hidden="true"><Campana tam={24} tinta="#0F2233" arco="#16324F" /> Recepzia · condiciones</p>
+        <dl>
+          <div class="rf-recibo__fila rf-recibo__fila--top">
+            <dt><b>Prueba gratis</b><span>{C.pruebaDias} días, desde que la recepcionista empieza a atender a tus clientes. Si no te convence, no pagas nada.</span></dt>
+            <dd>0&nbsp;€</dd>
+          </div>
+          <div class="rf-recibo__fila">
+            <dt><b>Conversación extra</b><span>Una conversación es el intercambio con un cliente durante un día. Solo pagas las que pasen del cupo de tu plan.</span></dt>
+            <dd>{eur(C.exceso)}<small>{eurIva(C.exceso)} con IVA</small></dd>
+          </div>
+          <div class="rf-recibo__fila" id="alta">
+            <dt><b>Alta en Salud y Dental</b><span>Pago único. Tratar datos de salud exige papeles que en belleza no hacen falta: el anexo de datos de salud del contrato de encargado y la evaluación de impacto de tu centro. Te los damos preparados.</span></dt>
+            <dd>{eur(salud.alta)}<small>{eurIva(salud.alta)} con IVA</small></dd>
+          </div>
+          <div class="rf-recibo__fila">
+            <dt><b>Alta en Solo y Equipo</b><span>Belleza, talleres, veterinarias y el resto de servicios no pagan alta.</span></dt>
+            <dd>0&nbsp;€</dd>
+          </div>
+          <div class="rf-recibo__fila">
+            <dt><b>IVA</b><span>Todos los precios de la web son sin IVA. Se suma el {C.iva} % en la factura.</span></dt>
+            <dd>{C.iva}&nbsp;%</dd>
+          </div>
+          <div class="rf-recibo__fila rf-recibo__fila--discreta">
+            <dt><b>Migración, si la quieres</b><span>Opcional. Si vienes de otro programa de citas, te traemos tus clientes y citas. Pago único.</span></dt>
+            <dd>{eur(C.migracion)}<small>{eurIva(C.migracion)} con IVA</small></dd>
+          </div>
+        </dl>
+        <p class="rf-recibo__pie"><a href="/condiciones">Condiciones completas</a></p>
+      </div>
+    </div>
+  </section>
 
-  <section class="rz-sec" aria-labelledby="faq-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera"><span class="rz-eyebrow">Dudas</span><h2 id="faq-t">Preguntas sobre precios</h2></div>
+  <section class="rf-sec rf-sec--corta rf-crema rf-faq-sec" aria-labelledby="faq-t">
+    <div class="rf-wrap rf-faq-sec__grid">
+      <div>
+        <h2 id="faq-t" class="rf-h2 rf-h2--s">Preguntas sobre precios</h2>
+        <p class="rf-mas rf-mas--tinta"><a href="/faq">Todas las preguntas</a></p>
+      </div>
       <Faq items={faq} />
     </div>
   </section>
+
+  <section class="rf-sec rf-oro rf-cierre" aria-labelledby="cierre-t">
+    <div class="rf-wrap rf-cierre__grid">
+      <div class="rf-cierre__txt">
+        <Titular id="cierre-t" clase="rf-h2 rf-h2--xl" partes={[{ t: 'Antes de pagar nada,' }, { t: 'escríbele.', it: true }]} />
+        <p class="rf-lead">Escríbele a la demo como si fueras tu cliente: pide hora o pregunta un precio. Luego decides.</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--navy rf-cta" href={wa('precios')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
+          <a class="rf-sec-link" href={wa('prueba')} rel="nofollow">Prueba {C.pruebaDias} días gratis</a>
+        </div>
+      </div>
+      <div class="rf-cierre__medalla" aria-hidden="true">
+        <span class="rf-cierre__disco"><Campana tam={150} tinta="#FCF8F0" arco="#E3B23E" /></span>
+        <p class="rf-sello rf-sello--247"><b>0&nbsp;%</b> comisión</p>
+      </div>
+    </div>
+  </section>
+
 </div>
 </Base>
