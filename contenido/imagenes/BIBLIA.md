@@ -1,6 +1,6 @@
 # Biblia visual de Recepzia
 
-Versión 1 · 19/12/2026 · rama `imagenes-marca`
+Versión 1 · 19/12/2026 · **aprobada por Alberto** · rama `imagenes-marca`
 
 Esta biblia vale para todas las imágenes de Recepzia: la web, las redes, el folleto y el panel. Si una imagen no cumple esta biblia, no se publica.
 

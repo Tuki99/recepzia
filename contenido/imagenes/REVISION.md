@@ -1,6 +1,6 @@
 # Revisión de imágenes
 
-Versión 1 · 19/12/2026 · va con la [`BIBLIA.md`](BIBLIA.md), versión 1.
+Versión 1 · 19/12/2026 · **aprobada por Alberto** · va con la [`BIBLIA.md`](BIBLIA.md), versión 1.
 
 Cada imagen generada se mira con esta lista. **Un solo «no» en la parte A obliga a repetirla.** En la parte B se admiten hasta dos «no» leves, que se anotan.
 

@@ -1,6 +1,6 @@
 # Prompts para Flow
 
-Versión 1 · 19/12/2026 · van con la [`BIBLIA.md`](BIBLIA.md), versión 1.
+Versión 1 · 19/12/2026 · **aprobada por Alberto** · van con la [`BIBLIA.md`](BIBLIA.md), versión 1.
 
 Cómo usarlos:
 - Cada prompt está **completo**: ya lleva el prefijo de estilo y el negativo. Cópialo entero y pégalo tal cual.
