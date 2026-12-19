@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
 import { useToast, useConfirm } from "@/components/ui/feedback";
 import { adminUpdateTenant, adminDeleteTenant } from "@/app/admin/tenants/actions";
+import { PLANS, PLAN_IDS, FOUNDER, isPlanId, planOf, priceCentsFor, staffWarning, eurCents } from "@/lib/plans";
 
 interface TenantData {
   id: string;
@@ -18,6 +19,10 @@ interface TenantData {
   botDailyLimit: number | null;
   templates: string;
   trialEndsAt: string | null;
+  founder: boolean;
+  setupFeeBilled: boolean;
+  staffCount: number;
+  usage: { month: string; used: number };
 }
 
 export default function TenantAdminControls({ tenant }: { tenant: TenantData }) {
@@ -29,7 +34,10 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
   const [f, setF] = useState({
     name: tenant.name,
     city: tenant.city,
-    plan: tenant.plan,
+    // Un plan antiguo (ruby, ruby_pro) se muestra como Equipo, que es como lo trata la app.
+    plan: (isPlanId(tenant.plan) ? tenant.plan : planOf(tenant.plan).id) as string,
+    founder: tenant.founder,
+    setupFeeBilled: tenant.setupFeeBilled,
     mrrEur: (tenant.mrrCents / 100).toFixed(0),
     status: tenant.status,
     botDailyLimit: tenant.botDailyLimit == null ? "" : String(tenant.botDailyLimit),
@@ -45,6 +53,11 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const set = (k: keyof typeof f, v: string) => setF((p) => ({ ...p, [k]: v }));
+  // Al cambiar de plan o de fundador se rellena el precio que toca (se puede editar después).
+  const setPlan = (plan: string) => setF((p) => ({ ...p, plan, founder: p.founder && plan === FOUNDER.plan, mrrEur: String(priceCentsFor(plan, p.founder && plan === FOUNDER.plan) / 100) }));
+  const setFounder = (founder: boolean) => setF((p) => ({ ...p, founder, mrrEur: String(priceCentsFor(p.plan, founder) / 100) }));
+  const plan = planOf(f.plan);
+  const staffWarn = staffWarning(f.plan, tenant.staffCount);
 
   const save = () =>
     start(async () => {
@@ -53,6 +66,8 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
         name: f.name,
         city: f.city,
         plan: f.plan,
+        founder: f.founder,
+        setupFeeBilled: f.setupFeeBilled,
         mrrCents: Math.round(Number(f.mrrEur || "0") * 100),
         status: f.status,
         botDailyLimit: f.botDailyLimit.trim() === "" ? null : Number(f.botDailyLimit),
@@ -67,7 +82,7 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
         trialEndsAt: f.trialEndsAt || null,
       });
       if (!res.ok) { setError(res.error); return; }
-      toast("Barbería actualizada", { kind: "success" });
+      toast("Negocio actualizado", { kind: "success" });
       router.refresh();
     });
 
@@ -99,12 +114,33 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
           <div className="ruby-field"><label>Ciudad</label><input className="ruby-input" value={f.city} onChange={(e) => set("city", e.target.value)} /></div>
           <div className="ruby-field">
             <label>Plan</label>
-            <select className="ruby-input" value={f.plan} onChange={(e) => set("plan", e.target.value)}>
-              <option value="ruby">Ruby</option>
-              <option value="ruby_pro">Ruby Pro</option>
+            <select className="ruby-input" value={f.plan} onChange={(e) => setPlan(e.target.value)}>
+              {PLAN_IDS.map((id) => (
+                <option key={id} value={id}>{PLANS[id].label} · {eurCents(PLANS[id].priceCents)}/mes · {PLANS[id].conversations} conversaciones</option>
+              ))}
             </select>
+            {!isPlanId(tenant.plan) && <span className="ruby-card-sub">Tenía el plan antiguo «{tenant.plan}»; al guardar pasa a {plan.label}.</span>}
           </div>
-          <div className="ruby-field"><label>Precio (€/mes)</label><input className="ruby-input" type="number" min={0} value={f.mrrEur} onChange={(e) => set("mrrEur", e.target.value)} /></div>
+          <div className="ruby-field"><label>Precio (€/mes sin IVA)</label><input className="ruby-input" type="number" min={0} value={f.mrrEur} disabled={f.founder} onChange={(e) => set("mrrEur", e.target.value)} /></div>
+          <div className="ruby-field">
+            <label>
+              <input type="checkbox" checked={f.founder} disabled={f.plan !== FOUNDER.plan} onChange={(e) => setFounder(e.target.checked)} />{" "}
+              Fundador ({eurCents(FOUNDER.priceCents)}/mes de por vida, solo Equipo, {FOUNDER.seats} plazas)
+            </label>
+          </div>
+          {plan.setupCents > 0 && (
+            <div className="ruby-field">
+              <label>
+                <input type="checkbox" checked={f.setupFeeBilled} onChange={(e) => setF((p) => ({ ...p, setupFeeBilled: e.target.checked }))} />{" "}
+                Alta de {eurCents(plan.setupCents)} ya facturada
+              </label>
+            </div>
+          )}
+          <div className="ruby-field">
+            <label>Conversaciones este mes ({tenant.usage.month})</label>
+            <span>{tenant.usage.used} de {plan.conversations}{tenant.usage.used > plan.conversations ? ` · ${tenant.usage.used - plan.conversations} de más` : ""}</span>
+            {staffWarn && <span style={{ color: "var(--warning, #B7791F)", fontSize: 13 }}>{staffWarn} No se bloquea nada.</span>}
+          </div>
           <div className="ruby-field">
             <label>Estado</label>
             <select className="ruby-input" value={f.status} onChange={(e) => set("status", e.target.value)}>

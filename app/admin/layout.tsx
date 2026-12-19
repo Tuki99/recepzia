@@ -11,6 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { label: "Recepzia", items: [
       { href: "/admin", label: "Cuentas", icon: "server", gold: true },
       { href: "/admin/leads", label: "Leads", icon: "users" },
+      { href: "/admin/consumo", label: "Consumo y exceso", icon: "money" },
       { href: "/admin/users", label: "Usuarios", icon: "user" },
       { href: "/admin/audit", label: "Auditoría", icon: "eye" },
       { href: "/admin/system", label: "Estado del sistema", icon: "shield" },

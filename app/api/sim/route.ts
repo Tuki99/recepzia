@@ -50,7 +50,8 @@ export async function POST(req: Request) {
   if (tenant?.status === "paused" || tenant?.status === "churned") {
     return NextResponse.json({ error: "tenant-paused" }, { status: 409 });
   }
-  const { replies } = await handleIncomingMessage(tenantId, num, text.trim());
+  // Las pruebas del simulador no gastan cupo del plan.
+  const { replies } = await handleIncomingMessage(tenantId, num, text.trim(), { simulated: true });
   // El simulador enseña lo mismo que llegaría al WhatsApp del cliente.
   return NextResponse.json({ replies: replies.map((r) => (typeof r === "string" ? toWhatsAppFormat(r) : r)) });
 }

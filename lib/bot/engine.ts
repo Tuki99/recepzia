@@ -47,7 +47,7 @@ export async function handleIncomingMessage(
   tenantId: string,
   rawPhone: string,
   text: string,
-  opts: { waMessageId?: string } = {}
+  opts: { waMessageId?: string; /** simulador del panel: no cuenta para el cupo */ simulated?: boolean } = {}
 ): Promise<{ replies: string[] }> {
   const db = tenantDb(tenantId);
   const replies: string[] = [];
@@ -190,7 +190,7 @@ export async function handleIncomingMessage(
   // diario, tryAgentTurn devuelve null y TODO sigue por reglas en este mismo
   // turno — el cliente nunca se queda sin respuesta.
   if (!BOOKING_STATES.has(conv.state)) {
-    const ai = await tryAgentTurn({ tenantId, db, conv, client, phone, text }).catch((e) => {
+    const ai = await tryAgentTurn({ tenantId, db, conv, client, phone, text, countQuota: !opts.simulated }).catch((e) => {
       console.error(`bot-ia: fallo inesperado del agente (tenant ${tenantId})`, e);
       return null;
     });

@@ -28,10 +28,10 @@ describe("updateTenantAdminCore", () => {
     expect((await updateTenantAdminCore(tenantId, { status: "zombie" }, "t")).ok).toBe(false);
     expect((await updateTenantAdminCore(tenantId, { mrrCents: -5 }, "t")).ok).toBe(false);
     expect((await updateTenantAdminCore(tenantId, { templates: "{no json" }, "t")).ok).toBe(false);
-    const ok = await updateTenantAdminCore(tenantId, { plan: "ruby_pro", mrrCents: 14900, status: "churned", botDailyLimit: 50, templates: '{"offer":"oferta_hueco"}' }, "t");
+    const ok = await updateTenantAdminCore(tenantId, { plan: "dental", mrrCents: 14900, status: "churned", botDailyLimit: 50, templates: '{"offer":"oferta_hueco"}' }, "t");
     expect(ok.ok).toBe(true);
     const t = await prisma.tenant.findUnique({ where: { id: tenantId } });
-    expect(t?.plan).toBe("ruby_pro");
+    expect(t?.plan).toBe("dental");
     expect(t?.mrrCents).toBe(14900);
     expect(t?.status).toBe("churned");
     expect(t?.botDailyLimit).toBe(50);

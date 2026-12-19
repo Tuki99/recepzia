@@ -7,6 +7,7 @@ import { FeedbackProvider } from "@/components/ui/feedback";
 import { BotNameProvider } from "@/components/BotName";
 import type { Role } from "@/lib/constants";
 import { trialBanner } from "@/lib/trial";
+import { quotaStatus, quotaBanner } from "@/lib/quota";
 import { tenantPerms } from "@/lib/rbac";
 import { botNameOf } from "@/lib/receptionist";
 import { ymdInTz, dayBoundsTz } from "@/lib/dates";
@@ -46,6 +47,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   );
 
   const banner = session.role === "barber" ? null : trialBanner(tenant);
+  // Cupo del plan: aviso al dueño al 80 % y al 100 % (nunca se corta el servicio).
+  const quota = session.role === "barber" ? null : quotaBanner(await quotaStatus(tenant));
 
   return (
     <BotNameProvider name={botName}>
@@ -64,6 +67,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {banner && (
         <div className={`ruby-trial-banner is-${banner.tone}`} role="status">
           <span>{banner.text}</span>
+          <span className="ruby-trial-contact">hola@recepzia.com · 611 43 91 61</span>
+        </div>
+      )}
+      {quota && (
+        <div className={`ruby-trial-banner is-${quota.tone}`} role="status">
+          <span>{quota.text}</span>
           <span className="ruby-trial-contact">hola@recepzia.com · 611 43 91 61</span>
         </div>
       )}

@@ -11,6 +11,7 @@ import { hashPassword } from "./auth";
 import { logAudit } from "./audit";
 import { VERTICALS, assistantNameFor } from "./vertical";
 import { generatePassword } from "./users";
+import { isPlanId, defaultPlanForVertical, priceCentsFor, FOUNDER, PLANS, type PlanId } from "./plans";
 
 export interface NewTenantInput {
   name: string;
@@ -25,6 +26,8 @@ export interface NewTenantInput {
     week: { weekday: number; startMin: number; endMin: number }[]; // franja por día laborable
   }[];
   owner: { name: string; email: string };
+  /** Plan (lib/plans.ts). Vacío = el del sector (dental → Dental; fisio, podología, clínica → Salud; resto → Equipo). */
+  plan?: string;
 }
 
 export interface NewTenantResult {
@@ -69,6 +72,7 @@ export async function createTenantFull(input: NewTenantInput): Promise<NewTenant
   const passwordHash = await hashPassword(password);
 
   const vertical = input.vertical && input.vertical in VERTICALS ? input.vertical : "barberia";
+  const plan: PlanId = isPlanId(input.plan) ? input.plan : defaultPlanForVertical(vertical);
   const tenantId = await prisma.$transaction(async (tx) => {
     const tenant = await tx.tenant.create({
       data: {
@@ -82,8 +86,9 @@ export async function createTenantFull(input: NewTenantInput): Promise<NewTenant
         vertical,
         // Asistente por defecto del sector (Gala, Dana…); el dueño lo puede cambiar.
         botName: assistantNameFor(vertical),
-        plan: "ruby",
-        mrrCents: 4900,
+        // Prueba gratis de 14 días (billing.trialDays) y el precio de su plan.
+        plan,
+        mrrCents: PLANS[plan].priceCents,
         waVerifyToken: "ruby-verify-" + crypto.randomBytes(8).toString("hex"),
         reminderHours: "[24]",
       },
@@ -144,14 +149,16 @@ export interface TenantPatch {
   templates?: string; // JSON {offer,digest,reminder,review}
   /** YYYY-MM-DD (fin del día, hora de Madrid) o null para quitarla. */
   trialEndsAt?: string | null;
+  /** Fundador: solo en Equipo, precio fijo de 49 €, máximo 10 (sin contar bajas). */
+  founder?: boolean;
+  /** El alta (Salud y Dental) ya está facturada. */
+  setupFeeBilled?: boolean;
 }
-
-const PLANS = new Set(["ruby", "ruby_pro"]);
 const STATUSES = new Set(["active", "trial", "paused", "churned"]);
 
 export async function updateTenantAdminCore(tenantId: string, patch: TenantPatch, actor: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { slug: true } });
-  if (!t) return { ok: false, error: "Barbería no encontrada" };
+  const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { slug: true, plan: true, founder: true } });
+  if (!t) return { ok: false, error: "Negocio no encontrado" };
   const data: Record<string, unknown> = {};
   if (patch.name !== undefined) {
     if (patch.name.trim().length < 2) return { ok: false, error: "Nombre demasiado corto" };
@@ -159,7 +166,7 @@ export async function updateTenantAdminCore(tenantId: string, patch: TenantPatch
   }
   if (patch.city !== undefined) data.city = patch.city.trim();
   if (patch.plan !== undefined) {
-    if (!PLANS.has(patch.plan)) return { ok: false, error: "Plan no válido" };
+    if (!isPlanId(patch.plan)) return { ok: false, error: "Plan no válido" };
     data.plan = patch.plan;
   }
   if (patch.mrrCents !== undefined) {
@@ -194,6 +201,19 @@ export async function updateTenantAdminCore(tenantId: string, patch: TenantPatch
     }
     data.trialNotified = false; // nueva fecha: volver a avisar cuando venza
   }
+  if (patch.setupFeeBilled !== undefined) data.setupFeeBilled = !!patch.setupFeeBilled;
+  // Fundadores: plan Equipo a 49 €/mes de por vida, 10 plazas.
+  const founder = patch.founder ?? t.founder;
+  const finalPlan = (data.plan as string | undefined) ?? t.plan;
+  if (founder) {
+    if (finalPlan !== FOUNDER.plan) return { ok: false, error: "El precio de fundador solo existe en el plan Equipo" };
+    if (!t.founder) {
+      const taken = await prisma.tenant.count({ where: { founder: true, status: { not: "churned" }, id: { not: tenantId } } });
+      if (taken >= FOUNDER.seats) return { ok: false, error: `Ya están ocupadas las ${FOUNDER.seats} plazas de fundador` };
+    }
+    data.mrrCents = priceCentsFor(finalPlan, true);
+  }
+  if (patch.founder !== undefined) data.founder = !!patch.founder;
   if (Object.keys(data).length === 0) return { ok: true };
   await prisma.tenant.update({ where: { id: tenantId }, data });
   await logAudit({ tenantId, actor, action: "tenant.updated", entity: "tenant", entityId: tenantId, summary: `Tenant ${t.slug} actualizado (${Object.keys(data).join(", ")})` }).catch(() => {});
@@ -218,6 +238,7 @@ export async function deleteTenantCore(tenantId: string, confirmSlug: string, ac
     await tx.client.deleteMany({ where: { tenantId } });
     await tx.service.deleteMany({ where: { tenantId } });
     await tx.botDailyUsage.deleteMany({ where: { tenantId } });
+    await tx.botMonthlyUsage.deleteMany({ where: { tenantId } });
     await tx.auditLog.deleteMany({ where: { tenantId } });
     await tx.tenant.delete({ where: { id: tenantId } });
   });

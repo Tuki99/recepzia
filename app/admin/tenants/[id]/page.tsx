@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/ctx";
 import { prisma } from "@/lib/db";
 import { PageHead, Badge, Icon } from "@/components/ui";
 import TenantAdminControls from "@/components/admin/TenantAdminControls";
+import { quotaStatus } from "@/lib/quota";
 
 export const dynamic = "force-dynamic";
 
@@ -14,11 +15,13 @@ export default async function TenantAdminPage({ params }: { params: Promise<{ id
   const tenant = await prisma.tenant.findUnique({ where: { id } });
   if (!tenant) notFound();
 
-  const [users, clients, bookings, barbers] = await Promise.all([
+  const [users, clients, bookings, barbers, activeStaff, usage] = await Promise.all([
     prisma.user.count({ where: { tenantId: id } }),
     prisma.client.count({ where: { tenantId: id } }),
     prisma.booking.count({ where: { tenantId: id } }),
     prisma.barber.count({ where: { tenantId: id } }),
+    prisma.barber.count({ where: { tenantId: id, active: true } }),
+    quotaStatus(tenant),
   ]);
 
   return (
@@ -52,6 +55,10 @@ export default async function TenantAdminPage({ params }: { params: Promise<{ id
           botDailyLimit: tenant.botDailyLimit,
           templates: tenant.templates,
           trialEndsAt: tenant.trialEndsAt ? tenant.trialEndsAt.toISOString().slice(0, 10) : null,
+          founder: tenant.founder,
+          setupFeeBilled: tenant.setupFeeBilled,
+          staffCount: activeStaff,
+          usage: { month: usage.month, used: usage.used },
         }}
       />
     </div>

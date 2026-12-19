@@ -87,11 +87,14 @@ model Tenant {
   waDriver        String  @default("meta") // meta (Cloud API) | baileys (QR, no oficial)
 
   // --- Gestión SaaS (panel orquestador del admin) ---
-  plan     String  @default("ruby") // ruby | ruby_pro
+  plan     String  @default("equipo") // solo | equipo | salud | dental (lib/plans.ts); ruby/ruby_pro antiguos = equipo
   status   String  @default("active") // active | trial | paused | churned
   mrrCents Int     @default(9900)
+  founder        Boolean @default(false) // fundador: plan Equipo a 49 €/mes de por vida (10 plazas)
+  setupFeeBilled Boolean @default(false) // el alta (149 € en Salud y Dental) ya se ha facturado
 
   botUsage     BotDailyUsage[]
+  botMonthly   BotMonthlyUsage[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   lastActiveAt DateTime @default(now())
@@ -355,6 +358,7 @@ model WaConversation {
   context       String   @default("{}")
   botPaused     Boolean  @default(false)
   aiNoticeAt    DateTime? // cuándo se le avisó de que habla con una IA (Reglamento de IA, art. 50)
+  aiWindowAt    DateTime? // inicio de la conversación IA que cuenta para el cupo (ventana de 24 h, lib/quota.ts)
   unread        Int      @default(0)
   lastMessageAt DateTime @default(now())
   createdAt     DateTime @default(now())
@@ -499,6 +503,21 @@ model BotDailyUsage {
   cacheReadTokens Int    @default(0)
 
   @@unique([tenantId, day])
+}
+
+// Conversaciones IA del mes (cupo del plan). Una conversación = un cliente al
+// que la IA ha contestado, dentro de 24 h desde su primer mensaje (lib/quota.ts).
+model BotMonthlyUsage {
+  id                 String    @id @default(cuid())
+  tenantId           String
+  tenant             Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  month              String    // "YYYY-MM" en la TZ del tenant
+  conversations      Int       @default(0)
+  trialConversations Int       @default(0) // de ellas, cuántas durante la prueba (no se facturan)
+  alert80At          DateTime?
+  alert100At         DateTime?
+
+  @@unique([tenantId, month])
 }
 
 // Configuración global del sistema editable desde /admin/settings.

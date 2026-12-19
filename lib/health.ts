@@ -4,7 +4,7 @@ import { statfsSync } from "node:fs";
 import { prisma } from "./db";
 import { sendMail } from "./email";
 
-const ALERT_TO = process.env.ALERT_EMAIL || "albertogq@solunet.es";
+export const ALERT_TO =process.env.ALERT_EMAIL || "albertogq@solunet.es";
 const DAY_MS = 24 * 3600_000;
 
 interface Check { key: string; problem: string | null; subject?: string }

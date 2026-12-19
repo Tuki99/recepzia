@@ -3,6 +3,8 @@ import { botNameOf } from "@/lib/receptionist";
 import { PageHead } from "@/components/ui";
 import ChangePasswordForm from "@/components/settings/ChangePasswordForm";
 import SettingsForm from "@/components/settings/SettingsForm";
+import { quotaStatus } from "@/lib/quota";
+import { planOf, eurCents, OVERAGE_CENTS, monthLabel } from "@/lib/plans";
 
 const TABS = ["negocio", "recepcionista", "preferencias", "telegram", "cuenta"] as const;
 
@@ -10,11 +12,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const { tenant } = await requireRoleInTenant("owner");
   const botName = botNameOf(tenant);
   const { tab } = await searchParams;
+  const usage = await quotaStatus(tenant);
+  const plan = planOf(tenant.plan);
   const initialTab = (TABS as readonly string[]).includes(tab ?? "") ? (tab as (typeof TABS)[number]) : "negocio";
 
   return (
     <div className="ruby-screen">
       <PageHead eyebrow="Sistema" title="Ajustes" sub={`Configura tu negocio y cómo trabaja ${botName}`} />
+      <section className="ruby-card" aria-label="Tu plan">
+        <div className="ruby-card-head">
+          <div>
+            <h2 className="ruby-card-title">Tu plan: {plan.label}</h2>
+            <p className="ruby-card-sub">
+              Conversaciones de {monthLabel(usage.month)}: <strong>{usage.used} de {usage.quota}</strong>.
+              {" "}Una conversación es un cliente al que {botName} ha contestado, dentro de 24 h. Si te pasas no se corta nada: cada una de más cuesta {eurCents(OVERAGE_CENTS)} + IVA.
+            </p>
+          </div>
+        </div>
+      </section>
       <SettingsForm
         initialTab={initialTab}
         initial={{

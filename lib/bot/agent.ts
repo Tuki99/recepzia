@@ -41,6 +41,8 @@ export async function tryAgentTurn(args: {
   client: { id: string; name: string; botNotes?: string | null } | null;
   phone: string;
   text: string;
+  /** false en el simulador del panel: no cuenta para el cupo del plan. */
+  countQuota?: boolean;
 }): Promise<{ answer: string } | null> {
   const { tenantId, db, conv, client, phone } = args;
   try {
@@ -145,6 +147,12 @@ export async function tryAgentTurn(args: {
       return null;
     }
     if (!answer) return null;
+    // La IA ha contestado de verdad: cuenta para el cupo mensual del plan
+    // (una vez por cliente y ventana de 24 h). Nunca bloquea la respuesta.
+    if (args.countQuota !== false) {
+      const { countConversation } = await import("../quota");
+      await countConversation(tenantId, conv.id).catch((e) => console.error(`cupo: fallo contando (tenant ${tenantId})`, e));
+    }
     return { answer };
   } catch (e) {
     console.error(`bot-ia: error del agente, degradando a reglas (tenant ${tenantId})`, e);
