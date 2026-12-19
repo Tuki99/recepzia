@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Despliegue de Ruby en un solo comando (desde ~/ruby-dev, en el servidor).
+# Despliegue de Ruby en un solo comando (desde ~/recepzia, en el servidor; D-07, 19-dic-2026).
 #
 #   bash scripts/deploy.sh            # tests + imagen + BD + arranque + salud
 #   bash scripts/deploy.sh --no-tests # solo si los tests ya se pasaron en este commit
@@ -19,7 +19,7 @@
 # cambia la imagen, no la base de datos.
 set -euo pipefail
 
-DEV="${DEV:-$HOME/ruby-dev}"
+DEV="${DEV:-$HOME/recepzia}"
 PROD="${PROD:-/srv/tenants/ruby}"
 COMPOSE="docker compose -f $PROD/docker-compose.host.yml"
 HEALTH="http://172.17.0.1:3032/api/health"

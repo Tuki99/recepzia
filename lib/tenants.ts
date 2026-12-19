@@ -157,7 +157,7 @@ export interface TenantPatch {
 const STATUSES = new Set(["active", "trial", "paused", "churned"]);
 
 export async function updateTenantAdminCore(tenantId: string, patch: TenantPatch, actor: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { slug: true, plan: true, founder: true } });
+  const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { slug: true, plan: true, founder: true, trialEndsAt: true } });
   if (!t) return { ok: false, error: "Negocio no encontrado" };
   const data: Record<string, unknown> = {};
   if (patch.name !== undefined) {
@@ -192,7 +192,9 @@ export async function updateTenantAdminCore(tenantId: string, patch: TenantPatch
       return { ok: false, error: "Plantillas: JSON no válido" };
     }
   }
-  if (patch.trialEndsAt !== undefined) {
+  // Solo si la fecha cambia: guardar la ficha no debe reiniciar el aviso de fin de prueba.
+  const madridDay = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(d) : "");
+  if (patch.trialEndsAt !== undefined && (patch.trialEndsAt ?? "") !== madridDay(t.trialEndsAt)) {
     if (patch.trialEndsAt === null || patch.trialEndsAt === "") {
       data.trialEndsAt = null;
     } else {
