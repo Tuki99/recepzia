@@ -8,10 +8,38 @@ Preparado el 19/12/2026. **No se ha desplegado nada.** Cada paso que toque produ
    - `scripts/deploy.sh` solo funciona desde `~/ruby-dev`. Hace un *fast-forward* de `/srv/tenants/ruby` (rama `main`, commit `8b2b293`).
    - Esta rama sale de `~/recepzia`, que tiene el historial reescrito. **No se puede desplegar con `deploy.sh` tal como está.**
    - Le pasa lo mismo a `multisector-subdominios`. Hay que resolver D-07 una sola vez para las dos ramas: la opción recomendada en `docs/DECISIONES.md` es la (b), con una ventana de mantenimiento.
-2. **Va después de la rama de sectores, o junto con ella.**
-   - `planes-cupos` sale de `multisector-subdominios` (`f8ea993`).
-   - Comprobado el 19/12/2026: se une sin conflictos con la punta actual de esa rama (`7880855`). En la unión, `tsc` no da errores y pasan 474 tests (65 archivos).
-   - La unión no se ha hecho en ninguna rama: hacerla es decisión de Alberto.
+2. **Ya lleva la rama de sectores.**
+   - Con el visto bueno de Alberto («Sí, únelas», 19/12/2026), `planes-cupos` tiene unida la punta de `multisector-subdominios` (`7880855`, commit de unión `99777c5`). No hubo conflictos.
+   - `tsc` no da errores, pasan 474 tests (65 archivos) y `next build` termina bien.
+   - Desplegar `planes-cupos` despliega también sectores. Por tanto, antes hay que hacer los pasos de DNS y Caddy de `docs/MULTISECTOR-DESPLIEGUE.md`.
+   - `multisector-subdominios` no se ha tocado. Si avanza, hay que volver a unirla.
+
+## 0 bis. Prueba en el navegador (19/12/2026)
+
+Vista previa en el servidor, solo en `127.0.0.1`:
+- app en el puerto 3220, con base SQLite de prueba en `/tmp/planes-preview`;
+- una IA falsa en el puerto 3221 que contesta con un texto fijo;
+- sin token de Meta, así que no sale ningún WhatsApp;
+- sin SMTP ni Telegram, así que no sale ningún aviso.
+
+| Prueba | Resultado |
+|---|---|
+| Alta de una podología con el asistente de alta | «ya está en Recepzia, con Pilar», panel `pilar.recepzia.com`, plan Salud, 89 €, prueba de 14 días (fin el 02/01/2027), alta de 149 € pendiente |
+| Cambiar el plan en la ficha | El precio se rellena solo (Solo, 39 €) y se guarda |
+| Panel del negocio | Menú y bandeja con «Pilar»; respuesta de reglas con 🦶 |
+| Reserva desde «Nueva cita» | Cita confirmada (Quiropodia, 12:00, Laura) |
+| WhatsApp firmado contra `/api/wa/webhook` y respuesta de la IA | Cuenta 1; un segundo mensaje del mismo cliente no suma; queda marcada «en prueba» |
+| Contador a 118 y dos clientes nuevos | 120/150: aviso al 80 % en el panel y en Ajustes («Tu plan: Solo · 120 de 150»), registro `quota.80`, intento de correo a Alberto (falla porque no hay SMTP en la vista previa) |
+| Simulador del panel | No suma (sigue en 120) |
+| `/admin/consumo` | Lista los 3 negocios con plan, cuota, conversaciones y columna «En prueba» |
+
+No probado en el navegador: el aviso del 100 %, el CSV y la marca de fundador. Lo cubren los tests.
+
+**Visto de paso (ya pasaba antes de esta rama):** al guardar la ficha de un negocio se vuelve a enviar siempre «Fin de la prueba». Eso tiene dos efectos:
+- la fecha pasa al final de ese día, y la flota enseña «Prueba: 15 d» en vez de 14;
+- `trialNotified` vuelve a `false`, así que si la prueba ya había vencido, el cron avisa otra vez.
+
+Se arregla mandando la fecha solo cuando cambia. No está hecho.
 
 ## 1. Qué cambia en producción
 
