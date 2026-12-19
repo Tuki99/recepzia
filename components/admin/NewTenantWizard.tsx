@@ -118,7 +118,7 @@ export default function NewTenantWizard() {
               {Object.values(VERTICALS).map((v) => <option key={v.key} value={v.key}>{v.emoji} {v.label}</option>)}
             </select>
           </div>
-          <div className="ruby-field" style={{ gridColumn: "1 / -1" }}><label>Nombre del negocio *</label><input className="ruby-input" value={biz.name} onChange={(e) => setBiz({ ...biz, name: e.target.value })} placeholder="Barbería Ejemplo" /></div>
+          <div className="ruby-field" style={{ gridColumn: "1 / -1" }}><label>Nombre del negocio *</label><input className="ruby-input" value={biz.name} onChange={(e) => setBiz({ ...biz, name: e.target.value })} placeholder="Nombre comercial" /></div>
           <div className="ruby-field"><label>Ciudad</label><input className="ruby-input" value={biz.city} onChange={(e) => setBiz({ ...biz, city: e.target.value })} /></div>
           <div className="ruby-field"><label>Teléfono</label><input className="ruby-input" value={biz.phone} onChange={(e) => setBiz({ ...biz, phone: e.target.value })} /></div>
           <div className="ruby-field" style={{ gridColumn: "1 / -1" }}><label>Dirección</label><input className="ruby-input" value={biz.address} onChange={(e) => setBiz({ ...biz, address: e.target.value })} /></div>

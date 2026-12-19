@@ -28,10 +28,10 @@ export async function createUserCore(input: {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Email no válido" };
   if (!ROLES.includes(input.role)) return { ok: false, error: "Rol no válido" };
   const tenantId = input.role === "admin" ? null : input.tenantId || null;
-  if (input.role !== "admin" && !tenantId) return { ok: false, error: "Ese rol necesita una barbería asignada" };
+  if (input.role !== "admin" && !tenantId) return { ok: false, error: "Ese rol necesita un negocio asignado" };
   if (tenantId) {
     const t = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { id: true } });
-    if (!t) return { ok: false, error: "La barbería indicada no existe" };
+    if (!t) return { ok: false, error: "El negocio indicado no existe" };
   }
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return { ok: false, error: "Ya existe un usuario con ese email" };
@@ -59,7 +59,7 @@ export async function updateUserCore(
     if (!ROLES.includes(patch.role)) return { ok: false, error: "Rol no válido" };
     data.role = patch.role;
     data.tenantId = patch.role === "admin" ? null : (patch.tenantId ?? user.tenantId);
-    if (patch.role !== "admin" && !data.tenantId) return { ok: false, error: "Ese rol necesita una barbería asignada" };
+    if (patch.role !== "admin" && !data.tenantId) return { ok: false, error: "Ese rol necesita un negocio asignado" };
   } else if (patch.tenantId !== undefined) {
     data.tenantId = patch.tenantId;
   }

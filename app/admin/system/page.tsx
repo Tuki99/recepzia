@@ -113,11 +113,11 @@ export default async function SystemPage() {
     .sort((a, b) => b.runs - a.runs);
 
   const services = [
-    { name: "Base de datos", ok: dbOk, detail: dbOk ? `Conectada · ${tenantCount} barberías` : "Sin conexión", icon: "server" },
+    { name: "Base de datos", ok: dbOk, detail: dbOk ? `Conectada · ${tenantCount} negocios` : "Sin conexión", icon: "server" },
     { name: "Motor del bot", ok: true, detail: botLLM ? `IA activa · ${settingSync("ai.bot.model") || "modelo por defecto"}` : "Solo reglas (sin clave de IA)", icon: "chat", warn: !botLLM },
     { name: "WhatsApp (Meta)", ok: waConnected, detail: waConnected ? "Número conectado" : "Pendiente de conectar número real", icon: "whatsapp", warn: !waConnected },
     { name: "Recordatorios", ok: cronOk, detail: cronDetail, icon: "bell", warn: !cronOk },
-    { name: "Recuperación de huecos", ok: true, detail: "Activa · por afinidad de barbero", icon: "sparkle" },
+    { name: "Recuperación de huecos", ok: true, detail: "Activa · por afinidad de profesional", icon: "sparkle" },
   ];
 
   return (
@@ -171,7 +171,7 @@ export default async function SystemPage() {
       <section className="ruby-card">
         <div className="ruby-card-head">
           <div>
-            <h2 className="ruby-card-title">Uso y coste por barbería · 7 días</h2>
+            <h2 className="ruby-card-title">Uso y coste por negocio · 7 días</h2>
             <p className="ruby-card-sub">
               Respuestas de los asistentes (IA) y plantillas de WhatsApp enviadas, que son las que cobra Meta.
               {pricing ? " Coste estimado con los precios de Ajustes." : " Pon el precio por millón de tokens en Ajustes para ver el coste de la IA."}
@@ -184,7 +184,7 @@ export default async function SystemPage() {
           <div className="ruby-table-wrap">
             <table className="ruby-table">
               <thead>
-                <tr><th>Barbería</th><th className="ruby-num-cell">Respuestas</th><th className="ruby-num-cell">Entrada</th><th className="ruby-num-cell">Caché</th><th className="ruby-num-cell">Salida</th>{pricing && <th className="ruby-num-cell">Coste IA</th>}<th className="ruby-num-cell">Plantillas WA</th><th className="ruby-num-cell">Coste WA</th><th className="ruby-num-cell">Total</th></tr>
+                <tr><th>Negocio</th><th className="ruby-num-cell">Respuestas</th><th className="ruby-num-cell">Entrada</th><th className="ruby-num-cell">Caché</th><th className="ruby-num-cell">Salida</th>{pricing && <th className="ruby-num-cell">Coste IA</th>}<th className="ruby-num-cell">Plantillas WA</th><th className="ruby-num-cell">Coste WA</th><th className="ruby-num-cell">Total</th></tr>
               </thead>
               <tbody>
                 {usageRows.map((u) => (
@@ -210,7 +210,7 @@ export default async function SystemPage() {
         <div className="ruby-card-head">
           <div>
             <h2 className="ruby-card-title">Parámetros globales</h2>
-            <p className="ruby-card-sub">Aplican a todas las barberías</p>
+            <p className="ruby-card-sub">Aplican a todos los negocios</p>
           </div>
         </div>
         <div className="ruby-settings-grid">
@@ -219,8 +219,8 @@ export default async function SystemPage() {
             <span className="ruby-badge ruby-badge-gold">{settingSync("ai.bot.model") || "claude-haiku-4-5-20251001"}</span>
           </div>
           <div className="ruby-setting-row">
-            <div className="ruby-setting-info"><h4>Aislamiento de datos</h4><p>Una base de datos compartida; cada consulta se filtra por barbería (tenantDb) y hay tests que impiden ver datos de otra.</p></div>
-            <span className="ruby-badge ruby-badge-success">Por barbería</span>
+            <div className="ruby-setting-info"><h4>Aislamiento de datos</h4><p>Una base de datos compartida; cada consulta se filtra por negocio (tenantDb) y hay tests que impiden ver datos de otra.</p></div>
+            <span className="ruby-badge ruby-badge-success">Por negocio</span>
           </div>
           <div className="ruby-setting-row">
             <div className="ruby-setting-info"><h4>Versión</h4><p>Commit desplegado (scripts/deploy.sh).</p></div>

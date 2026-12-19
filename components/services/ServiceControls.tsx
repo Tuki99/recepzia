@@ -53,7 +53,7 @@ export function NewServiceForm() {
         <button className="ruby-icon-btn" onClick={() => setOpen(false)}><Icon name="x" size={16} /></button>
       </div>
       <div className="ruby-inline-form">
-        <input className="ruby-input" style={{ flex: 2, minWidth: 160 }} placeholder="Nombre (ej. Corte degradado)" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="ruby-input" style={{ flex: 2, minWidth: 160 }} placeholder="Nombre del servicio" value={name} onChange={(e) => setName(e.target.value)} />
         <input className="ruby-input" style={{ width: 110 }} type="number" placeholder="Min" value={duration} onChange={(e) => setDuration(e.target.value)} />
         <input className="ruby-input" style={{ width: 110 }} type="number" step="0.5" placeholder="€" value={price} onChange={(e) => setPrice(e.target.value)} />
         <button className="ruby-btn ruby-btn-primary" onClick={submit} disabled={pending || !name.trim()}>

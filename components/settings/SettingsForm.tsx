@@ -1,5 +1,5 @@
 "use client";
-import { useBotName } from "@/components/BotName";
+import { useBotName, useSector } from "@/components/BotName";
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -72,6 +72,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
   }));
   const [pending, start] = useTransition();
   const botName = useBotName();
+  const sector = useSector();
   const [saved, setSaved] = useState(false);
   // Foto de lo último guardado: así se sabe si hay cambios pendientes.
   const [base, setBase] = useState(() => JSON.stringify(s));
@@ -185,7 +186,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
           <Toggle on={s.barberCanEditClients} onClick={() => set("barberCanEditClients", !s.barberCanEditClients)} label="El equipo edita fichas de cliente" desc="Notas y datos de contacto. Bloquear, VIP y borrar siguen siendo solo tuyos." />
           <Toggle on={s.barberCanManageOwnSchedule} onClick={() => set("barberCanManageOwnSchedule", !s.barberCanManageOwnSchedule)} label="Cada uno gestiona su horario" desc="Sus franjas y días libres, nunca los de otros." />
           <Toggle on={s.barberSeesClientPhones} onClick={() => set("barberSeesClientPhones", !s.barberSeesClientPhones)} label="El equipo ve teléfonos de clientes" desc="Apagado: los teléfonos se enmascaran para el equipo." />
-          <Toggle on={s.barberSeesRevenue} onClick={() => set("barberSeesRevenue", !s.barberSeesRevenue)} label="Barberos ven ingresos" desc="Si está activo, cada barbero ve su facturación y comisión. Útil para barberos a comisión." />
+          <Toggle on={s.barberSeesRevenue} onClick={() => set("barberSeesRevenue", !s.barberSeesRevenue)} label={`${sector.staffPlural} ven ingresos`} desc="Si está activo, cada profesional ve su facturación y comisión. Útil si trabajan a comisión." />
           <Toggle on={s.autoBlockAbuse} onClick={() => set("autoBlockAbuse", !s.autoBlockAbuse)} label="Bloqueo automático por faltas de respeto" desc={`Ante insultos, ${botName} avisa con educación; si el cliente reitera, se despide, lo bloquea y te lo deja anotado. Lo desbloqueas desde su ficha.`} />
           <Toggle on={s.digestEnabled} onClick={() => set("digestEnabled", !s.digestEnabled)} label="Resumen diario al dueño" desc={`Cada noche, ${botName} te manda a tu móvil el resumen del día: citas, facturación, huecos recuperados y lo de mañana. (Hasta aprobar la plantilla de Meta, llega si has escrito a ${botName} en las últimas 24h).`} />
           {s.digestEnabled && (
@@ -221,7 +222,7 @@ export default function SettingsForm({ initial, cuenta, initialTab }: { initial:
               </div>
               <div className="ruby-field">
                 <label>El premio</label>
-                <input className="ruby-input" value={s.loyaltyReward} onChange={(e) => set("loyaltyReward", e.target.value)} placeholder="Ej. Corte gratis" maxLength={120} />
+                <input className="ruby-input" value={s.loyaltyReward} onChange={(e) => set("loyaltyReward", e.target.value)} placeholder={sector.key === "barberia" ? "Ej. Corte gratis" : "Ej. 10 % de descuento"} maxLength={120} />
               </div>
             </div>
           )}

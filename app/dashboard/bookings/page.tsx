@@ -240,7 +240,7 @@ export default async function BookingsPage({
             {bookings.length === 0 && (
               <tr><td colSpan={seesMoney ? 7 : 6}>
                 <EmptyState image={null} icon="calendar" title="Nada por aquí con estos filtros">
-                  Prueba a cambiar el rango de fechas o el barbero, o crea una reserva nueva.
+                  Prueba a cambiar el rango de fechas o el profesional, o crea una reserva nueva.
                 </EmptyState>
               </td></tr>
             )}
@@ -254,7 +254,7 @@ export default async function BookingsPage({
         {bookings.length === 0 && (
           <div className="ruby-card">
             <EmptyState compact image={null} icon="calendar" title="Nada por aquí con estos filtros">
-              Prueba a cambiar el rango de fechas o el barbero.
+              Prueba a cambiar el rango de fechas o el profesional.
             </EmptyState>
           </div>
         )}

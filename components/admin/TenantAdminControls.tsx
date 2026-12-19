@@ -67,7 +67,7 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
         trialEndsAt: f.trialEndsAt || null,
       });
       if (!res.ok) { setError(res.error); return; }
-      toast("Barbería actualizada", { kind: "success" });
+      toast("Negocio actualizado", { kind: "success" });
       router.refresh();
     });
 
@@ -152,7 +152,7 @@ export default function TenantAdminControls({ tenant }: { tenant: TenantData }) 
         <div className="ruby-card-head">
           <div>
             <h2 className="ruby-card-title" style={{ color: "var(--danger)" }}>Zona de peligro</h2>
-            <p className="ruby-card-sub">Borra la barbería y TODOS sus datos. Haz un backup antes (se hace uno cada noche a las 04:30).</p>
+            <p className="ruby-card-sub">Borra el negocio y TODOS sus datos. Haz un backup antes (se hace uno cada noche a las 04:30).</p>
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>

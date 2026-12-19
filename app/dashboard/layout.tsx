@@ -9,6 +9,7 @@ import type { Role } from "@/lib/constants";
 import { trialBanner } from "@/lib/trial";
 import { tenantPerms } from "@/lib/rbac";
 import { botNameOf } from "@/lib/receptionist";
+import { verticalOf } from "@/lib/vertical";
 import { ymdInTz, dayBoundsTz } from "@/lib/dates";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     isBarber ? Promise.resolve(undefined) : db.client.count(),
   ]);
   const botName = botNameOf(tenant);
+  const sector = verticalOf(tenant);
   const rubyStatus = isBarber
     ? undefined
     : tenant.waConnected
@@ -48,7 +50,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const banner = session.role === "barber" ? null : trialBanner(tenant);
 
   return (
-    <BotNameProvider name={botName}>
+    <BotNameProvider name={botName} sector={{ key: sector.key, staffSingular: sector.staffSingular, staffPlural: sector.staffPlural }}>
     <Shell
       shopName={tenant.name}
       user={{ name: session.name, email: session.email, role: session.role as Role }}

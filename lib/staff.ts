@@ -71,7 +71,7 @@ export async function createBarberCore(
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       return { ok: false, error: "Ya existe un usuario con ese email" };
     }
-    return { ok: false, error: "No se pudo crear el barbero. Inténtalo de nuevo." + devDetail(e) };
+    return { ok: false, error: "No se pudo dar de alta al profesional. Inténtalo de nuevo." + devDetail(e) };
   }
 }
 
@@ -166,7 +166,7 @@ export async function updateBarberCore(db: TenantDb, barberId: string, input: un
 
 export async function toggleBarberActiveCore(db: TenantDb, barberId: string): Promise<Result<{ barberName: string; nowActive: boolean }>> {
   const b = await db.barber.findFirst({ where: { id: barberId } });
-  if (!b) return { ok: false, error: "Barbero no encontrado" };
+  if (!b) return { ok: false, error: "Profesional no encontrado" };
   const nowActive = !b.active;
   await db.barber.updateMany({ where: { id: barberId }, data: { active: nowActive } });
   // El login del profesional sigue el estado de su ficha: al desactivarlo se
@@ -181,7 +181,7 @@ export async function toggleBarberActiveCore(db: TenantDb, barberId: string): Pr
 /** Reemplaza COMPLETO el conjunto de servicios que ofrece un barbero. */
 export async function setBarberServicesCore(db: TenantDb, barberId: string, serviceIds: string[]): Promise<Result<{ barberName: string; count: number }>> {
   const barber = await db.barber.findFirst({ where: { id: barberId } });
-  if (!barber) return { ok: false, error: "Barbero no encontrado" };
+  if (!barber) return { ok: false, error: "Profesional no encontrado" };
   if (!Array.isArray(serviceIds) || serviceIds.some((id) => typeof id !== "string" || id.length === 0 || id.length > 191)) {
     return { ok: false, error: "Servicios no válidos" };
   }
@@ -216,7 +216,7 @@ export async function setBarberScheduleCore(db: TenantDb, tenantId: string, barb
   const parsed = weekScheduleSchema.safeParse(week);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || "Datos no válidos" };
   const barber = await db.barber.findFirst({ where: { id: barberId } });
-  if (!barber) return { ok: false, error: "Barbero no encontrado" };
+  if (!barber) return { ok: false, error: "Profesional no encontrado" };
 
   const rows = parsed.data.flatMap((d) =>
     d.ranges.map((r) => ({ tenantId, barberId, weekday: d.weekday, startMin: r.startMin, endMin: r.endMin }))

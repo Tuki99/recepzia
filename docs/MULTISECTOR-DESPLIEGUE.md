@@ -2,6 +2,8 @@
 
 Una sola app. Cada sector tiene su asistente y su subdominio, y todos apuntan al mismo contenedor.
 
+Los 14 nombres son definitivos: Alberto los aprobó todos, también Lara, Pilar, Luna y Bimba (19/12/2026).
+
 | Sector | Asistente | Subdominio |
 |---|---|---|
 | Barbería | Ruby | ruby.recepzia.com |
@@ -47,6 +49,7 @@ La fuente única es `ASSISTANT_NAMES` en `lib/vertical.ts`. El subdominio es el 
   - los nombres de plan (`ruby`, `ruby_pro`);
   - la política de privacidad (`app/privacidad`), que es un texto legal y debe revisarlo quien lleva el RGPD;
   - los textos comerciales de leads (`lib/leads/copy.ts`), que hoy son de barbería.
+- **Vocabulario del sector en el panel:** hecho. Los componentes de cliente leen las palabras del equipo con `useSector()` (`components/BotName.tsx`): rol del usuario, sugerencias del asistente, simulador, ajustes y lista de espera. El admin dice «negocio» en vez de «barbería». Quedan en barbería a propósito los datos de demo del seed y las palabras clave del bot (`lib/bot/nlu.ts`), que solo suman. `lib/tenants.ts` aún dice «Barbería no encontrada» en dos errores del admin: se deja para no chocar con la rama `planes-cupos`.
 - **Mensajes al cliente:** hechos. Los recordatorios, la lista de espera, las reseñas, las citas por IA y los avisos de cambio o retraso llevan el emoji del sector (`tenantEmoji()` en `lib/tenant.ts`).
 - **Web y personajes** (rama `web-astro`): los nombres deben coincidir con esta tabla.
 - **Datos de salud** (dental, fisio, podología, clínica): ver la lista de comprobación en `MULTISECTOR.md` §3 antes de vender. No es asesoramiento legal.

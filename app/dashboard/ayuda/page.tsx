@@ -18,7 +18,7 @@ const DAY: Topic[] = [
 
 const OWNER: Topic[] = [
   { q: "Hablar tú con un cliente", a: "En {bot} → Conversaciones abre el chat y pausa a {bot} en esa conversación; contesta tú. Vuelve a activarla cuando acabes.", href: "/dashboard/whatsapp", cta: "Conversaciones" },
-  { q: "Pedirle cambios al asistente", a: "En {bot} → Asistente escribe lo que quieras, por ejemplo «sube el corte a 16 €». Te propone el cambio y no se aplica hasta que pulsas Confirmar.", href: "/dashboard/asistente", cta: "Asistente" },
+  { q: "Pedirle cambios al asistente", a: "En {bot} → Asistente escribe lo que quieras, por ejemplo «sube 2 € el precio de la primera visita». Te propone el cambio y no se aplica hasta que pulsas Confirmar.", href: "/dashboard/asistente", cta: "Asistente" },
   { q: "Horarios, vacaciones y equipo", a: "Gestión → Equipo: horario de cada uno, días libres y su acceso al panel.", href: "/dashboard/staff", cta: "Equipo" },
   { q: "Qué puede ver tu equipo", a: "Ajustes → Avisos y fidelidad: si ven todas las agendas, ingresos, teléfonos, si pueden crear citas o cambiar su horario.", href: "/dashboard/settings?tab=preferencias", cta: "Ajustes" },
   { q: "Cómo va el negocio", a: "Gestión → Negocio: facturado del mes, lo que {bot} ha recuperado, clientes nuevos y ausencias. Los lunes te llega el informe semanal si lo activas.", href: "/dashboard/negocio", cta: "Negocio" },

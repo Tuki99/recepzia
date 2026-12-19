@@ -50,7 +50,7 @@ export default async function RevenuePage() {
 
   return (
     <div className="ruby-screen">
-      <PageHead eyebrow="Análisis" title="Ingresos" sub="Facturación de la barbería" />
+      <PageHead eyebrow="Análisis" title="Ingresos" sub="Facturación del negocio" />
 
       <div className="ruby-grid ruby-grid-4 ruby-stagger">
         <StatTile label="Este mes" value={`€${eur(monthRevenue)}`} icon="money" accent="gold" />
@@ -83,7 +83,7 @@ export default async function RevenuePage() {
           </div>
           {byBarber.length === 0 && (
             <EmptyState compact image={null} icon="money" title="Sin ingresos este mes todavía">
-              En cuanto se completen citas, verás aquí el reparto por barbero.
+              En cuanto se completen citas, verás aquí el reparto por {v.staffSingular.toLowerCase()}.
             </EmptyState>
           )}
           <div className="ruby-leaders">
