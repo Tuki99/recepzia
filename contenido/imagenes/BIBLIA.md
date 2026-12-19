@@ -1,6 +1,6 @@
 # Biblia visual de Recepzia
 
-Versión 1 · 19/12/2026 · **aprobada por Alberto** · rama `imagenes-marca`
+Versión 1 · 19/12/2026 · rama `imagenes-marca`
 
 Esta biblia vale para todas las imágenes de Recepzia: la web, las redes, el folleto y el panel. Si una imagen no cumple esta biblia, no se publica.
 
@@ -58,6 +58,7 @@ Cada personaje añade **un solo acento de color propio** (su ficha, apartado 6).
 - Juguete de diseño minimalista, de unos 20 cm.
 - Cerámica mate tipo arenisca, con un moteado fino.
 - Un solo cuerpo en forma de cápsula: la cabeza grande se funde con el cuerpo, sin cuello.
+- **La cabeza** tiene forma de bocadillo de cómic, como la de Ruby: ancha, suave y de contorno redondeado. Es la forma de Recepzia. Los demás personajes **varían esa forma un poco** para tener personalidad (más cuadrada, más redonda, más ancha…), pero siempre dentro de la familia del bocadillo y manteniendo el tamaño, la estética y el estilo. La variación de cada uno está en su ficha.
 - Bracitos y piernas cortas en muñón, **sin dedos**. Así nunca hay manos deformes.
 - Cara mínima: dos puntos negros ovalados por ojos, dos guiones por cejas y una sonrisa fina. Sin nariz y sin colorete.
 - Pelo esculpido liso, en formas sencillas y redondeadas (el peinado de cada uno está en su ficha).
@@ -121,22 +122,24 @@ Resolución: la más alta que dé Flow. La sesión de la web se encarga de conve
 
 Los rasgos fijos no cambian nunca. Si una imagen cambia uno, se repite. En todos se cumplen las reglas del apartado 3. El color de acento es el de `web-astro.md` (18/12/2026).
 
-| Personaje | Sector (slug) | Edad aparente | Esmalte | Acento | Pelo | Ropa | Objeto fijo | Carácter y gesto |
-|---|---|---|---|---|---|---|---|---|
-| **Recepzia** (la base) | todos y la portada | unos 30 | Arena | Oro `#E3B23E` | Media melena castaño oscuro, ondulada | Chaleco azul marino sin mangas con botoncitos y vivos dorados, pañuelo crema al cuello, chapa dorada sin texto | Móvil pequeño encendido | Saluda con un muñón. La jefa de recepción. |
-| **Toni** | `barberia` | unos 55 | Canela | Granate `#8C2F39` | Tupé corto entrecano y bigotito rizado | Delantal granate sobre camisa azul marino | Tijeras doradas pequeñas | Guiña un ojo. Castizo y bromista, el barbero de toda la vida. |
-| **Lola** | `peluqueria` | unos 35 | Porcelana | Ámbar `#D98E2B` | Melena grande ondulada con mechas ámbar | Capa de peluquería azul marino con ribete ámbar | Secador pequeño, cogido como un micrófono | Se ríe. Creativa y charlatana. |
-| **Alba** | `estetica` | unos 30 | Cacao | Coral `#E07A5F` | Moño alto con cinta coral | Túnica de spa crema claro con ribete coral | Tarro de crema, cogido con los dos muñones | Ojos cerrados y sonrisa tranquila. Serena. |
-| **Lía** | `unas` | unos 25 | Arena | Amatista `#8E6BB0` | Pelo largo, liso y oscuro, con un mechón amatista | Bata crema con ribete amatista | Frasco de esmalte pequeño | Mira el frasco muy concentrada. Detallista. |
-| **Iris** | `cejas-y-pestanas` | unos 30 | Porcelana | Rosa empolvado `#C98C9A` | Coleta baja y pulida | Túnica azul marino con cuello rosa empolvado; tres pestañitas en cada ojo | Pinzas doradas y espejo redondo | Mira con atención. Precisa y observadora. |
-| **Nico** | `tatuaje` | unos 35 | Canela | Azabache `#1C1C22` | Rapado por los lados y pelo largo arriba | Camiseta azabache con un dibujo dorado de línea en un brazo, delantal azul marino | Máquina de tatuar pequeña | Media sonrisa. Tranquilo, de pocas palabras. |
-| **Chema** | `taller` | unos 50 | Arena | Cobre `#B5652B` | Sienes canosas, gorra azul marino del revés debajo de la campana | Mono azul marino con botones de cobre y una mancha de grasa en la mejilla | Llave inglesa al hombro | Pulgar arriba con el muñón. Manitas. |
-| **Vera** | `veterinaria` | unos 40 | Cacao | Verde salvia `#7FA38A` | Moño suelto | Pijama sanitario verde salvia, estetoscopio | Gatito de cerámica en brazos | Abraza al gatito. Cariñosa y paciente. |
-| **Bimba** | `peluqueria-canina` | unos 22 | Porcelana | Turquesa `#3FA7A3` | Dos coletas rizadas | Delantal turquesa con burbujitas de espuma | Cepillo de perro; caniche de cerámica a sus pies | Da un saltito. Alegre, puro nervio. |
-| **Dani** (chico) | `fisioterapia` | unos 30 | Cacao | Jade `#3C8D6E` | Pelo corto y rizado | Polo jade, pantalón de chándal azul marino, banda elástica al cuello | Pelota de masaje con pinchos | En movimiento. Enérgico y deportista. |
-| **Pilar** | `podologia` | unos 60 | Arena | Terracota `#C4693D` | Pelo corto canoso, peinado de lado; gafas de leer colgadas de una cadenita dorada | Bata blanca con ribete terracota, zuecos cómodos | Plantilla de cerámica con forma de huella | Sonrisa firme. Práctica y de fiar. |
-| **Perla** | `clinica-dental` | unos 30 | Canela | Azul perla `#9EC3DD` | Coleta alta con una pinza de perla | Bata blanca con cuello azul perla | Diente de cerámica grande, como un trofeo | Sonríe mucho. Pulcra. |
-| **Sara** | `clinica` | unos 45 | Porcelana | Celeste `#5B8DB8` | Pelo corto y arreglado, gafas redondas doradas | Bata blanca sobre camisa celeste | Carpeta con sujetapapeles | Calmada y organizada. |
+| Personaje | Sector (slug) | Edad aparente | Esmalte | Acento | Cabeza | Pelo | Ropa | Objeto fijo | Carácter y gesto |
+|---|---|---|---|---|---|---|---|---|---|
+| **Recepzia** (la base) | todos y la portada | unos 30 | Arena | Oro `#E3B23E` | Bocadillo estándar, como Ruby | Media melena castaño oscuro, ondulada | Chaleco azul marino sin mangas con botoncitos y vivos dorados, pañuelo crema al cuello, chapa dorada sin texto | Móvil pequeño encendido | Saluda con un muñón. La jefa de recepción. |
+| **Toni** | `barberia` | unos 55 | Canela | Granate `#8C2F39` | Bocadillo con mandíbula más cuadrada | Tupé corto entrecano y bigotito rizado | Delantal granate sobre camisa azul marino | Tijeras doradas pequeñas | Guiña un ojo. Castizo y bromista, el barbero de toda la vida. |
+| **Lola** | `peluqueria` | unos 35 | Porcelana | Ámbar `#D98E2B` | Bocadillo más ancho y redondo | Melena grande ondulada con mechas ámbar | Capa de peluquería azul marino con ribete ámbar | Secador pequeño, cogido como un micrófono | Se ríe. Creativa y charlatana. |
+| **Alba** | `estetica` | unos 30 | Cacao | Coral `#E07A5F` | Bocadillo ovalado y suave | Moño alto con cinta coral | Túnica de spa crema claro con ribete coral | Tarro de crema, cogido con los dos muñones | Ojos cerrados y sonrisa tranquila. Serena. |
+| **Lía** | `unas` | unos 25 | Arena | Amatista `#8E6BB0` | Bocadillo algo más estrecho | Pelo largo, liso y oscuro, con un mechón amatista | Bata crema con ribete amatista | Frasco de esmalte pequeño | Mira el frasco muy concentrada. Detallista. |
+| **Iris** | `cejas-y-pestanas` | unos 30 | Porcelana | Rosa empolvado `#C98C9A` | Bocadillo estilizado, algo más alto | Coleta baja y pulida | Túnica azul marino con cuello rosa empolvado; tres pestañitas en cada ojo | Pinzas doradas y espejo redondo | Mira con atención. Precisa y observadora. |
+| **Nico** | `tatuaje` | unos 35 | Canela | Azabache `#1C1C22` | Bocadillo cuadrado de esquinas redondeadas | Rapado por los lados y pelo largo arriba | Camiseta azabache con un dibujo dorado de línea en un brazo, delantal azul marino | Máquina de tatuar pequeña | Media sonrisa. Tranquilo, de pocas palabras. |
+| **Chema** | `taller` | unos 50 | Arena | Cobre `#B5652B` | Bocadillo ancho y bajo, mejillas llenas | Sienes canosas, gorra azul marino del revés debajo de la campana | Mono azul marino con botones de cobre y una mancha de grasa en la mejilla | Llave inglesa al hombro | Pulgar arriba con el muñón. Manitas. |
+| **Vera** | `veterinaria` | unos 40 | Cacao | Verde salvia `#7FA38A` | Bocadillo redondo y suave | Moño suelto | Pijama sanitario verde salvia, estetoscopio | Gatito de cerámica en brazos | Abraza al gatito. Cariñosa y paciente. |
+| **Bimba** | `peluqueria-canina` | unos 22 | Porcelana | Turquesa `#3FA7A3` | Bocadillo muy redondo, casi circular | Dos coletas rizadas | Delantal turquesa con burbujitas de espuma | Cepillo de perro; caniche de cerámica a sus pies | Da un saltito. Alegre, puro nervio. |
+| **Dani** (chico) | `fisioterapia` | unos 30 | Cacao | Jade `#3C8D6E` | Bocadillo cuadrado atlético, mandíbula marcada | Pelo corto y rizado | Polo jade, pantalón de chándal azul marino, banda elástica al cuello | Pelota de masaje con pinchos | En movimiento. Enérgico y deportista. |
+| **Pilar** | `podologia` | unos 60 | Arena | Terracota `#C4693D` | Bocadillo ancho y firme | Pelo corto canoso, peinado de lado; gafas de leer colgadas de una cadenita dorada | Bata blanca con ribete terracota, zuecos cómodos | Plantilla de cerámica con forma de huella | Sonrisa firme. Práctica y de fiar. |
+| **Perla** | `clinica-dental` | unos 30 | Canela | Azul perla `#9EC3DD` | Bocadillo ancho con sonrisa grande | Coleta alta con una pinza de perla | Bata blanca con cuello azul perla | Diente de cerámica grande, como un trofeo | Sonríe mucho. Pulcra. |
+| **Sara** | `clinica` | unos 45 | Porcelana | Celeste `#5B8DB8` | Bocadillo ovalado y sereno | Pelo corto y arreglado, gafas redondas doradas | Bata blanca sobre camisa celeste | Carpeta con sujetapapeles | Calmada y organizada. |
+
+Regla de la cabeza: partir siempre del bocadillo de Ruby y variarlo solo lo que dice la columna «Cabeza». Ni más grande ni más pequeño, ni otro estilo.
 
 Reparto del esmalte: 4 de porcelana, 4 de arena, 3 de canela y 3 de cacao. Edades de 22 a 60 años. Entre los 13 de oficio, 9 mujeres y 4 hombres (Toni, Nico, Chema y Dani), más Recepzia.
 
@@ -149,6 +152,7 @@ Los animales (el gatito de Vera y el caniche de Bimba) también son de cerámica
 - Texto, letras, números, logos, marcas o rótulos legibles. **El logo de Recepzia tampoco**: se pone después, en la web.
 - Caras humanas, personas realistas o cuerpos humanos completos.
 - Dedos, manos humanas y manos deformes en los muñecos: solo muñones.
+- Pendientes y joyas (Ruby los lleva, pero Recepzia y el resto no). Salvo las gafas de Sara y de Pilar y los botones dorados.
 - Nariz, colorete, pestañas grandes de anime (salvo las tres de Iris) o boca abierta enseñando dientes.
 - Brillo de plástico, vinilo o 3D de videojuego. Siempre cerámica mate.
 - Robots, hologramas, circuitos, brillos azules o morados, degradados de «IA».
@@ -171,15 +175,15 @@ Adaptación a Flow de la cadena semilla → estilo → serie (la lógica de `--s
 1. **Referencia de partida.** Sube `ruby.png` a Flow (está en `docs/marca/panel/ceramica/ruby.png`). Solo sirve para la semilla y la hoja de Recepzia.
 2. **Semilla.** Pega el prompt 0 con `ruby.png` como referencia. Pide 4 variantes, elige una y pásala por `REVISION.md`. Si falla, repite. Hasta que no haya semilla aprobada, no se sigue.
 3. **Hoja de Recepzia.** Prompt 1.0, con la semilla y `ruby.png` como referencias.
-4. **Las 13 hojas.** Cada una con la semilla y la hoja de Recepzia como referencias (así todos comparten la proporción del cuerpo y la campana). Una hoja por petición.
-5. **Sectores.** Cada uno con la semilla y la hoja de su personaje. Máximo 3 referencias por petición.
+4. **Las 13 hojas.** Cada una con la semilla y uby.png como referencias (no con la hoja de Recepzia: así la cabeza parte siempre del bocadillo de Ruby y cada personaje solo la varía lo que dice su ficha). Una hoja por petición. Así se hicieron el 19/12/2026.
+5. **Sectores.** Cada uno con la semilla y la hoja de su personaje (ya generadas en el proyecto de Flow «dic 19 - 10:28»). Máximo 3 referencias por petición.
 6. **Portada.** Con la semilla y la hoja de Recepzia.
 7. **Nunca uses como referencia una imagen sin aprobar.** Un error en la referencia se copia en toda la serie.
 
 ### Lo que se mantiene fijo
 - **El prefijo de estilo** (`PROMPTS.md`, apartado A): se pega igual, palabra por palabra, en todos los prompts. No se edita a mano; si cambia, cambia la versión de esta biblia.
 - **El negativo** (apartado B de `PROMPTS.md`): igual en todos.
-- **El modelo**: el mismo en toda la serie. Si Flow cambia de modelo a mitad, se anota en `REVISION.md` y se rehace la semilla.
+- **El modelo**: el mismo en toda la serie. Serie del 19/12/2026: **Nano Banana 2.1** (el cupo de Nano Banana 3 estaba agotado; se cambió antes de generar la semilla). Si Flow cambia de modelo a mitad, se anota en `REVISION.md` y se rehace la semilla.
 - **La semilla numérica: POR CONFIRMAR.** No se ha comprobado si Flow con Nano Banana deja ver o fijar una semilla. Si aparece un campo «seed», usa siempre el mismo número (propuesta: `1906`) y anótalo en `REVISION.md`. Si no aparece, la coherencia depende solo de las referencias y del prefijo.
 
 ### Si una imagen se desvía

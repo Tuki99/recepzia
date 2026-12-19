@@ -1,6 +1,6 @@
 # Revisión de imágenes
 
-Versión 1 · 19/12/2026 · **aprobada por Alberto** · va con la [`BIBLIA.md`](BIBLIA.md), versión 1.
+Versión 1 · 19/12/2026 · va con la [`BIBLIA.md`](BIBLIA.md), versión 1.
 
 Cada imagen generada se mira con esta lista. **Un solo «no» en la parte A obliga a repetirla.** En la parte B se admiten hasta dos «no» leves, que se anotan.
 
@@ -69,3 +69,6 @@ Cada imagen generada se mira con esta lista. **Un solo «no» en la parte A obli
 | `02-sectores/sector-clinica-4x3.png` | — | — | — | — | Pendiente | — |
 | `03-portada/portada-16x9.png` | — | — | — | — | Pendiente | — |
 | `03-portada/portada-4x5.png` | — | — | — | — | Pendiente | — |
+
+
+Nota: las hojas están generadas en Flow (proyecto «dic 19 - 10:28»), revisadas en pantalla a tamaño reducido y **sin descargar** todavía. Falta la revisión a tamaño completo y la descarga con permiso de Alberto.
