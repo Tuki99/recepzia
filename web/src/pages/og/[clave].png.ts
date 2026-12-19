@@ -49,7 +49,7 @@ export const GET: APIRoute = async ({ props }) => {
   const marca = await sharp(readFileSync(join(RAIZ, '..', 'brand', 'logos', 'wordmark-crema.svg'))).resize({ width: 230 }).png().toBuffer();
   const [nombre, linea, pie] = await Promise.all([
     texto({ markup: fraunces(`${a.nombre},`, 118, '#E3B23E'), fontfile: F('fraunces-italic-500.ttf') }),
-    texto({ markup: archivo(`la recepcionista con IA de tu ${a.etiqueta}`, 50, '#FCF8F0'), fontfile: F('archivo-800.ttf'), width: 600 }),
+    texto({ markup: archivo(`${a.el ? 'el' : 'la'} recepcionista con IA de tu ${a.etiqueta}`, 50, '#FCF8F0'), fontfile: F('archivo-800.ttf'), width: 600 }),
     texto({ markup: hanken('Por WhatsApp · 24/7 · 0 % de comisión', 26, '#D5DFE9'), fontfile: F('hanken-700.ttf') }),
   ]);
   const fondo = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">

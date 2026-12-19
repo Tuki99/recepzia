@@ -119,7 +119,7 @@ export const FICHAS: Record<string, Ficha> = {
     escena: {
       chat: [
         c('Buenas, ¿cuándo puedo llevar el coche a cambiar el aceite?', '07:48'),
-        r('¡Buenas! Soy Toni, la recepcionista con IA del taller. Con Javi tengo el lunes a las 9:00 o el martes a las 15:30. ¿Cuál te va?', '07:48'),
+        r('¡Buenas! Soy Toni, el recepcionista con IA del taller. Con Javi tengo el lunes a las 9:00 o el martes a las 15:30. ¿Cuál te va?', '07:48'),
         c('El lunes a las 9', '07:49'),
         r('Hecho: lunes a las 9:00, cambio de aceite con Javi. El domingo te mando el recordatorio.', '07:49'),
       ],

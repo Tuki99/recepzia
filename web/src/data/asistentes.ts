@@ -13,6 +13,7 @@ export interface Asistente {
   etiqueta: string; // «mi <etiqueta>» en el mensaje de la demo
   lugar: string;    // «la recepcionista con IA de <lugar>» (con artículo)
   color: string;    // color propio del sector (solo decorativo: medallón de la story)
+  el?: boolean;     // asistente en masculino (Toni, taller): «el recepcionista», «abierto»…
 }
 
 // Mensaje de la demo por sector: contrato con la sesión demo-por-sector.
@@ -26,7 +27,7 @@ export const ASISTENTES: Record<string, Asistente> = {
   unas: { nombre: 'Mila', etiqueta: 'salón de uñas', lugar: 'el salón', color: '#7A5A9E' },
   'cejas-y-pestanas': { nombre: 'Lara', etiqueta: 'estudio de cejas y pestañas', lugar: 'el estudio', color: '#A86F7D' },
   tatuaje: { nombre: 'Kira', etiqueta: 'estudio de tatuaje', lugar: 'el estudio', color: '#2A2A33' },
-  taller: { nombre: 'Toni', etiqueta: 'taller', lugar: 'el taller', color: '#9A5424' },
+  taller: { nombre: 'Toni', etiqueta: 'taller', lugar: 'el taller', color: '#9A5424', el: true },
   veterinaria: { nombre: 'Luna', etiqueta: 'clínica veterinaria', lugar: 'la clínica', color: '#5E8A6B' },
   'peluqueria-canina': { nombre: 'Bimba', etiqueta: 'peluquería canina', lugar: 'la peluquería', color: '#2F8A86' },
   fisioterapia: { nombre: 'Nora', etiqueta: 'clínica de fisioterapia', lugar: 'el centro', color: '#2F7A5D' },
@@ -35,6 +36,9 @@ export const ASISTENTES: Record<string, Asistente> = {
   clinica: { nombre: 'Iris', etiqueta: 'consulta', lugar: 'la consulta', color: '#3F6E99' },
 };
 export const asistente = (s: Sector) => ASISTENTES[s.slug];
+/** Concordancia: «la recepcionista» / «el recepcionista» (Toni), y la terminación -a / -o. */
+export const art = (a: Asistente) => (a.el ? 'el' : 'la');
+export const ao = (a: Asistente) => (a.el ? 'o' : 'a');
 
 export const mensajeSector = (s: Sector) =>
   `Hola, quiero probar la demo para mi ${ASISTENTES[s.slug].etiqueta} [${slugApp(s)}]`;
@@ -44,10 +48,10 @@ export const mensajeSector = (s: Sector) =>
 export const conNombre = (s: Sector, txt: string) => {
   const a = ASISTENTES[s.slug];
   if (/soy la recepcionista con IA/i.test(txt)) {
-    return txt.replace(/(s)oy la recepcionista con IA/i, (_, ese: string) => `${ese}oy ${a.nombre}, la recepcionista con IA`);
+    return txt.replace(/(s)oy la recepcionista con IA/i, (_, ese: string) => `${ese}oy ${a.nombre}, ${art(a)} recepcionista con IA`);
   }
   const de = a.lugar.replace(/^el /, 'del ').replace(/^la /, 'de la ');
-  const yo = `Soy ${a.nombre}, la recepcionista con IA ${de}.`;
+  const yo = `Soy ${a.nombre}, ${art(a)} recepcionista con IA ${de}.`;
   const m = txt.match(/^(¡[^!]+!|Hola,)\s*/);
   return m ? `${m[1]} ${yo} ${txt.slice(m[0].length)}` : `${yo} ${txt}`;
 };

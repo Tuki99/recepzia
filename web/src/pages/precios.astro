@@ -72,7 +72,23 @@ const extra = (p: typeof solo) => p.incluye.filter((x) => !solo.incluye.includes
       <div class="rf-heroe-pag__grid">
         <Titular as="h1" id="hero-t" clase="rf-h1 rf-h1--pag" partes={[{ t: 'Una cuota al mes.' }, { t: 'Ni un euro por cliente.', it: true }]} />
         <div class="rf-heroe-pag__txt">
-          <p class="rf-lead">Pagas según el tamaño de tu negocio, desde {solo.precio}&nbsp;€ al mes + IVA. Sin porcentajes por cliente nuevo y sin contratos de un año.</p>
+          <!-- La pizarra del mostrador: los cuatro precios de un vistazo (se entiende en 5 segundos, también en el móvil). -->
+          <div class="rf-pizarra">
+            <p class="rf-pizarra__t" id="pizarra-t">Al mes, + IVA</p>
+            <ul role="list" aria-labelledby="pizarra-t">
+              {[solo, equipo, salud, dental].map((p) => (
+                <li class={p.id === 'equipo' ? 'rf-pizarra__fila--top' : undefined}>
+                  <a href={`#plan-${p.id === 'dental' || p.id === 'salud' ? 'salud-t' : p.id}`}>
+                    <span class="rf-pizarra__nombre">{p.nombre}</span>
+                    <span class="rf-pizarra__para">{p.para}</span>
+                    <span class="rf-pizarra__precio">{p.precio}&nbsp;€</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="rf-pizarra__pie">Sin permanencia. Salud y Dental llevan un alta de {eur(salud.alta)} + IVA.</p>
+          </div>
+          <p class="rf-lead">Pagas según el tamaño de tu negocio. Sin porcentajes por cliente nuevo y sin contratos de un año.</p>
           <div class="rf-ctas">
             <a class="rf-btn rf-btn--oro rf-cta" href={wa('precios')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
             <a class="rf-sec-link" href={wa('prueba')} rel="nofollow">Prueba {C.pruebaDias} días gratis</a>

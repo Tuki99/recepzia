@@ -38,15 +38,17 @@ const agenda = [
   { quien: 'Marco', h: ['X', 'L', 'X', 'X', 'L'] },
   { quien: 'Dani', h: ['L', 'X', 'L', 'X', 'X'] },
 ];
+// El recorrido se cuenta con el reloj, no con números: cada paso lleva su día y su hora, en orden
+// (la cita del jueves se pide el lunes por la noche, el recordatorio sale el miércoles a la misma hora…).
 const ruta = [
-  { t: 'Tu cliente escribe', d: 'A la hora que sea, al WhatsApp de tu negocio. Pide hora, pregunta un precio o cambia una cita.', e: 'escribe' },
-  { t: 'Busca huecos reales', d: 'Mira tu agenda de verdad: qué profesional está libre y si el servicio cabe entero. Nunca ofrece un hueco que no existe.', e: 'agenda' },
-  { t: 'Crea la cita, con quien pidió', d: 'Si el cliente pide a Marco, la cita va a la agenda de Marco. Si le da igual, al primer hueco libre.', e: 'cita' },
-  { t: 'Recordatorio 24 h antes', d: 'El día anterior, el cliente recibe un recordatorio por WhatsApp. Si no puede venir, cambia o cancela la cita cuando él lo confirma.', e: 'recordatorio' },
-  { t: 'Si alguien cancela, lista de espera', d: 'El hueco libre se ofrece a quien estaba en tu lista de espera para ese servicio y ese profesional. Si no lo quiere, pasa al siguiente.', e: 'espera' },
-  { t: 'Reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo activas tú.', e: 'resena' },
-  { t: 'PERSONA: pasa a tu equipo', d: 'Si el cliente escribe PERSONA, o si la recepcionista no sabe algo, la conversación pasa a ti o a tu equipo.', e: 'persona' },
-  { t: 'Si se agota el tope de IA', d: 'Tu plan tiene un tope de IA. Si se agota, la recepcionista sigue contestando con respuestas fijas.', e: 'tope' },
+  { dia: 'Lunes', hora: '23:14', t: 'Tu cliente escribe', d: 'A la hora que sea, al WhatsApp de tu negocio. Pide hora, pregunta un precio o cambia una cita.', e: 'escribe' },
+  { dia: 'Lunes', hora: '23:14', t: 'Busca huecos reales', d: 'Mira tu agenda de verdad: qué profesional está libre y si el servicio cabe entero. Nunca ofrece un hueco que no existe.', e: 'agenda' },
+  { dia: 'Lunes', hora: '23:15', t: 'Crea la cita, con quien pidió', d: 'Si el cliente pide a Marco, la cita va a la agenda de Marco. Si le da igual, al primer hueco libre.', e: 'cita' },
+  { dia: 'Miércoles', hora: '19:00', t: 'Recordatorio 24 h antes', d: 'El día anterior, el cliente recibe un recordatorio por WhatsApp. Si no puede venir, cambia o cancela la cita cuando él lo confirma.', e: 'recordatorio' },
+  { dia: 'Miércoles', hora: '21:40', t: 'Si alguien cancela, lista de espera', d: 'El hueco libre se ofrece a quien estaba en tu lista de espera para ese servicio y ese profesional. Si no lo quiere, pasa al siguiente.', e: 'espera' },
+  { dia: 'Jueves', hora: '11:02', t: 'PERSONA: pasa a tu equipo', d: 'Si el cliente escribe PERSONA, o si la recepcionista no sabe algo, la conversación pasa a ti o a tu equipo.', e: 'persona' },
+  { dia: 'Jueves', hora: '20:10', t: 'Reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo activas tú.', e: 'resena' },
+  { dia: 'Fin de mes', hora: '', t: 'Si se agota el tope de IA', d: 'Tu plan tiene un tope de IA. Si se agota, la recepcionista sigue contestando con respuestas fijas.', e: 'tope' },
 ];
 ---
 <Base title={title} description={description} path="/como-funciona" legacy={false} jsonld={[paginaJsonLd({ path: '/como-funciona', nombre: title, descripcion: description, sobre: 'app' }), migasJsonLd(migas), howto]}>
@@ -71,19 +73,20 @@ const ruta = [
 
   <section class="rf-sec rf-crema rf-papel rf-ruta-sec" aria-labelledby="ruta-t">
     <div class="rf-wrap">
-      <h2 id="ruta-t" class="rf-h2 rf-h2--s" data-rv>Un jueves cualquiera <span class="rf-it">en una barbería de ejemplo.</span></h2>
+      <h2 id="ruta-t" class="rf-h2 rf-h2--s" data-rv>Una cita del jueves, <span class="rf-it">de principio a fin.</span></h2>
+      <p class="rf-ruta__intro">En una barbería de ejemplo. Sigue el reloj.</p>
       <ol class="rf-ruta" role="list">
         {ruta.map((p, i) => (
-          <li class={`rf-ruta__paso rf-ruta__paso--${p.e}`} data-rv>
+          <li class={`rf-ruta__paso rf-ruta__paso--${p.e} ${i > 0 && ruta[i - 1].dia === p.dia ? 'rf-ruta__paso--mismo-dia' : ''}`} data-rv>
             <div class="rf-ruta__txt">
-              <span class="rf-ruta__n" aria-hidden="true">{i + 1}</span>
+              <p class="rf-ruta__reloj"><span class="rf-ruta__dia">{p.dia}</span>{p.hora && <span class="rf-ruta__hora">{p.hora}</span>}</p>
               <h3>{p.t}</h3>
               <p>{p.d}</p>
             </div>
             <div class="rf-ruta__escena" aria-hidden="true">
               {p.e === 'escribe' && (
                 <div class="rf-mini-chat">
-                  <p class="rf-mini-chat__cab"><span>Miércoles · 23:14</span></p>
+                  <p class="rf-mini-chat__cab"><span>Lunes · 23:14</span></p>
                   <p class="rf-b rf-b--cliente" style="--k:0">Hola, ¿tenéis hueco el jueves por la tarde con Marco? Corte y barba</p>
                   <p class="rf-b rf-b--recepcion" style="--k:1">¡Hola! Soy la recepcionista con IA de la barbería. Te miro la agenda de Marco.</p>
                 </div>
@@ -120,7 +123,7 @@ const ruta = [
               )}
               {p.e === 'espera' && (
                 <div class="rf-mini-chat rf-mini-chat--dos">
-                  <p class="rf-mini-chat__cab"><span>Cliente que cancela · 21:40</span></p>
+                  <p class="rf-mini-chat__cab"><span>Otro cliente cancela · 21:40</span></p>
                   <p class="rf-b rf-b--cliente" style="--k:0">Hola, al final no puedo ir mañana a las 10.</p>
                   <p class="rf-b rf-b--recepcion" style="--k:1">Sin problema, la he cancelado. ¿Quieres que te busque otro día?</p>
                   <p class="rf-mini-chat__cab"><span>Lista de espera · 21:41</span></p>

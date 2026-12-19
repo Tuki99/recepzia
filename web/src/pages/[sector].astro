@@ -19,7 +19,7 @@ import tijeras from '../assets/ceramica/scissors.png'; // final: 02-sectores/sec
 import { faqJsonLd, migasJsonLd, paginaJsonLd } from '../lib/jsonld';
 import { SECTORES, GRUPOS, type Sector } from '../data/sectores';
 import { plan, CONDICIONES, DEMO, eur } from '../data/sitio';
-import { ASISTENTES, wa } from '../data/asistentes';
+import { ASISTENTES, wa, art, ao } from '../data/asistentes';
 import { servicios } from '../data/dir';
 import { ficha } from '../data/fichas';
 import { eurIva } from '../lib/iva';
@@ -42,9 +42,13 @@ const jsonld = [
   migasJsonLd(migas),
   faqJsonLd(s.faq),
 ];
-// Lugar sin artículo para «Ruby, la recepcionista con IA de tu barbería».
+// Lugar sin artículo para «Ruby, la recepcionista con IA de tu barbería» («el recepcionista», Toni).
 const tu = `tu ${a.etiqueta}`;
 const cinta = [...servicios(s), 'Recordatorio 24 h antes', 'Lista de espera', 'Avisa de que es una IA', '0 % de comisión'];
+// Entradilla del héroe: en estos sectores su primera frase repite el titular («Con el pincel en la mano
+// no se teclea» dos veces seguidas). Ahí empieza por la segunda («Recepzia atiende…»): menos texto en el móvil.
+const ECO = new Set(['barberia', 'estetica', 'unas', 'cejas-y-pestanas', 'taller', 'peluqueria-canina', 'fisioterapia', 'podologia', 'clinica-dental']);
+const entradilla = ECO.has(s.slug) ? s.entradilla.replace(/^[^.]+\.\s+/, '') : s.entradilla;
 const un = /^(centro|sal[oó]n|estudio|taller)/.test(a.etiqueta) ? 'un' : 'una';
 const hace = [
   { t: 'Busca huecos reales y da la cita', d: f.huecos },
@@ -54,7 +58,7 @@ const hace = [
   { t: 'Pide la reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo decides tú.' },
   { t: 'Te pasa la conversación', d: `Si ${f.cliente} escribe PERSONA, o si ${a.nombre} no sabe algo, la conversación pasa a ti o a tu equipo.` },
   ...(s.salud ? [{ t: 'No pregunta síntomas', d: 'Reserva la cita y deja lo clínico para la consulta. Si el paciente cuenta algo, no lo repite.' }] : []),
-  { t: 'Abierta 24/7 por WhatsApp', d: 'De día y de noche. Si se agota el tope de IA de tu plan, sigue contestando con respuestas fijas.' },
+  { t: `Abiert${ao(a)} 24/7 por WhatsApp`, d: 'De día y de noche. Si se agota el tope de IA de tu plan, sigue contestando con respuestas fijas.' },
 ];
 const IMG: Record<string, { src: ImageMetadata; alt: string }> = {
   barberia: { src: ruby, alt: 'Ruby, figura de cerámica con chaleco de barbera, tijeras y peine' },
@@ -75,11 +79,12 @@ const ogImage = `https://recepzia.com/og/${s.slug}.png`;
     <div class="rf-wrap rf-heroe__grid">
       <Titular as="h1" id="hero-t" clase="rf-h1 rf-heroe__tit rf-heroe__tit--sector" partes={[{ t: f.gancho.t }, { t: f.gancho.it, it: true }]} />
       <div class="rf-heroe__texto">
-        <p class="rf-quien"><span class="rf-quien__punto" aria-hidden="true"></span><span><span class="rf-it">{a.nombre}</span>, la recepcionista con IA de {tu}</span></p>
-        <p class="rf-lead">{s.entradilla}</p>
+        <!-- Placa de nombre (pegatina de B) con el color del sector: lo que hace única cada página. -->
+        <p class="rf-placa"><span class="rf-placa__tarjeta"><span class="rf-placa__hola">Hola, soy</span><span class="rf-placa__nombre rf-it">{a.nombre}</span></span><span class="rf-placa__txt"><span class="rf-sr">, </span>{art(a)} recepcionista con IA de {tu}</span></p>
+        <p class="rf-lead">{entradilla}</p>
         <div class="rf-ctas">
           <a class="rf-btn rf-btn--oro rf-cta" href={wa(s.slug)} rel="nofollow" data-evento="demo-wa">Escríbele a {a.nombre}</a>
-          <a class="rf-sec-link" href="#precio">Ver precio</a>
+          <a class="rf-sec-link rf-solo-ancho" href="#precio">Ver precio</a>
         </div>
         <p class="rf-nota">{planes.length > 1 ? 'Desde ' : ''}{p0.precio}&nbsp;€ al mes + IVA. {p0.alta ? `Alta de ${eur(p0.alta)}.` : 'Sin cuota de alta.'} Sin permanencia.</p>
       </div>
@@ -117,11 +122,11 @@ const ogImage = `https://recepzia.com/og/${s.slug}.png`;
           <p class="rf-retrato__nombre" aria-hidden="true"><span class="rf-it">{a.nombre}</span><span>{s.nombre}</span></p>
         </div>
       </div>
-      <div class="rf-carta" data-rv>
+      <div class="rf-carta rf-carta--filas" data-rv>
         <p class="rf-sello rf-sello--ia">Avisa de que es una IA</p>
         <p class="rf-carta__rotulo" aria-hidden="true"><Campana tam={26} tinta="#0F2233" arco="#16324F" /> Lo que hace {a.nombre}</p>
         <ul class="rf-carta__lista" role="list">
-          {hace.map((h) => <li><span class="rf-carta__t">{h.t}</span><span class="rf-carta__d">{h.d}</span></li>)}
+          {hace.map((h, i) => <li class={i === 0 ? 'rf-carta__primero' : undefined}><span class="rf-carta__t">{h.t}</span><span class="rf-carta__d">{h.d}</span></li>)}
         </ul>
       </div>
     </div>
@@ -154,7 +159,7 @@ const ogImage = `https://recepzia.com/og/${s.slug}.png`;
         <Titular id="precio-t" clase="rf-h2" partes={planes.length > 1
           ? [{ t: `${a.nombre}, desde ${p0.precio} € al mes.` }, { t: 'Sin comisiones.', it: true }]
           : [{ t: `${a.nombre}, ${p0.precio} € al mes.` }, { t: 'Sin comisiones.', it: true }]} />
-        <p class="rf-lead">{dias} días gratis para probarla con tus clientes. Sin permanencia: pagas mes a mes.</p>
+        <p class="rf-lead">{dias} días gratis para probarl{ao(a)} con tus clientes. Sin permanencia: pagas mes a mes.</p>
         <div class="rf-ctas">
           <a class="rf-btn rf-btn--navy rf-cta" href={wa('prueba')} rel="nofollow">Prueba {dias} días gratis</a>
           <a class="rf-sec-link" href="/precios">Todos los precios</a>
