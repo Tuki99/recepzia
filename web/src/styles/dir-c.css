@@ -20,9 +20,12 @@
 .dC-eti { display: inline-block; margin: 0 0 18px !important; padding: 5px 10px; background: var(--oro); color: var(--tinta); font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .dC-eti--tinta { background: var(--tinta); color: var(--crema-hi); }
 .dC-h1 { font-size: clamp(2.7rem, 8.4vw, 6.6rem) !important; line-height: .92 !important; }
-.dC-h2 { font-size: clamp(2.2rem, 6.4vw, 5rem); line-height: .95; max-width: 16ch; }
-.dC-h2--xl { font-size: clamp(2.6rem, 8.6vw, 7rem); max-width: 14ch; }
-.dC-h2--s { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom: 28px !important; }
+/* .dx delante: «.rz h2» (rz.css) pesa más que una clase sola y dejaba todos los h2 a 2,6rem.
+   En «Reel» el titular ES la escena: gigantes de verdad. */
+.dx .dC-h2 { font-size: clamp(2.4rem, 7vw, 5.6rem); line-height: .92; letter-spacing: -.035em; max-width: 15ch; }
+.dx .dC-h2--xl { font-size: clamp(2.8rem, 9.4vw, 8rem); line-height: .9; max-width: 13ch; }
+.dx .dC-h2--s { font-size: clamp(1.9rem, 4.2vw, 3.2rem); margin-bottom: 28px !important; }
+.dC-h1 { letter-spacing: -.04em; }
 .dC-lead { margin-top: 20px !important; font-size: clamp(1.08rem, 2.2vw, 1.3rem); max-width: 32em; color: inherit; opacity: .9; }
 .dC-nota { font-size: .86rem; opacity: .8; }
 .dC-nota--pie { margin-top: 28px !important; }
@@ -40,6 +43,9 @@
   .dx-js .dC-cin[data-rv] { opacity: 1; transform: none; }
   .dx-js .dC-cin .dC-w { opacity: 0; transform: translateY(.55em) rotate(3deg); transition: opacity .35s ease, transform .55s cubic-bezier(.2,1.4,.4,1); transition-delay: calc(var(--w) * 110ms); }
   .dx-js .dC-cin.visto .dC-w { opacity: 1; transform: none; }
+  /* El H1 del héroe nunca está invisible (lo primero que se lee y el LCP): solo se mueve, no aparece */
+  .dx-js .dC-cin.dC-h1 .dC-w { opacity: 1; transform: translateY(.18em); transition: transform .6s cubic-bezier(.2,1.4,.4,1); transition-delay: calc(var(--w) * 70ms); }
+  .dx-js .dC-cin.dC-h1.visto .dC-w { transform: none; }
 }
 
 /* ---------- Héroe ---------- */
@@ -154,6 +160,27 @@
 @media (min-width: 900px) { .dC-cierre { grid-template-columns: 1.4fr .6fr; } }
 .dC-cierre__hueco { aspect-ratio: 9 / 16; max-width: 300px; width: 100%; justify-self: center; color: var(--tinta); }
 .dC-oro .rz-btn--wa { border-radius: 0; }
+
+/* ---------- Cortes de montaje ---------- */
+/* Marcas de corte (como en la línea de tiempo de un editor de vídeo) entre pantallas */
+.dC-pantalla, .dC-sec { position: relative; }
+.dC-pantalla + .dC-pantalla::before, .dC-sec + .dC-sec::before, .dC-pantalla + .dC-sec::before, .dC-sec + .dC-pantalla::before { content: ""; position: absolute; top: 0; left: 0; width: min(18vw, 180px); height: 8px; background: var(--oro); }
+.dC-pantalla.dC-oro::before, .dC-sec.dC-oro::before { background: var(--tinta); }
+/* Contador de escena (01/06…) arriba a la derecha de cada pantalla */
+.dC { counter-reset: escena; }
+.dC-pantalla, .dC-sec { counter-increment: escena; }
+.dC-pantalla::after, .dC-sec::after { content: counter(escena, decimal-leading-zero); position: absolute; top: 22px; right: max(20px, calc(50% - 580px)); font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-size: .8rem; letter-spacing: .2em; opacity: .55; }
+/* Tres pasos: el número es parte del titular, no un adorno */
+.dC-pasos li { transition: padding .3s var(--rz-easing); }
+@media (hover: hover) { .dC-pasos li:hover { padding-left: 14px; } }
+@media (prefers-reduced-motion: reduce) { .dC-pasos li { transition: none; } }
+/* FAQ: bloque rotundo, sin tarjetas redondeadas */
+.dC-crema2 .rz-faq details { border-radius: 0; background: var(--crema-hi); box-shadow: inset 4px 0 0 var(--tinta); }
+/* Barra fija en móvil: WhatsApp en oro, recto como el resto de «Reel» */
+.sticky-cta .sc-wa { background: var(--oro) !important; color: var(--tinta) !important; border-radius: 0 !important; }
+.sticky-cta .sc-tel { border-radius: 0 !important; }
+.sticky-cta .sc-wa svg g, .sticky-cta .sc-wa svg [stroke] { stroke: var(--tinta) !important; }
+.sticky-cta .sc-wa svg circle { fill: var(--tinta); }
 
 /* ---------- /sectores ---------- */
 .dC-migas, .dC-migas a { color: #a9b8c8 !important; }
