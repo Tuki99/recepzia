@@ -39,21 +39,21 @@ Cada imagen generada se mira con esta lista. **Un solo «no» en la parte A obli
 
 | Archivo | Versión | Fecha | Modelo de Flow | Semilla (si la hay) | Resultado | Motivo |
 |---|---|---|---|---|---|---|
-| `00-semilla/semilla-estilo-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-recepzia-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-toni-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-lola-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-alba-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-lia-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-iris-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-nico-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-chema-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-vera-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-bimba-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-dani-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-pilar-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-perla-16x9.png` | — | — | — | — | Pendiente | — |
-| `01-personajes/hoja-sara-16x9.png` | — | — | — | — | Pendiente | — |
+| `00-semilla/semilla-estilo-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | Alberto la aprobó; leve: pendientes dorados (herencia de Ruby) |
+| `01-personajes/hoja-recepzia-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | leve: naricilla en el perfil |
+| `01-personajes/hoja-toni-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | cabeza más cuadrada, guiño, bigote, tijeras |
+| `01-personajes/hoja-lola-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | riendo con la boca abierta, sin dientes |
+| `01-personajes/hoja-alba-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | leve: bultito de nariz en el perfil |
+| `01-personajes/hoja-lia-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | sin fallos |
+| `01-personajes/hoja-iris-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | sin fallos |
+| `01-personajes/hoja-nico-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | sin fallos |
+| `01-personajes/hoja-chema-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | sin fallos |
+| `01-personajes/hoja-vera-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | gatito de cerámica |
+| `01-personajes/hoja-bimba-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | caniche de cerámica |
+| `01-personajes/hoja-dani-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | leve: banda elástica naranja, ajena a la paleta |
+| `01-personajes/hoja-pilar-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | sin fallos |
+| `01-personajes/hoja-perla-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | leve: cuello azul perla y pinza difíciles de ver; revisar a tamaño completo |
+| `01-personajes/hoja-sara-16x9.png` | v1 | 19/12/2026 | Nano Banana 2.1 | — | Aprobada (en Flow) | revisar a tamaño completo |
 | `02-sectores/sector-barberia-4x3.png` | — | — | — | — | Pendiente | — |
 | `02-sectores/sector-peluqueria-4x3.png` | — | — | — | — | Pendiente | — |
 | `02-sectores/sector-estetica-4x3.png` | — | — | — | — | Pendiente | — |
