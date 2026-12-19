@@ -30,8 +30,9 @@
 .dB-letrero--s { font-size: .74rem; padding: 6px 12px; }
 .dB-letrero--crema { background: var(--crema-hi); color: var(--tinta); border-color: var(--tinta); box-shadow: 0 0 0 3px var(--crema-hi), 0 14px 24px -14px rgba(15,34,51,.5); }
 .dB-h1, .dB h1 { font-size: clamp(2.5rem, 6.6vw, 5.4rem); line-height: .96; }
-.dB-h2 { font-size: clamp(2rem, 5vw, 3.7rem); line-height: 1; max-width: 18ch; }
-.dB-h2--s { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin-bottom: 28px !important; }
+/* .dx delante: «.rz h2» (rz.css) pesa más que una clase sola y dejaba todos los h2 a 2,6rem. */
+.dx .dB-h2 { font-size: clamp(2.1rem, 5.4vw, 4.2rem); line-height: .98; max-width: 17ch; }
+.dx .dB-h2--s { font-size: clamp(1.8rem, 3.8vw, 2.8rem); margin-bottom: 28px !important; }
 .dB-lead { font-size: clamp(1.08rem, 2.2vw, 1.3rem); color: #3c4a58; max-width: 34em; }
 .dB-lead--sec { margin-top: 18px !important; }
 .dB-oro .dB-lead { color: var(--tinta); }
@@ -44,13 +45,15 @@
 .dB-mas { margin-top: 30px !important; font-weight: 700; }
 .dB-mas a { color: var(--navy-mid); }
 
-.dB-pegatina { position: absolute; z-index: 4; display: grid; place-content: center; text-align: center; width: 116px; height: 116px; border-radius: 50%; font-family: var(--font-display); font-stretch: 112%; font-weight: 800; font-size: .86rem; line-height: 1.05; letter-spacing: -.01em; text-transform: uppercase; box-shadow: 0 14px 24px -12px rgba(15,34,51,.55), inset 0 0 0 5px rgba(255,255,255,.28); }
+.dB-pegatina { position: absolute; z-index: 4; display: grid; place-content: center; text-align: center; width: 116px; height: 116px; padding: 10px; border-radius: 50%; font-family: var(--font-display); font-stretch: 100%; font-weight: 800; font-size: .8rem; line-height: 1.05; letter-spacing: 0; text-transform: uppercase; overflow-wrap: normal; box-shadow: 0 14px 24px -12px rgba(15,34,51,.55), inset 0 0 0 5px rgba(255,255,255,.28); }
 .dB-pegatina b { display: block; font-size: 2.1rem; letter-spacing: -.04em; }
 .dB-pegatina--oro { background: var(--oro); color: var(--tinta); }
 .dB-pegatina--navy { background: var(--navy); color: var(--crema-hi); }
 .dB-pegatina--1 { top: -6px; right: max(6px, calc(50% - 230px)); transform: rotate(12deg); }
-.dB-pegatina--2 { bottom: 150px; right: max(6px, calc(50% - 220px)); transform: rotate(-14deg); width: 104px; height: 104px; font-size: .8rem; }
-.dB-pegatina--suelta { position: relative; margin-top: 10px; transform: rotate(-10deg); }
+.dB-pegatina--2 { bottom: 150px; right: max(6px, calc(50% - 220px)); transform: rotate(-14deg); width: 108px; height: 108px; font-size: .68rem; }
+.dB-pegatina--suelta { position: relative; margin-top: 10px; transform: rotate(-10deg); width: 112px; height: 112px; font-size: .7rem; }
+/* Borde dentado de sello (pegatina troquelada) */
+.dB-pegatina::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px dashed currentColor; opacity: .55; }
 @media (prefers-reduced-motion: no-preference) {
   .dx-js .dB-pegatina--1, .dx-js .dB-pegatina--2 { animation: dB-pega .6s cubic-bezier(.3,1.6,.5,1) 1.2s both; }
 }
@@ -61,8 +64,15 @@
 .dB-heroe__grid { display: grid; gap: 40px; align-items: center; }
 .dB-heroe__texto { display: grid; gap: 20px; }
 .dB-heroe__demo { position: relative; color: var(--tinta); }
-@media (min-width: 960px) { .dB-heroe__grid { grid-template-columns: 1.15fr .85fr; gap: 56px; } }
-@media (max-width: 520px) { .dB-pegatina--1 { width: 92px; height: 92px; font-size: .74rem; } .dB-pegatina--1 b { font-size: 1.6rem; } .dB-pegatina--2 { width: 86px; height: 86px; font-size: .68rem; } }
+@media (min-width: 960px) { .dB-heroe__grid { grid-template-columns: 1.35fr .65fr; gap: 48px; } .dB-heroe h1 { font-size: clamp(3.4rem, 5.6vw, 5.2rem); } }
+@media (max-width: 520px) { .dB-pegatina--1 { width: 92px; height: 92px; font-size: .7rem; } .dB-pegatina--1 b { font-size: 1.6rem; } .dB-pegatina--2 { width: 90px; height: 90px; font-size: .58rem; padding: 8px; } }
+/* Acera al pie del héroe: el escaparate da a la calle */
+.dB-heroe::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; border-top: 3px solid var(--tinta); background: repeating-linear-gradient(90deg, transparent 0 62px, rgba(15,34,51,.18) 62px 64px), var(--crema-2); }
+/* Papel: grano suave en crema para que no parezca un fondo plano */
+.dB-heroe, .dB-crema, .dB-crema2, .dB-calle-sec { isolation: isolate; }
+.dB-heroe::before, .dB-crema::before, .dB-crema2::before, .dB-calle-sec::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.dB-crema, .dB-crema2 { position: relative; }
 
 /* ---------- Dolor: notas de papel ---------- */
 .dB-notas { display: grid; gap: 18px; margin-top: 44px; }
@@ -120,8 +130,21 @@
 .dB-local { flex: 0 0 min(76vw, 300px); scroll-snap-align: center; display: flex; }
 @media (min-width: 900px) {
   .dB-pista { display: none; }
-  .dB-calle { margin: 0; padding: 0; overflow: visible; display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 30px 12px; }
+  /* Manzanas de locales pegados, pared con pared, cada fila sobre su acera */
+  .dB-calle { margin: 0; padding: 0; overflow: visible; display: grid; grid-template-columns: repeat(5, 1fr); gap: 44px 0; }
+  .dB-local { position: relative; padding: 0 0 30px; }
+  .dB-local::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; border-top: 3px solid var(--tinta); background: repeating-linear-gradient(90deg, transparent 0 58px, rgba(15,34,51,.2) 58px 60px), #E6D9BF; }
+  .dB-local .dB-fachada { border-radius: 0; box-shadow: none; margin-right: -2px; }
+  .dB-local:nth-child(5n) .dB-fachada { margin-right: 0; }
+  .dB-escaparate { min-height: 196px; }
 }
+/* Fachadas de tono distinto: ritmo de calle, no de rejilla */
+.dB-local:nth-child(4n+2) .dB-fachada { background: #F3E6CB; }
+.dB-local:nth-child(4n+3) .dB-fachada { background: #EFE2C6; }
+.dB-local:nth-child(4n) .dB-fachada { background: #FBF3E2; }
+/* El escaparate crece para que todos los zócalos queden a ras de acera */
+.dB-escaparate { flex: 1; }
+.dB-zocalo { margin-top: 12px; background: rgba(15,34,51,.05); }
 .dB-fachada { --c1: var(--navy); --c2: var(--crema-hi); --rotulo: var(--navy); --rotulo-t: var(--crema-hi);
   flex: 1; display: flex; flex-direction: column; background: var(--crema-hi); border: 2px solid var(--tinta); border-top: 0; border-radius: 6px 6px 0 0; text-decoration: none !important; color: var(--tinta) !important; box-shadow: 0 6px 0 var(--lino); transition: transform .3s var(--rz-easing); }
 .dB-local--oro .dB-fachada { --c1: var(--oro); --rotulo: var(--oro); --rotulo-t: var(--tinta); }
@@ -183,3 +206,11 @@
 .dB-oro .rz-btn--wa { box-shadow: 0 10px 24px -12px rgba(15,34,51,.8), inset 0 -3px 0 rgba(0,0,0,.25); }
 
 .dB-sectores-top .dB-ctas { margin-top: 24px; }
+
+/* FAQ: dos columnas en escritorio, preguntas como tickets de papel */
+.dB-faq { display: grid; gap: 8px; }
+@media (min-width: 960px) { .dB-faq { grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; } .dB-faq__cab { position: sticky; top: 110px; } }
+.dB-faq .rz-faq details { background: var(--crema-hi); border: 2px solid var(--tinta); border-radius: 10px; box-shadow: 4px 4px 0 var(--tinta); }
+
+/* Barra fija en móvil: borde dorado, como el letrero */
+.sticky-cta .sc-wa { box-shadow: inset 0 0 0 2px var(--oro); }
