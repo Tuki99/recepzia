@@ -12,6 +12,8 @@ const subsetFont = require('subset-font');
 
 // Rangos: U+0020-00FF, U+2013-2026, U+20AC, U+2018-201E, U+2022 (los mismos que unicode-range en el CSS).
 const rangos = [[0x20, 0xff], [0x2013, 0x2026], [0x20ac, 0x20ac], [0x2018, 0x201e], [0x2022, 0x2022]];
+// La flecha U+2192 (→) NO está en ninguna de las tres fuentes originales (comprobado con fontkit, dic-2026):
+// añadirla al recorte no sirve. Donde haga falta una flecha, usa el icono `der` de components/final/Icono.astro.
 let texto = '';
 for (const [a, b] of rangos) for (let c = a; c <= b; c++) texto += String.fromCodePoint(c);
 

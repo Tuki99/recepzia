@@ -74,4 +74,4 @@ export const CITA_HEROE = {
 };
 
 // Divide un texto en palabras para la tipografía cinética.
-export const palabras = (t: string) => t.split(/\s+/).filter(Boolean);
+export const palabras = (t: string) => t.split(/[ \t\r\n]+/).filter(Boolean); // el espacio duro (\u00A0) no corta

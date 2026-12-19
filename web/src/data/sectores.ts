@@ -34,7 +34,7 @@ export const SECTORES: Sector[] = [
     dolores: [
       { t: 'El móvil vibra a mitad de un degradado', d: 'Contestar luego es perder al cliente: escribe a la barbería de al lado.' },
       { t: 'Cada cliente quiere a su barbero', d: 'La reserva va a la agenda del barbero que pide, no al primer hueco libre.' },
-      { t: 'El sábado se cae una cita y nadie se entera', d: 'El hueco se ofrece en minutos a quien estaba esperando ese día.' },
+      { t: 'El sábado se cae una cita y nadie se entera', d: 'El hueco se ofrece a quien estaba esperando ese día.' },
     ],
     chat: [
       { de: 'cliente', txt: '¿Tenéis hueco hoy con Marco para corte y barba?' },
@@ -56,7 +56,7 @@ export const SECTORES: Sector[] = [
     entradilla: 'Un color no dura lo mismo que un corte. Recepzia conoce la duración de cada servicio y la agenda de cada estilista, y solo ofrece huecos donde de verdad cabe la cita.',
     objetos: 'secador de pelo, tijeras, peine y bote de tinte',
     dolores: [
-      { t: 'Las manos con tinte y el WhatsApp sonando', d: 'Recepzia responde al momento y tú no te quitas los guantes.' },
+      { t: 'Las manos con tinte y el WhatsApp sonando', d: 'Recepzia responde y tú no te quitas los guantes.' },
       { t: 'Citas que se solapan', d: 'Cada servicio ocupa su tiempo real en la agenda de cada estilista.' },
       { t: 'Una mecha cancelada son dos horas vacías', d: 'El hueco se ofrece a tu lista de espera antes de que se pierda la tarde.' },
     ],
@@ -82,7 +82,7 @@ export const SECTORES: Sector[] = [
     dolores: [
       { t: 'Preguntas que se repiten todo el día', d: 'Precios, duración, qué incluye cada tratamiento: lo responde con la información que tú le das.' },
       { t: 'Tratamientos largos, huecos grandes', d: 'Una cancelación de última hora se ofrece a quien estaba esperando.' },
-      { t: 'La clienta escribe a las once de la noche', d: 'Y a las once y un minuto ya tiene su cita.' },
+      { t: 'La clienta escribe a las once de la noche', d: 'Le contesta Vera, con huecos reales de tu agenda.' },
     ],
     chat: [
       { de: 'cliente', txt: '¿Cuánto cuesta la limpieza facial y cuánto dura?' },
@@ -104,9 +104,9 @@ export const SECTORES: Sector[] = [
     entradilla: 'Con el pincel en la mano no se teclea. Recepzia reserva cada servicio con su tiempo real y avisa a tu lista de espera cuando alguien cancela.',
     objetos: 'frascos de esmalte, lima y lámpara de secado',
     dolores: [
-      { t: 'Mensajes que llegan con las manos ocupadas', d: 'Responde al momento, también fuera de horario.' },
+      { t: 'Mensajes que llegan con las manos ocupadas', d: 'Responde por ti, también fuera de horario.' },
       { t: 'Relleno, gel, semipermanente…', d: 'Cada servicio con su duración, sin solapes.' },
-      { t: 'Clientas fijas que cancelan', d: 'El hueco se ofrece a otra clienta en minutos.' },
+      { t: 'Clientas fijas que cancelan', d: 'El hueco se ofrece a otra clienta de tu lista de espera.' },
     ],
     chat: [
       { de: 'cliente', txt: 'Hola, ¿me podéis hacer relleno de gel el martes?' },
@@ -176,7 +176,7 @@ export const SECTORES: Sector[] = [
     entradilla: 'Con las manos llenas de grasa no se coge el móvil. Recepzia atiende, da cita para cada servicio con su tiempo y te deja la agenda ordenada.',
     objetos: 'llave inglesa, gato hidráulico pequeño y bidón de aceite',
     dolores: [
-      { t: 'Llamadas y mensajes a la hora del trabajo', d: 'Responde al momento y tú no paras.' },
+      { t: 'Mensajes a la hora del trabajo', d: 'Responde por ti y tú no paras.' },
       { t: 'Servicios de duración muy distinta', d: 'Una revisión no es un cambio de aceite: cada uno con su hueco.' },
       { t: 'Coches que no aparecen', d: 'Si alguien cancela, el hueco se ofrece a quien esperaba.' },
     ],
@@ -197,7 +197,7 @@ export const SECTORES: Sector[] = [
     title: 'Recepcionista con IA para clínicas veterinarias · Recepzia',
     description: 'Recepzia atiende el WhatsApp de tu clínica veterinaria: da cita para consulta, vacunas y revisiones, y rellena los huecos que se cancelan. Las urgencias, a ti.',
     h1: 'Tu clínica veterinaria da cita sin dejar la consulta',
-    entradilla: 'Mientras atiendes a un paciente de cuatro patas, Recepzia contesta a su familia, da cita para consultas y vacunas y te pasa al momento lo que suene a urgencia.',
+    entradilla: 'Mientras atiendes a un paciente de cuatro patas, Recepzia contesta a su familia, da cita para consultas y vacunas y te pasa lo que suene a urgencia.',
     objetos: 'estetoscopio, cuenco de comida y una huella de cerámica',
     dolores: [
       { t: 'El teléfono suena en plena consulta', d: 'El WhatsApp se atiende solo y las citas quedan en la agenda.' },
@@ -226,7 +226,7 @@ export const SECTORES: Sector[] = [
     dolores: [
       { t: 'Manos ocupadas todo el día', d: 'El WhatsApp se contesta solo, también por la noche.' },
       { t: 'Un deslanado no dura lo que un baño', d: 'Cada servicio ocupa su tiempo real.' },
-      { t: 'Citas que se caen', d: 'Se ofrecen a la lista de espera en minutos.' },
+      { t: 'Citas que se caen', d: 'Se ofrecen a tu lista de espera.' },
     ],
     chat: [
       { de: 'cliente', txt: '¿Tenéis hueco para baño y corte de un caniche?' },
@@ -248,7 +248,7 @@ export const SECTORES: Sector[] = [
     entradilla: 'Con las manos en una contractura no se contesta el móvil. Recepzia agenda sesiones y valoraciones con cada fisioterapeuta y no pregunta por síntomas: eso queda para la consulta.',
     objetos: 'camilla de fisioterapia, banda elástica y pelota de masaje',
     dolores: [
-      { t: 'Pacientes que escriben entre sesión y sesión', d: 'Reciben respuesta y cita al momento.' },
+      { t: 'Pacientes que escriben entre sesión y sesión', d: 'Les contesta y les da cita aunque estés con otro paciente.' },
       { t: 'Bonos y sesiones recurrentes', d: 'Cada sesión con su fisio y su duración, sin solapes.' },
       { t: 'Datos de salud', d: 'No pregunta por síntomas ni los repite. Preparamos contigo el anexo de datos de salud y la evaluación de impacto.' },
     ],
@@ -272,7 +272,7 @@ export const SECTORES: Sector[] = [
     entradilla: 'Entre quiropodia y estudio de la pisada no hay tiempo para el WhatsApp. Recepzia da cita con cada podólogo y deja las cuestiones clínicas para la consulta.',
     objetos: 'plantilla ortopédica, huella de un pie y pequeño instrumental',
     dolores: [
-      { t: 'Pacientes de toda la vida que escriben', d: 'Reciben cita al momento, también fuera de horario.' },
+      { t: 'Pacientes de toda la vida que escriben', d: 'Les da cita también fuera de horario.' },
       { t: 'Revisiones periódicas', d: 'Cada cita con su duración real en la agenda de cada podólogo.' },
       { t: 'Datos de salud', d: 'No pregunta síntomas. Anexo de datos de salud y evaluación de impacto incluidos en el alta.' },
     ],
@@ -293,11 +293,11 @@ export const SECTORES: Sector[] = [
     title: 'Recepcionista virtual para clínicas dentales · Recepzia',
     description: 'Recepcionista virtual con IA para tu clínica dental: atiende a tus pacientes por WhatsApp, gestiona la agenda y reduce los huecos por cancelación.',
     h1: 'Tu clínica dental, sin pacientes esperando respuesta',
-    entradilla: 'Recepción no da abasto entre el teléfono, el mostrador y el WhatsApp. Recepzia contesta al momento, da cita para revisiones y limpiezas y rellena los huecos de los que cancelan.',
+    entradilla: 'Recepción no da abasto entre el teléfono, el mostrador y el WhatsApp. Recepzia contesta el WhatsApp, da cita para revisiones y limpiezas y rellena los huecos de los que cancelan.',
     objetos: 'espejo dental, cepillo de dientes y un diente de cerámica',
     dolores: [
       { t: 'Recepción saturada', d: 'El WhatsApp se atiende solo y el equipo se centra en el mostrador.' },
-      { t: 'Un hueco vacío en el sillón cuesta caro', d: 'Las cancelaciones se ofrecen a tu lista de espera en minutos.' },
+      { t: 'Un hueco vacío en el sillón cuesta caro', d: 'Las cancelaciones se ofrecen a tu lista de espera.' },
       { t: 'Datos de salud', d: 'No pregunta síntomas ni motivos. Anexo de datos de salud y evaluación de impacto preparados en el alta.' },
     ],
     chat: [

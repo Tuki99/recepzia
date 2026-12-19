@@ -1,7 +1,7 @@
 ---
 // Iconos de una sola tinta (trazo 2, currentColor). Trazados de Lucide (licencia ISC, lucide.dev).
 // Solo los que hacen falta; siempre decorativos (aria-hidden): el texto del botón dice la acción.
-type Nombre = 'volumen' | 'silencio' | 'pausa' | 'play' | 'repetir' | 'izq' | 'der' | 'menu' | 'cerrar' | 'chat' | 'abajo';
+type Nombre = 'volumen' | 'silencio' | 'pausa' | 'play' | 'repetir' | 'izq' | 'der' | 'menu' | 'cerrar' | 'chat' | 'abajo' | 'ok';
 interface Props { n: Nombre; tam?: number; clase?: string }
 const { n, tam = 20, clase = '' } = Astro.props;
 const altavoz = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>';
@@ -17,6 +17,7 @@ const P: Record<Nombre, string> = {
   cerrar: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   abajo: '<path d="m6 9 6 6 6-6"/>',
+  ok: '<path d="M20 6 9 17l-5-5"/>',
 };
 ---
 <svg class={`rf-ico ${clase}`} width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={P[n]} />

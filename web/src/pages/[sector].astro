@@ -1,112 +1,229 @@
 ---
-// Una página por sector, con textos propios de data/sectores.ts.
-// Sustituye a barberia.astro, clinica-dental.astro y fisioterapia.astro (mismas URL).
-import Base from '../layouts/Base.astro';
+// Página de cada sector · web final, fase 2 (dic-2026). Misma familia que la portada («C con alma de B»):
+// cortes a todo ancho navy / crema / oro, titulares que entran, sellos, ticket y grano de papel.
+// Lo propio de cada sector: color de acento (asistentes.ts), titular con su dolor (fichas.ts),
+// su escena en el mostrador, su vocabulario, su plan (sitio.ts) y sus preguntas (sectores.ts).
+// Todos los botones de WhatsApp van por el contador /wa/<slug> (mensaje con [slugApp]).
 import { Picture } from 'astro:assets';
-import mostrador from '../assets/mostrador.png';
-import Ticket from '../components/rz/Ticket.astro';
-import BotonDemo from '../components/rz/BotonDemo.astro';
-import Prueba from '../components/rz/Prueba.astro';
-import Planes from '../components/rz/Planes.astro';
-import SectoresGrid from '../components/rz/SectoresGrid.astro';
+import Base from '../layouts/Base.astro';
+import Movimiento from '../components/dir/Movimiento.astro';
+import Mostrador from '../components/final/Mostrador.astro';
+import Titular from '../components/final/Titular.astro';
+import Cinta from '../components/final/Cinta.astro';
+import Campana from '../components/final/Campana.astro';
+import Icono from '../components/final/Icono.astro';
 import Faq from '../components/rz/Faq.astro';
+// Sustitutos (cerámica del panel). Imagen final de la biblia: 02-sectores/sector-<slug>-4x3.png.
+import ruby from '../assets/ceramica/ruby.png'; // final: 02-sectores/sector-barberia-4x3.png
+import tijeras from '../assets/ceramica/scissors.png'; // final: 02-sectores/sector-peluqueria-4x3.png
 import { faqJsonLd, migasJsonLd, paginaJsonLd } from '../lib/jsonld';
-import { SECTORES, type Sector } from '../data/sectores';
-import { plan, CONDICIONES } from '../data/sitio';
+import { SECTORES, GRUPOS, type Sector } from '../data/sectores';
+import { plan, CONDICIONES, DEMO, eur } from '../data/sitio';
+import { ASISTENTES, wa } from '../data/asistentes';
+import { servicios } from '../data/dir';
+import { ficha } from '../data/fichas';
+import { eurIva } from '../lib/iva';
+import '../styles/final.css';
+import '../styles/paginas.css';
 
 export function getStaticPaths() {
   return SECTORES.map((s) => ({ params: { sector: s.slug }, props: { s } }));
 }
 const { s } = Astro.props as { s: Sector };
+const a = ASISTENTES[s.slug];
+const f = ficha(s.slug);
 const path = `/${s.slug}`;
-const p0 = plan(s.planes[0]);
+const planes = s.planes.map(plan);
+const p0 = planes[0];
+const dias = CONDICIONES.pruebaDias;
 const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Sectores', path: '/sectores' }, { nombre: s.nombre, path }];
 const jsonld = [
   paginaJsonLd({ path, nombre: s.title, descripcion: s.description, sobre: 'app' }),
   migasJsonLd(migas),
   faqJsonLd(s.faq),
 ];
+// Lugar sin artículo para «Ruby, la recepcionista con IA de tu barbería».
+const tu = `tu ${a.etiqueta}`;
+const cinta = [...servicios(s), 'Recordatorio 24 h antes', 'Lista de espera', 'Avisa de que es una IA', '0 % de comisión'];
+const un = /^(centro|sal[oó]n|estudio|taller)/.test(a.etiqueta) ? 'un' : 'una';
+const hace = [
+  { t: 'Busca huecos reales y da la cita', d: f.huecos },
+  { t: 'Cambia o cancela la cita', d: `Si ${f.cliente} no puede venir, la mueve o la anula cuando lo confirma.` },
+  { t: 'Recuerda la cita 24 h antes', d: `El día anterior, ${f.cliente} recibe su recordatorio por WhatsApp.` },
+  { t: 'Rellena los huecos cancelados', d: f.espera },
+  { t: 'Pide la reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo decides tú.' },
+  { t: 'Te pasa la conversación', d: `Si ${f.cliente} escribe PERSONA, o si ${a.nombre} no sabe algo, la conversación pasa a ti o a tu equipo.` },
+  ...(s.salud ? [{ t: 'No pregunta síntomas', d: 'Reserva la cita y deja lo clínico para la consulta. Si el paciente cuenta algo, no lo repite.' }] : []),
+  { t: 'Abierta 24/7 por WhatsApp', d: 'De día y de noche. Si se agota el tope de IA de tu plan, sigue contestando con respuestas fijas.' },
+];
+const IMG: Record<string, { src: ImageMetadata; alt: string }> = {
+  barberia: { src: ruby, alt: 'Ruby, figura de cerámica con chaleco de barbera, tijeras y peine' },
+  peluqueria: { src: tijeras, alt: 'Tijeras doradas de cerámica' },
+};
+const img = IMG[s.slug];
+const otros = SECTORES.filter((x) => x.slug !== s.slug);
+const ogImage = `https://recepzia.com/og/${s.slug}.png`;
 ---
-<Base title={s.title} description={s.description} path={path} jsonld={jsonld}>
-<div class="rz">
+<Base title={s.title} description={s.description} path={path} jsonld={jsonld} legacy={false} ogImage={ogImage}>
+<Movimiento />
+<div class="rf rf-sector" style={`--sc:${a.color}`}>
 
-  <section class="rz-hero" aria-labelledby="hero-t">
-    <div class="rz-wrap">
-      <nav class="rz-migas" aria-label="Migas de pan"><ol>{migas.map((m, i) => <li>{i < migas.length - 1 ? <a href={m.path}>{m.nombre}</a> : <span aria-current="page">{m.nombre}</span>}</li>)}</ol></nav>
+  <section class="rf-heroe rf-oscuro rf-heroe--sector" aria-labelledby="hero-t">
+    <div class="rf-wrap">
+      <nav class="rf-migas" aria-label="Migas de pan"><ol>{migas.map((m, i) => <li>{i < migas.length - 1 ? <a href={m.path}>{m.nombre}</a> : <span aria-current="page">{m.nombre}</span>}</li>)}</ol></nav>
     </div>
-    <div class="rz-wrap rz-hero__grid">
-      <div class="rz-hero__texto">
-        <span class="rz-sello"><b>{s.nombre}</b> Recepcionista virtual con IA</span>
-        <h1 id="hero-t">{s.h1}</h1>
-        <p class="rz-lead">{s.entradilla}</p>
-        <div class="rz-btns">
-          <BotonDemo />
-          <a class="rz-btn rz-btn--borde" href="#precios">Ver precio</a>
+    <div class="rf-wrap rf-heroe__grid">
+      <Titular as="h1" id="hero-t" clase="rf-h1 rf-heroe__tit rf-heroe__tit--sector" partes={[{ t: f.gancho.t }, { t: f.gancho.it, it: true }]} />
+      <div class="rf-heroe__texto">
+        <p class="rf-quien"><span class="rf-quien__punto" aria-hidden="true"></span><span><span class="rf-it">{a.nombre}</span>, la recepcionista con IA de {tu}</span></p>
+        <p class="rf-lead">{s.entradilla}</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--oro rf-cta" href={wa(s.slug)} rel="nofollow" data-evento="demo-wa">Escríbele a {a.nombre}</a>
+          <a class="rf-sec-link" href="#precio">Ver precio</a>
         </div>
-        <p class="rz-nota">{p0.precio} €/mes sin IVA · {p0.alta ? `Alta ${p0.alta} €` : 'Sin cuota de alta'} · Sin permanencia</p>
+        <p class="rf-nota">{planes.length > 1 ? 'Desde ' : ''}{p0.precio}&nbsp;€ al mes + IVA. {p0.alta ? `Alta de ${eur(p0.alta)}.` : 'Sin cuota de alta.'} Sin permanencia.</p>
       </div>
-      <div class="rz-hero__img">
-        <Picture src={mostrador} formats={['avif', 'webp']} widths={[560, 860, 1300]} sizes="(min-width: 900px) 60vw, 100vw" alt="Mostrador de recepción de cerámica con una campana dorada y un móvil encendido" loading="eager" fetchpriority="high" />
-        <Ticket mensajes={s.chat} negocio={`Tu ${s.nombre.toLowerCase()}`} clase="rz-hero__ticket" />
+      <div class="rf-heroe__demo">
+        <Mostrador chat={f.escena.chat} cita={f.escena.cita} negocio={`${s.nombre} de ejemplo`} estado={`${a.nombre} · recepcionista con IA`} quien={a.nombre} donde={`en ${un} ${a.etiqueta}`} color={a.color} />
       </div>
     </div>
   </section>
 
-  <section class="rz-sec" aria-labelledby="dolor-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Hecho para {s.menu.toLowerCase()}</span>
-        <h2 id="dolor-t">Lo que resuelve en tu día a día</h2>
+  <Cinta frases={cinta} />
+
+  <section class="rf-sec rf-crema rf-papel rf-dolor rf-dolor--sector" aria-labelledby="dolor-t">
+    <div class="rf-wrap">
+      <Titular id="dolor-t" clase="rf-h2" partes={[{ t: 'Te suena,' }, { t: '¿verdad?', it: true }]} />
+      <ol class="rf-notas" role="list">
+        {s.dolores.map((d, i) => (
+          <li class="rf-nota-papel" data-rv style={`--i:${i}`}>
+            <h3 class="rf-nota-papel__t">{d.t}</h3>
+            <p>{d.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-navy rf-oscuro rf-carta-sec" aria-labelledby="hace-t">
+    <div class="rf-wrap rf-carta-sec__grid">
+      <div class="rf-carta-sec__txt">
+        <Titular id="hace-t" clase="rf-h2" partes={[{ t: `${a.nombre} hace de recepcionista.` }, { t: 'Con huecos reales de tu agenda.', it: true }]} />
+        <p class="rf-lead">Responde con la información que tú le das, con las palabras de tu oficio. Si no sabe algo, te pasa la conversación.</p>
+        <div class="rf-retrato" data-rv>
+          {img
+            ? <Picture src={img.src} formats={['avif', 'webp']} widths={[220, 440]} sizes="220px" alt={img.alt} loading="lazy" class="rf-retrato__img" />
+            : <span class="rf-retrato__campana"><Campana tam={120} tinta="#FCF8F0" arco="#E3B23E" /></span>}
+          <p class="rf-retrato__nombre" aria-hidden="true"><span class="rf-it">{a.nombre}</span><span>{s.nombre}</span></p>
+        </div>
       </div>
-      <div class="rz-grid rz-grid--3">
-        {s.dolores.map((d) => <div class="rz-dolor rz-aparece"><h3>{d.t}</h3><p>{d.d}</p></div>)}
+      <div class="rf-carta" data-rv>
+        <p class="rf-sello rf-sello--ia">Avisa de que es una IA</p>
+        <p class="rf-carta__rotulo" aria-hidden="true"><Campana tam={26} tinta="#0F2233" arco="#16324F" /> Lo que hace {a.nombre}</p>
+        <ul class="rf-carta__lista" role="list">
+          {hace.map((h) => <li><span class="rf-carta__t">{h.t}</span><span class="rf-carta__d">{h.d}</span></li>)}
+        </ul>
       </div>
     </div>
   </section>
 
   {s.salud && (
-    <section class="rz-sec rz-sec--crema2" aria-labelledby="salud-t">
-      <div class="rz-wrap">
-        <div class="rz-cabecera">
-          <span class="rz-eyebrow">Datos de salud</span>
-          <h2 id="salud-t">Los datos de tus pacientes, con las garantías que pide la ley</h2>
-          <p class="rz-lead">Que alguien pida cita en tu {s.nombre.toLowerCase()} ya es un dato de salud según el RGPD. Por eso, antes de activar la recepcionista firmamos contigo:</p>
+    <section class="rf-sec rf-sec--corta rf-crema2 rf-papel rf-salud" aria-labelledby="salud-t">
+      <div class="rf-wrap rf-salud__grid">
+        <div class="rf-salud__txt">
+          <h2 id="salud-t" class="rf-h2 rf-h2--s" data-rv>Datos de salud, <span class="rf-it">con los papeles en regla.</span></h2>
+          <p class="rf-lead rf-lead--tinta">Que alguien pida cita en {tu} ya es un dato de salud según el RGPD. Por eso, antes de que {a.nombre} atienda a nadie, firmamos contigo lo que pide la ley. Va incluido en tu plan {p0.nombre}: el alta de {eur(p0.alta)} cubre ese trabajo.</p>
+          <p class="rf-mas rf-mas--tinta"><a href="/seguridad-y-rgpd">Cómo protegemos los datos</a></p>
         </div>
-        <div class="rz-grid rz-grid--3">
-          <article class="rz-card"><h3>Contrato de encargado</h3><p>Con un anexo específico para datos de salud (artículo 9 del RGPD).</p></article>
-          <article class="rz-card"><h3>Evaluación de impacto</h3><p>Te la damos preparada para tu centro, como parte del alta.</p></article>
-          <article class="rz-card"><h3>Sin preguntas clínicas</h3><p>La recepcionista no pregunta síntomas ni motivos, y si el paciente los cuenta no los repite.</p></article>
+        <div class="rf-expediente" data-rv>
+          <p class="rf-expediente__pes" aria-hidden="true">Expediente de alta</p>
+          <ul role="list">
+            <li><b>Contrato de encargado con anexo de datos de salud</b><span>Artículo 9 del RGPD.</span></li>
+            <li><b>Evaluación de impacto</b><span>Te la damos preparada para tu centro.</span></li>
+            <li><b>Sin preguntas clínicas</b><span>{a.nombre} no pregunta síntomas ni motivos, y si el paciente los cuenta, no los repite.</span></li>
+          </ul>
+          <p class="rf-sello rf-sello--incluido" aria-hidden="true"><Icono n="ok" tam={34} />Incluido</p>
         </div>
-        <p style="margin-top:20px"><a href="/seguridad-y-rgpd">Cómo protegemos los datos</a></p>
       </div>
     </section>
   )}
 
-  <Prueba mensaje={s.chat[0].txt} />
-
-  <section class="rz-sec rz-sec--crema2" id="precios" aria-labelledby="precio-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Precio para {s.menu.toLowerCase()}</span>
-        <h2 id="precio-t">{s.planes.length > 1 ? `Desde ${p0.precio} € al mes` : `${p0.precio} € al mes, todo incluido`}</h2>
-        {!s.salud && <p class="rz-lead">Sin cuota de alta y sin permanencia. Si traes tus citas de otro programa, la migración son {CONDICIONES.migracion} €.</p>}
-        {s.salud && <p class="rz-lead">El alta de {p0.alta} € cubre el anexo de datos de salud y la evaluación de impacto de tu centro. Sin permanencia.</p>}
+  <section class={`rf-sec rf-oro rf-precio-sector ${planes.length > 1 ? '' : 'rf-precio-sector--uno'}`} id="precio" aria-labelledby="precio-t">
+    <div class="rf-wrap rf-precio-sector__grid">
+      <div class="rf-precio-sector__txt">
+        <Titular id="precio-t" clase="rf-h2" partes={planes.length > 1
+          ? [{ t: `${a.nombre}, desde ${p0.precio} € al mes.` }, { t: 'Sin comisiones.', it: true }]
+          : [{ t: `${a.nombre}, ${p0.precio} € al mes.` }, { t: 'Sin comisiones.', it: true }]} />
+        <p class="rf-lead">{dias} días gratis para probarla con tus clientes. Sin permanencia: pagas mes a mes.</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--navy rf-cta" href={wa('prueba')} rel="nofollow">Prueba {dias} días gratis</a>
+          <a class="rf-sec-link" href="/precios">Todos los precios</a>
+        </div>
       </div>
-      <Planes ids={s.planes} />
+      <ul class="rf-etiquetas" role="list">
+        {planes.map((p) => (
+          <li class={`rf-etiqueta ${p.destacado ? 'rf-etiqueta--destacada' : ''}`} data-rv>
+            <h3 class="rf-etiqueta__nombre">Plan {p.nombre}</h3>
+            <p class="rf-etiqueta__cifra">{p.precio}&nbsp;€<small>/mes + IVA</small></p>
+            <p class="rf-etiqueta__iva">{eurIva(p.precio)} al mes con IVA</p>
+            <ul class="rf-etiqueta__datos" role="list">
+              <li>{p.profesionales}</li>
+              <li>{p.conversaciones} conversaciones al mes</li>
+              <li>{p.alta ? `Alta: ${eur(p.alta)} + IVA (anexo de datos de salud y evaluación de impacto)` : 'Sin cuota de alta'}</li>
+            </ul>
+          </li>
+        ))}
+      </ul>
     </div>
+    <div class="rf-wrap"><p class="rf-fuente rf-precio-sector__letra">Precios sin IVA ({CONDICIONES.iva} %). Conversación extra: {eur(CONDICIONES.exceso)} + IVA. <a href="/condiciones">Condiciones</a></p></div>
   </section>
 
-  <section class="rz-sec" aria-labelledby="faq-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera"><span class="rz-eyebrow">Dudas</span><h2 id="faq-t">Preguntas de {s.menu.toLowerCase()}</h2></div>
+  <section class="rf-sec rf-sec--corta rf-crema rf-faq-sec" aria-labelledby="faq-t">
+    <div class="rf-wrap rf-faq-sec__grid">
+      <div>
+        <h2 id="faq-t" class="rf-h2 rf-h2--s">Preguntas de {s.menu.toLowerCase()}</h2>
+        <p class="rf-mas rf-mas--tinta"><a href="/faq">Todas las preguntas</a></p>
+      </div>
       <Faq items={s.faq} />
     </div>
   </section>
 
-  <section class="rz-sec rz-sec--crema2" aria-labelledby="otros-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera"><span class="rz-eyebrow">También para</span><h2 id="otros-t">Otros negocios con cita</h2></div>
-      <SectoresGrid excepto={s.slug} />
+  <section class="rf-sec rf-sec--corta rf-tinta rf-oscuro rf-otros" aria-labelledby="otros-t">
+    <div class="rf-wrap">
+      <h2 id="otros-t" class="rf-h2 rf-h2--s" data-rv>Otros negocios <span class="rf-it">con cita</span></h2>
+      <div class="rf-otros__grupos">
+        {GRUPOS.map((g) => {
+          const lista = otros.filter((x) => x.grupo === g.id);
+          return lista.length > 0 && (
+            <div class="rf-otros__grupo">
+              <h3>{g.nombre}</h3>
+              <ul role="list">
+                {lista.map((x) => (
+                  <li><a href={`/${x.slug}`} style={`--c:${ASISTENTES[x.slug].color}`}><span class="rf-otros__sector">{x.nombre}</span><span class="rf-otros__nombre rf-it">{ASISTENTES[x.slug].nombre}</span></a></li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-oro rf-cierre rf-cierre--sector" aria-labelledby="cierre-t">
+    <div class="rf-wrap rf-cierre__grid">
+      <div class="rf-cierre__txt">
+        <Titular id="cierre-t" clase="rf-h2 rf-h2--xl" partes={[{ t: 'Baja la persiana.' }, { t: `${a.nombre} se queda.`, it: true }]} />
+        <p class="rf-lead">Escríbele como si fueras {f.cliente === 'la familia' || f.cliente === 'el dueño' ? 'un cliente' : f.cliente.replace(/^el /, 'un ').replace(/^la /, 'una ')} de {tu}: pide hora o pregunta un precio.</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--navy rf-cta" href={wa(s.slug)} rel="nofollow" data-evento="demo-wa">Escríbele a {a.nombre}</a>
+          <a class="rf-sec-link" href={wa('prueba')} rel="nofollow">Prueba {dias} días gratis</a>
+        </div>
+        <p class="rf-nota">Demo: {DEMO.txt}. Escribe PERSONA y te atiende alguien del equipo.</p>
+      </div>
+      <div class="rf-cierre__medalla" aria-hidden="true">
+        <span class="rf-cierre__disco"><Campana tam={150} tinta="#FCF8F0" arco="#E3B23E" /></span>
+        <p class="rf-sello rf-sello--247"><b>24/7</b> por WhatsApp</p>
+      </div>
     </div>
   </section>
 

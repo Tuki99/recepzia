@@ -3,6 +3,7 @@
 // que se escribe solo; en el centro, la ticketera imprime la cita que cae en la agenda;
 // a la derecha, la campana de cerámica suena cuando sale el ticket. Muda por defecto.
 // Sin JS o con prefers-reduced-motion: se ve el estado final (chat completo, ticket fuera).
+// Portada: sin props (barbería de ejemplo). Páginas de sector: chat, cita, negocio y color del sector.
 import { Picture } from 'astro:assets';
 // Sustituto (cerámica del panel): docs/marca/panel/ceramica/bell-towel.png.
 // Imagen final de la biblia: 03-portada/portada-16x9.png (escritorio) y 03-portada/portada-4x5.png (móvil).
@@ -10,18 +11,32 @@ import campana from '../../assets/ceramica/bell-towel.png';
 import Campana from './Campana.astro';
 import Icono from './Icono.astro';
 import { CHAT_HEROE, CITA_HEROE } from '../../data/dir';
+interface Msg { de: 'cliente' | 'recepcion'; txt: string; h: string }
+interface Props {
+  chat?: Msg[];
+  cita?: typeof CITA_HEROE;
+  negocio?: string;      // «Barbería de ejemplo»
+  estado?: string;       // «Recepcionista con IA · en línea»
+  quien?: string;        // nombre de la asistente para los lectores de pantalla
+  donde?: string;        // «en una barbería»
+  color?: string;        // color del sector (pared y avatar)
+}
+const {
+  chat = CHAT_HEROE, cita = CITA_HEROE, negocio = 'Barbería de ejemplo',
+  estado = 'Recepcionista con IA · en línea', quien = 'Recepcionista', donde = 'en una barbería', color,
+} = Astro.props;
 ---
-<figure class="rf-most" data-most>
-  <div class="rf-most__escena">
+<figure class="rf-most" data-most style={color ? `--sc:${color}` : undefined}>
+  <div class={`rf-most__escena ${color ? 'rf-most__escena--sector' : ''}`}>
     <div class="rf-most__pared" aria-hidden="true"></div>
-    <div class="rf-atril" role="img" aria-label={`Chat de WhatsApp de ejemplo en una barbería. ${CHAT_HEROE.map((m) => (m.de === 'cliente' ? 'Cliente: ' : 'Recepcionista: ') + m.txt).join(' ')}`}>
+    <div class="rf-atril" role="img" aria-label={`Chat de WhatsApp de ejemplo ${donde}. ${chat.map((m) => (m.de === 'cliente' ? 'Cliente: ' : `${quien}: `) + m.txt).join(' ')}`}>
       <div class="rf-atril__pantalla" aria-hidden="true">
         <p class="rf-atril__cab">
           <span class="rf-atril__avatar"><Campana tam={22} /></span>
-          <span><b>Barbería de ejemplo</b><span>Recepcionista con IA · en línea</span></span>
+          <span><b>{negocio}</b><span>{estado}</span></span>
         </p>
         <ol class="rf-atril__chat">
-          {CHAT_HEROE.map((m) => <li class={`rf-b rf-b--${m.de}`}>{m.txt}<span class="rf-b__h">{m.h}</span></li>)}
+          {chat.map((m) => <li class={`rf-b rf-b--${m.de}`}>{m.txt}<span class="rf-b__h">{m.h}</span></li>)}
           <li class="rf-escribe"><i></i><i></i><i></i></li>
         </ol>
       </div>
@@ -30,11 +45,11 @@ import { CHAT_HEROE, CITA_HEROE } from '../../data/dir';
       <div class="rf-ticketera__salida">
         <div class="rf-ticket" data-ticket>
           <p class="rf-ticket__eti">Nueva cita en tu agenda</p>
-          <p class="rf-ticket__hora">{CITA_HEROE.cuando}</p>
-          <p>{CITA_HEROE.servicio}</p>
-          <p>{CITA_HEROE.con}</p>
-          <p class="rf-ticket__rec">{CITA_HEROE.recordatorio}</p>
-          <p class="rf-ticket__pie">Reservada a las {CITA_HEROE.reservada}</p>
+          <p class="rf-ticket__hora">{cita.cuando}</p>
+          <p>{cita.servicio}</p>
+          <p>{cita.con}</p>
+          <p class="rf-ticket__rec">{cita.recordatorio}</p>
+          <p class="rf-ticket__pie">Reservada a las {cita.reservada}</p>
         </div>
       </div>
       <div class="rf-ticketera__caja"><span class="rf-ticketera__luz"></span></div>
@@ -46,7 +61,7 @@ import { CHAT_HEROE, CITA_HEROE } from '../../data/dir';
     <div class="rf-most__mostrador" aria-hidden="true"></div>
   </div>
   <figcaption class="rf-most__pie">
-    <span class="rf-sr">Conversación de ejemplo en una barbería</span>
+    <span class="rf-sr">Conversación de ejemplo {donde}</span>
     <span class="rf-most__btns">
       <button type="button" class="rf-mini" data-sonido aria-pressed="false"><Icono n="volumen" tam={18} /> Oír la campana</button>
       <button type="button" class="rf-mini" data-repetir><Icono n="repetir" tam={18} /> Repetir</button>
