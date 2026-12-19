@@ -12,7 +12,7 @@
 //   · Acento: oro sobre azul; sobre crema, navy-mid con rotulador oro (el oro no va como texto sobre crema).
 //   · Nada de opacidades bajas: lo que está, se ve.
 //   · Los bloques de texto fluyen en columna (no hay posiciones fijas que se pisen al cambiar un texto).
-// Tipos de diapositiva: portada-editorial · historia · cuenta · regla · plantilla · resumen · cierre · story (historias de Instagram, 1080×1920).
+// Tipos de diapositiva: portada-editorial · historia · cuenta · regla · plantilla · resumen · cierre · story y story-chat (historias de Instagram, 1080×1920).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -214,6 +214,13 @@ const S = {
     <div style="left:390px;top:1290px;z-index:6">${campana({ claro: tema === "crema", pose: d.campana || "suena", ancho: 200 })}</div>
     <img src="assets/logos/${tema === "navy" ? "wordmark-crema.svg" : "wordmark.svg"}" alt="" style="left:0;right:0;margin:0 auto;bottom:340px;height:44px">`;
   },
+  // Historia con conversación de WhatsApp (1080×1920): texto desde 300 px y panel encima del logotipo; sin membrete (lo taparía Instagram).
+  "story-chat"(d, tema) {
+    const chat = d.chat.map(([lado, txt, hora]) => burb(lado, txt, hora, lado === "s" ? "bien" : "")).join("");
+    return `<div class="flujo" style="top:300px;bottom:420px"><div class="k">${esc(d.kicker)}</div><div class="t1" style="font-size:${d.tam ?? 96}px">${md(d.titulo)}</div>${d.texto ? `<div class="p">${md(d.texto)}</div>` : ""}
+      <div class="panel" style="margin-top:auto"><div class="campana">${campana({ claro: tema === "crema", pose: "suena", ancho: 130 })}</div><div class="cab">WhatsApp · ${esc(d.quien || "Tu negocio")}</div>${chat}</div></div>
+    <img src="assets/logos/${tema === "navy" ? "wordmark-crema.svg" : "wordmark.svg"}" alt="" style="left:0;right:0;margin:0 auto;bottom:340px;height:44px">`;
+  },
   // Portada de historia destacada: solo un icono en el centro (Instagram recorta un círculo del centro).
   destacada(d) {
     const I = {
@@ -241,7 +248,7 @@ const S = {
     <div class="flujo" style="justify-content:flex-end">${d.kicker ? `<div class="k">${esc(d.kicker)}</div>` : ""}<div class="t1" style="font-size:${d.tam ?? 96}px">${md(d.titulo)}</div><div class="p">${md(d.texto)}</div>${d.pide ? `<div class="pide">${esc(d.pide)}</div>` : ""}</div>`;
   },
 };
-const TEMA = { "portada-editorial": "navy", historia: "crema", cuenta: "crema", regla: "crema", plantilla: "crema", resumen: "crema", cierre: "navy", story: "navy", destacada: "navy", perfil: "navy" };
+const TEMA = { "portada-editorial": "navy", historia: "crema", cuenta: "crema", regla: "crema", plantilla: "crema", resumen: "crema", cierre: "navy", story: "navy", "story-chat": "crema", destacada: "navy", perfil: "navy" };
 
 // ---------- documento ----------
 function documento(cuerpos, total, extraHead = "", extraBody = "", script = "") {
@@ -283,7 +290,7 @@ if (cfg.formato === "historia") ALTO = 1920;
 if (cfg.formato === "cuadrado") ALTO = 1080;
 const html = (d, i, o = {}) => {
   const tema = d.tema || TEMA[d.tipo];
-  return { tema, cuerpo: S[d.tipo](d, tema, o, i, n) + (["story", "destacada", "perfil"].includes(d.tipo) || cfg.formato ? "" : pie(i, n, tema)) };
+  return { tema, cuerpo: S[d.tipo](d, tema, o, i, n) + (["story", "story-chat", "destacada", "perfil"].includes(d.tipo) || cfg.formato ? "" : pie(i, n, tema)) };
 };
 {
   const dir = join(base, "proyecto");

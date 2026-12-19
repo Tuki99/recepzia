@@ -1,0 +1,83 @@
+{
+  "titulo": "Post fijado 2 · Un ejemplo por sector",
+  "diapositivas": [
+    {
+      "tipo": "cierre",
+      "memb": ["Recepzia", "Por sectores"],
+      "kicker": "Cinco negocios, cinco mensajes",
+      "titulo": "Cada negocio, *su conversación.*",
+      "texto": "Así contesta Recepzia en una barbería, un centro de estética, una consulta, un estudio de tatuaje y un taller."
+    },
+    {
+      "tipo": "plantilla",
+      "memb": ["01 / 05", "Barbería"],
+      "kicker": "Barbería · 22:40",
+      "titulo": "Corte y barba *para mañana.*",
+      "texto": "Mira tus horas libres y ofrece dos.",
+      "quien": "Tu barbería",
+      "chat": [
+        ["e", "¿Tienes hueco mañana para corte y barba?", "22:40"],
+        ["s", "¡Claro! Mañana a las *11:30* o a las *17:00*. ¿Cuál te va?", "22:40"],
+        ["e", "11:30 👌", "22:41"]
+      ]
+    },
+    {
+      "tipo": "plantilla",
+      "memb": ["02 / 05", "Estética"],
+      "kicker": "Centro de estética · 14:05",
+      "titulo": "Con la profesional *que pide.*",
+      "texto": "Si quiere con alguien en concreto, busca sus horas.",
+      "quien": "Tu centro",
+      "chat": [
+        ["e", "¿Laura tiene hueco el sábado para manicura?", "14:05"],
+        ["s", "Laura tiene el sábado a las *10:00* o a las *12:30*. ¿Te guardo una?", "14:05"],
+        ["e", "La de las 10 😊", "14:06"]
+      ]
+    },
+    {
+      "tipo": "plantilla",
+      "memb": ["03 / 05", "Consulta"],
+      "kicker": "Clínica, dental o fisio · 21:15",
+      "titulo": "La consulta, *fuera de horario.*",
+      "texto": "Aunque ya no haya nadie en recepción.",
+      "quien": "Tu consulta",
+      "chat": [
+        ["e", "Hola, quería pedir cita para la semana que viene", "21:15"],
+        ["s", "Tenemos el martes a las *9:30* o el jueves a las *18:00*. ¿Cuál prefieres?", "21:15"],
+        ["e", "El jueves, gracias", "21:16"]
+      ]
+    },
+    {
+      "tipo": "plantilla",
+      "memb": ["04 / 05", "Tatuaje"],
+      "kicker": "Estudio de tatuaje · 19:30",
+      "titulo": "Lo que no tiene claro, *te lo pasa.*",
+      "texto": "Una pieza grande se habla contigo: te pasa la conversación.",
+      "quien": "Tu estudio",
+      "chat": [
+        ["e", "Quiero tatuarme la espalda entera, ¿cómo lo hacemos?", "19:30"],
+        ["s", "Una pieza así mejor verla con el tatuador. *Le paso tu mensaje* y te escribe él 🙌", "19:30"]
+      ]
+    },
+    {
+      "tipo": "plantilla",
+      "memb": ["05 / 05", "Taller"],
+      "kicker": "Taller · 8:10",
+      "titulo": "El cambio de aceite, *sin llamar.*",
+      "texto": "Mientras estás debajo de un coche.",
+      "quien": "Tu taller",
+      "chat": [
+        ["e", "¿Me podéis hacer el cambio de aceite esta semana?", "8:10"],
+        ["s", "Sí: el jueves a las *9:00* o el viernes a las *16:30*. ¿Cuál te va?", "8:10"],
+        ["e", "Jueves a las 9", "8:12"]
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿Cómo quedaría *en el tuyo?*",
+      "texto": "Escríbenos por privado y te lo enseñamos en 10 minutos.",
+      "pide": "Escríbenos por privado"
+    }
+  ],
+  "pie": "Barbería, estética, consulta, tatuaje o taller: a cada negocio le escriben cosas distintas. 🛎️\n\nAsí contesta Recepzia en cinco de ellos: mira tus horas libres, ofrece dos y deja la cita apuntada. Y lo que no tiene claro, te lo pasa a ti.\n\n(Conversaciones de ejemplo.)\n\n¿Cómo quedaría en el tuyo? Escríbenos por privado y te lo enseñamos en 10 minutos.\n\n#barberia #estetica #fisioterapia #tatuaje #taller #agendadecitas #whatsappbusiness"
+}

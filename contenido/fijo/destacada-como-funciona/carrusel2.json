@@ -1,0 +1,53 @@
+{
+  "titulo": "Destacada «Cómo funciona» · una cita de principio a fin",
+  "formato": "historia",
+  "diapositivas": [
+    {
+      "tipo": "story-chat", "kicker": "Cómo funciona · 1 de 5",
+      "titulo": "Tu cliente *escribe.*",
+      "texto": "Son las 23:10 y el negocio está cerrado.",
+      "chat": [["e", "Hola, ¿tenéis hueco el jueves por la tarde?", "23:10"]]
+    },
+    {
+      "tipo": "story-chat", "kicker": "Cómo funciona · 2 de 5",
+      "titulo": "Mira tu agenda y *ofrece dos horas.*",
+      "texto": "Huecos reales, también con quien prefiera.",
+      "chat": [
+        ["e", "Hola, ¿tenéis hueco el jueves por la tarde?", "23:10"],
+        ["s", "¡Claro! El jueves a las *16:00* con Laura o a las *18:30* con Dani. ¿Cuál te va?", "23:10"]
+      ]
+    },
+    {
+      "tipo": "story-chat", "kicker": "Cómo funciona · 3 de 5",
+      "titulo": "Deja la cita *apuntada.*",
+      "texto": "En tu agenda, sin que toques el móvil.",
+      "chat": [
+        ["e", "Las 16:00 con Laura", "23:11"],
+        ["s", "Hecho: *jueves a las 16:00* con Laura ✅ El día antes te lo recuerdo.", "23:11"]
+      ]
+    },
+    {
+      "tipo": "story-chat", "kicker": "Cómo funciona · 4 de 5",
+      "titulo": "Le recuerda la cita *el día antes.*",
+      "texto": "Un WhatsApp 24 horas antes.",
+      "chat": [
+        ["s", "¡Hola! Te recordamos tu cita de mañana, *jueves a las 16:00* con Laura. ¿Nos vemos?", "16:00"],
+        ["e", "¡Allí estaré! 👍", "16:20"]
+      ]
+    },
+    {
+      "tipo": "story-chat", "kicker": "Cómo funciona · 5 de 5",
+      "titulo": "Lo que no tiene claro, *te lo pasa.*",
+      "texto": "Si el cliente lo pide, se enfada o no se aclara.",
+      "chat": [
+        ["e", "Prefiero hablar con alguien, por favor", "10:02"],
+        ["s", "Claro, *te atiende ahora una persona* del equipo 🙌", "10:02"]
+      ]
+    },
+    {
+      "tipo": "story", "tema": "navy", "kicker": "¿Te la enseñamos?",
+      "titulo": "10 minutos, *con tu negocio.*", "tam": 100,
+      "texto": "Escríbenos por privado y te enseñamos cómo contestaría a tus clientes."
+    }
+  ]
+}

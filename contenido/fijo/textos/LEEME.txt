@@ -1,0 +1,28 @@
+INSTAGRAM DE RECEPZIA: CONTENIDO FIJO (post fijado 2, destacadas e historias de fondo)
+====================================================================================
+
+Este zip completa el anterior (Instagram-Recepzia.zip). No sustituye nada: añade piezas.
+
+QUÉ HAY
+  01-sab-26-post-fijado-sectores   Carrusel «Cada negocio, su conversación» (7 imágenes). Se publica el sáb 26 a las 13:30 y se fija.
+  02-destacadas                    Las historias que van dentro de «Cómo funciona», «Consejos» y «Preguntas».
+  03-historias-navidad             4 historias con fecha: 24, 25, 31 y 1.
+  04-historias-enero               12 historias numeradas, sin fecha, para los días sin post desde el 4-ene.
+  AVISOS.txt                       Lo que hay que revisar en piezas ya entregadas.
+
+LOS TRES FIJADOS
+  1. «Qué es Recepzia»                lun 21 (ya entregado).
+  2. «Cada negocio, su conversación»  sáb 26 (este zip).
+  3. Libre. El 4-ene fijamos el carrusel que mejor haya funcionado (estadísticas › alcance y guardados). «Llámame» parte como candidato.
+  Para fijar: en el post, «…» › «Fijar en el perfil». Instagram enseña arriba el último que fijas (POR CONFIRMAR en tu versión de la app): fija el 2 y después vuelve a fijar el 1 si quieres que «Qué es» quede el primero.
+
+CÓMO SUBIR (app de Instagram en el móvil)
+- Carrusel: «+» › Publicación › varias fotos › elige 01, 02… en orden › comprueba que queda en 3:4 sin recortar › pega el texto de PUBLICAR.txt.
+- Historia: «+» › Historia › elige la imagen › añade el sticker que diga el .txt en el hueco libre del centro › comparte.
+- Destacada: mira 02-destacadas/DESTACADAS.txt.
+
+REGLAS QUE SIGUEN TODAS LAS PIEZAS
+- No ponen precios ni dicen que ya funciona en tu WhatsApp.
+- No dicen «en segundos» (sigue POR CONFIRMAR).
+- Las conversaciones son de ejemplo. Ni datos de salud ni testimonios.
+- Zonas seguras revisadas con las guías: el texto empieza a 300 px y el logotipo queda por encima de la barra de responder.

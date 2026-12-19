@@ -1,0 +1,12 @@
+{
+  "titulo": "Destacada «Preguntas» · 6 preguntas con respuesta comprobada",
+  "formato": "historia",
+  "diapositivas": [
+    { "tipo": "story", "tema": "navy", "kicker": "Preguntas · 1 de 6", "titulo": "¿Cuánto *cuesta?*", "tam": 130, "texto": "Depende del tamaño de tu negocio. Escríbenos y te decimos qué plan te encaja, sin compromiso." },
+    { "tipo": "story", "tema": "crema", "kicker": "Preguntas · 2 de 6", "titulo": "¿Funciona ya *en mi WhatsApp?*", "tam": 92, "texto": "Estamos terminando la conexión oficial con WhatsApp. Mientras, te enseñamos la demo en 10 minutos." },
+    { "tipo": "story", "tema": "navy", "kicker": "Preguntas · 3 de 6", "titulo": "¿Y si no sabe *qué contestar?*", "texto": "Te pasa la conversación. También si el cliente lo pide o se enfada." },
+    { "tipo": "story", "tema": "crema", "kicker": "Preguntas · 4 de 6", "titulo": "¿Contesta de noche *y en festivos?*", "texto": "Sí. Cada negocio tiene un límite diario de respuestas con IA. Si se llega, contesta lo básico hasta el día siguiente." },
+    { "tipo": "story", "tema": "navy", "kicker": "Preguntas · 5 de 6", "titulo": "¿Da cita con *quien yo diga?*", "texto": "Sí. Si el cliente pide a alguien en concreto, le ofrece las horas libres de esa persona." },
+    { "tipo": "story", "tema": "crema", "kicker": "Preguntas · 6 de 6", "titulo": "¿Para qué *negocios es?*", "texto": "Barberías, peluquerías, estética, clínicas, dentistas, fisios, tatuaje y talleres. Si vives de la agenda, es para ti." }
+  ]
+}

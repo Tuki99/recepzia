@@ -1,0 +1,10 @@
+{
+  "titulo": "Historias de fondo · Navidad (24, 25, 31 y 1)",
+  "formato": "historia",
+  "diapositivas": [
+    { "tipo": "story", "tema": "navy", "kicker": "24 de diciembre · consejo", "titulo": "Tu horario de fiestas, *en el estado.*", "texto": "Pon en tu estado de WhatsApp qué abres el 24, el 26 y el 31. Te ahorra muchos mensajes." },
+    { "tipo": "story", "tema": "crema", "kicker": "25 de diciembre", "titulo": "Hoy, ni *el móvil.*", "tam": 150, "texto": "Feliz Navidad 🛎️", "campana": "dormida" },
+    { "tipo": "story", "tema": "navy", "kicker": "Antes de las uvas", "titulo": "Mira tu agenda *del 2 al 9.*", "tam": 120, "texto": "Si ves huecos, escribe hoy a tus clientes de siempre. Mejor hoy que el día 7." },
+    { "tipo": "story", "tema": "crema", "kicker": "1 de enero", "titulo": "Hoy toca *descansar.*", "tam": 150, "texto": "Mañana, a por 2027 🛎️", "campana": "dormida" }
+  ]
+}

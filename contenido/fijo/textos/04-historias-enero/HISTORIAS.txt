@@ -1,0 +1,30 @@
+BANCO DE HISTORIAS PARA ENERO (sin fecha, en este orden)
+=========================================================
+
+Úsalas desde el 4-ene en los días sin post, una al día (o dos, separadas unas horas). Cuando haya calendario de enero, se colocan en sus huecos.
+El sticker se pone en el hueco libre del centro. Las respuestas no se publican con nombre: sirven para decidir los temas.
+
+01  ¿Nuevo por aquí? Mira cómo funciona en 5 historias
+    Sticker: ninguno (o mención @ a la cuenta). Buena para los días en que entra gente nueva.
+02  ¿Cómo te piden cita ahora?
+    Encuesta: «WhatsApp» / «Llamada» / «App o web» / «En persona»
+03  ¿Sabías que…? Da cita con quien pida
+    Deslizador de emoji 😍 «¿Te vendría bien?»
+04  Consejo: tu horario, en WhatsApp
+    Encuesta: «Ya lo tengo» / «Ahora lo pongo»
+05  ¿Sabías que…? Si alguien cancela, avisa al siguiente
+    Encuesta: «Tengo lista de espera» / «No» / «En la cabeza 😅»
+06  Pregúntanos lo que quieras
+    Caja de preguntas: «¿Qué quieres saber?». Las respuestas, en historias y en la destacada «Preguntas».
+07  ¿Sabías que…? Recuerda la cita el día antes
+    Deslizador de emoji 🙌
+08  ¿Contestas al momento o al cerrar?
+    Encuesta: «Al momento» / «Al cerrar»
+09  ¿Sabías que…? Si se complica, te lo pasa
+    Sin sticker, o deslizador 👍
+10  Consejo: escribe al cliente que no vuelve
+    Encuesta: «Lo hago» / «Nunca»
+11  10 minutos, con tu negocio
+    Sin sticker. Si alguien responde a la historia, sigue por privado como en RESPUESTA-CITA.txt.
+12  ¿Cuándo te escriben más tus clientes?
+    Encuesta: «Mañana» / «Mediodía» / «Tarde» / «Noche»

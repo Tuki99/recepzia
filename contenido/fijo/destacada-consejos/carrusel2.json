@@ -1,0 +1,9 @@
+{
+  "titulo": "Destacada «Consejos» · 3 consejos nuevos (más los 4 carruseles compartidos)",
+  "formato": "historia",
+  "diapositivas": [
+    { "tipo": "story", "tema": "navy", "kicker": "Consejo · WhatsApp Business", "titulo": "Que el mensaje de ausencia *dé una salida.*", "texto": "No solo «estamos cerrados». Di cuándo contestas y cómo pedir cita." },
+    { "tipo": "story", "tema": "crema", "kicker": "Consejo · Instagram", "titulo": "En la biografía, *cómo pedir cita.*", "texto": "Una línea basta: «Cita por WhatsApp 👇». Que nadie tenga que adivinarlo." },
+    { "tipo": "story", "tema": "navy", "kicker": "Consejo · WhatsApp Business", "titulo": "Ten a mano *respuestas rápidas.*", "tam": 82, "texto": "Horario, dirección y cómo llegar, guardados para mandarlos con un toque." }
+  ]
+}
