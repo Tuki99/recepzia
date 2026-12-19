@@ -14,7 +14,7 @@ const tonos = ['navy', 'oro', 'crema'];
   <ul class="dB-calle" role="list" data-calle>
     {SECTORES.map((s, i) => (
       <li class={`dB-local dB-local--${tonos[i % 3]}`} data-local data-rv style={`--i:${i % 5}`}>
-        <a class="dB-fachada" href={`/${s.slug}`}>
+        <a class="dB-fachada" href={`/${s.slug}`} aria-label={`${s.nombre}: ver página`}>
           <span class="dB-toldo" aria-hidden="true"></span>
           <span class="dB-rotulo">{s.nombre}</span>
           <span class="dB-escaparate">
@@ -32,7 +32,7 @@ const tonos = ['navy', 'oro', 'crema'];
       </li>
     ))}
     <li class="dB-local dB-local--libre" data-local data-rv style="--i:3">
-      <a class="dB-fachada" href={waVentas('Hola, mi oficio no está en vuestra calle. ¿Me sirve Recepzia?')} rel="noopener">
+      <a class="dB-fachada" href={waVentas('Hola, mi oficio no está en vuestra calle. ¿Me sirve Recepzia?')} aria-label="Local libre: pregúntanos si tu oficio encaja" rel="noopener">
         <span class="dB-toldo" aria-hidden="true"></span>
         <span class="dB-rotulo">Local libre</span>
         <span class="dB-escaparate dB-escaparate--libre">
