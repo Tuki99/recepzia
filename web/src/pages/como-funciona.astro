@@ -1,14 +1,26 @@
 ---
+// /como-funciona · web final, fase 2 (dic-2026). El recorrido real de una cita, paso a paso,
+// con una escena por paso (chat, agenda, ticket, medidor) en la misma familia que la portada.
+// Solo lo que se puede afirmar (brief §4). Ejemplos inventados: barbería de ejemplo, sin clientes reales.
+// Movimiento: cada paso entra al hacer scroll (texto primero, escena después, burbujas en orden).
+// Con prefers-reduced-motion o sin JS, todo se ve quieto y completo.
 import Base from '../layouts/Base.astro';
-import Ticket from '../components/rz/Ticket.astro';
-import Prueba from '../components/rz/Prueba.astro';
-import BotonDemo from '../components/rz/BotonDemo.astro';
+import Movimiento from '../components/dir/Movimiento.astro';
+import Titular from '../components/final/Titular.astro';
+import Campana from '../components/final/Campana.astro';
 import { migasJsonLd, paginaJsonLd } from '../lib/jsonld';
 import { SITE } from '../lib/seo';
+import { CONDICIONES, DEMO } from '../data/sitio';
+import { wa } from '../data/asistentes';
+import '../styles/final.css';
+import '../styles/paginas.css';
+
 const title = 'Cómo funciona Recepzia · Recepcionista con IA en tu WhatsApp';
 const description = 'Del alta a la primera cita: qué necesitamos de tu negocio, cómo se conecta tu WhatsApp, qué hace la recepcionista y qué ves tú en el panel.';
 const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Cómo funciona', path: '/como-funciona' }];
-const pasos = [
+const dias = CONDICIONES.pruebaDias;
+// El alta (los textos de siempre; alimentan el JSON-LD HowTo).
+const alta = [
   { t: 'Nos cuentas tu negocio', d: 'Servicios, duración y precio de cada uno, horarios, profesionales y quién hace qué. Con una llamada o por escrito, como te sea más cómodo.' },
   { t: 'Conectamos tu WhatsApp', d: 'Usamos WhatsApp Business oficial de Meta. Te guiamos paso a paso para conectar tu número.' },
   { t: 'Probamos juntos', d: 'Antes de abrir al público, haces de cliente: pides cita, cambias, cancelas. Ajustamos lo que haga falta.' },
@@ -18,59 +30,195 @@ const howto = JSON.stringify({
   '@type': 'HowTo',
   '@id': `${SITE}/como-funciona#howto`,
   name: 'Cómo poner en marcha Recepzia en tu negocio',
-  step: pasos.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: p.t, text: p.d })),
+  step: alta.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: p.t, text: p.d })),
 });
-const cancelacion = [
-  { de: 'cliente' as const, txt: 'Hola, al final no puedo ir mañana a las 10.' },
-  { de: 'recepcion' as const, txt: 'Sin problema, la he cancelado. ¿Quieres que te busque otro día?' },
+// Agenda de ejemplo del jueves: X = ocupado, L = libre. La IA solo ofrece los libres.
+const horas = ['17:00', '17:30', '18:00', '18:30', '19:00'];
+const agenda = [
+  { quien: 'Marco', h: ['X', 'L', 'X', 'X', 'L'] },
+  { quien: 'Dani', h: ['L', 'X', 'L', 'X', 'X'] },
 ];
-const espera = [
-  { de: 'recepcion' as const, txt: '¡Hola, Laura! Se ha quedado libre mañana a las 10:00. ¿Lo quieres?' },
-  { de: 'cliente' as const, txt: '¡Sí, porfa!' },
-  { de: 'recepcion' as const, txt: 'Hecho, es tuyo. Te esperamos mañana a las 10:00.' },
+const ruta = [
+  { t: 'Tu cliente escribe', d: 'A la hora que sea, al WhatsApp de tu negocio. Pide hora, pregunta un precio o cambia una cita.', e: 'escribe' },
+  { t: 'Busca huecos reales', d: 'Mira tu agenda de verdad: qué profesional está libre y si el servicio cabe entero. Nunca ofrece un hueco que no existe.', e: 'agenda' },
+  { t: 'Crea la cita, con quien pidió', d: 'Si el cliente pide a Marco, la cita va a la agenda de Marco. Si le da igual, al primer hueco libre.', e: 'cita' },
+  { t: 'Recordatorio 24 h antes', d: 'El día anterior, el cliente recibe un recordatorio por WhatsApp. Si no puede venir, cambia o cancela la cita cuando él lo confirma.', e: 'recordatorio' },
+  { t: 'Si alguien cancela, lista de espera', d: 'El hueco libre se ofrece a quien estaba en tu lista de espera para ese servicio y ese profesional. Si no lo quiere, pasa al siguiente.', e: 'espera' },
+  { t: 'Reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo activas tú.', e: 'resena' },
+  { t: 'PERSONA: pasa a tu equipo', d: 'Si el cliente escribe PERSONA, o si la recepcionista no sabe algo, la conversación pasa a ti o a tu equipo.', e: 'persona' },
+  { t: 'Si se agota el tope de IA', d: 'Tu plan tiene un tope de IA. Si se agota, la recepcionista sigue contestando con respuestas fijas.', e: 'tope' },
 ];
 ---
-<Base title={title} description={description} path="/como-funciona" jsonld={[paginaJsonLd({ path: '/como-funciona', nombre: title, descripcion: description, sobre: 'app' }), migasJsonLd(migas), howto]}>
-<div class="rz">
-  <section class="rz-sec">
-    <div class="rz-wrap">
-      <nav class="rz-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Cómo funciona</span></li></ol></nav>
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Cómo funciona</span>
-        <h1>De tu mostrador a tu WhatsApp, en cuatro pasos</h1>
-        <p class="rz-lead">No tienes que instalar nada ni aprender un programa nuevo. Lo montamos contigo.</p>
+<Base title={title} description={description} path="/como-funciona" legacy={false} jsonld={[paginaJsonLd({ path: '/como-funciona', nombre: title, descripcion: description, sobre: 'app' }), migasJsonLd(migas), howto]}>
+<Movimiento />
+<div class="rf">
+
+  <section class="rf-heroe rf-oscuro rf-heroe--pag" aria-labelledby="hero-t">
+    <div class="rf-wrap">
+      <nav class="rf-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Cómo funciona</span></li></ol></nav>
+      <div class="rf-heroe-pag__grid">
+        <Titular as="h1" id="hero-t" clase="rf-h1 rf-h1--pag" partes={[{ t: 'Del «¿tenéis hueco?»' }, { t: 'a la cita apuntada.', it: true }]} />
+        <div class="rf-heroe-pag__txt">
+          <p class="rf-lead">Esto es lo que pasa cuando un cliente escribe al WhatsApp de tu negocio, paso a paso. Y al final, cómo lo montamos contigo.</p>
+          <div class="rf-ctas">
+            <a class="rf-btn rf-btn--oro rf-cta" href={wa('como-funciona')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
+            <a class="rf-sec-link" href="#alta">Cómo es el alta</a>
+          </div>
+        </div>
       </div>
-      <ol class="rz-pasos" style="list-style:none;padding:0;margin:0">
-        {pasos.map((p) => <li class="rz-paso rz-aparece"><h2 style="font-size:1.25rem">{p.t}</h2><p>{p.d}</p></li>)}
+    </div>
+  </section>
+
+  <section class="rf-sec rf-crema rf-papel rf-ruta-sec" aria-labelledby="ruta-t">
+    <div class="rf-wrap">
+      <h2 id="ruta-t" class="rf-h2 rf-h2--s" data-rv>Un jueves cualquiera <span class="rf-it">en una barbería de ejemplo.</span></h2>
+      <ol class="rf-ruta" role="list">
+        {ruta.map((p, i) => (
+          <li class={`rf-ruta__paso rf-ruta__paso--${p.e}`} data-rv>
+            <div class="rf-ruta__txt">
+              <span class="rf-ruta__n" aria-hidden="true">{i + 1}</span>
+              <h3>{p.t}</h3>
+              <p>{p.d}</p>
+            </div>
+            <div class="rf-ruta__escena" aria-hidden="true">
+              {p.e === 'escribe' && (
+                <div class="rf-mini-chat">
+                  <p class="rf-mini-chat__cab"><span>Miércoles · 23:14</span></p>
+                  <p class="rf-b rf-b--cliente" style="--k:0">Hola, ¿tenéis hueco el jueves por la tarde con Marco? Corte y barba</p>
+                  <p class="rf-b rf-b--recepcion" style="--k:1">¡Hola! Soy la recepcionista con IA de la barbería. Te miro la agenda de Marco.</p>
+                </div>
+              )}
+              {p.e === 'agenda' && (
+                <div class="rf-agenda">
+                  <p class="rf-agenda__cab">Jueves</p>
+                  <table>
+                    <thead><tr><th></th>{agenda.map((x) => <th>{x.quien}</th>)}</tr></thead>
+                    <tbody>
+                      {horas.map((h, j) => (
+                        <tr><th>{h}</th>{agenda.map((x) => <td class={x.h[j] === 'L' ? (x.quien === 'Marco' ? 'libre libre--marco' : 'libre') : 'ocupado'} style={`--k:${j}`}>{x.h[j] === 'L' ? 'Libre' : 'Ocupado'}</td>)}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p class="rf-agenda__pie">Ofrece: 17:30 o 19:00 con Marco</p>
+                </div>
+              )}
+              {p.e === 'cita' && (
+                <div class="rf-ticket rf-ticket--suelto">
+                  <p class="rf-ticket__eti">Nueva cita en tu agenda</p>
+                  <p class="rf-ticket__hora">Jueves · 19:00</p>
+                  <p>Corte y barba</p>
+                  <p>Con Marco</p>
+                  <p class="rf-ticket__rec">Recordatorio: miércoles, 19:00</p>
+                </div>
+              )}
+              {p.e === 'recordatorio' && (
+                <div class="rf-mini-chat">
+                  <p class="rf-mini-chat__cab"><span>Miércoles · 19:00</span></p>
+                  <p class="rf-b rf-b--recepcion" style="--k:0">Te recuerdo tu cita de mañana: jueves a las 19:00, corte y barba con Marco.</p>
+                  <p class="rf-b rf-b--cliente" style="--k:1">¡Allí estaré!</p>
+                </div>
+              )}
+              {p.e === 'espera' && (
+                <div class="rf-mini-chat rf-mini-chat--dos">
+                  <p class="rf-mini-chat__cab"><span>Cliente que cancela · 21:40</span></p>
+                  <p class="rf-b rf-b--cliente" style="--k:0">Hola, al final no puedo ir mañana a las 10.</p>
+                  <p class="rf-b rf-b--recepcion" style="--k:1">Sin problema, la he cancelado. ¿Quieres que te busque otro día?</p>
+                  <p class="rf-mini-chat__cab"><span>Lista de espera · 21:41</span></p>
+                  <p class="rf-b rf-b--recepcion" style="--k:2">¡Hola, Laura! Se ha quedado libre mañana a las 10:00. ¿Lo quieres?</p>
+                  <p class="rf-b rf-b--cliente" style="--k:3">¡Sí, porfa!</p>
+                </div>
+              )}
+              {p.e === 'resena' && (
+                <div class="rf-mini-chat">
+                  <p class="rf-mini-chat__cab"><span>Jueves · 20:10</span></p>
+                  <p class="rf-b rf-b--recepcion" style="--k:0">¿Qué tal el corte con Marco? Si te apetece, nos ayudas mucho con una reseña.</p>
+                  <p class="rf-sello rf-sello--opcional"><b>Opcional</b>tú decides</p>
+                </div>
+              )}
+              {p.e === 'persona' && (
+                <div class="rf-mini-chat">
+                  <p class="rf-mini-chat__cab"><span>Jueves · 11:02</span></p>
+                  <p class="rf-b rf-b--cliente" style="--k:0">PERSONA</p>
+                  <p class="rf-b rf-b--recepcion" style="--k:1">Claro, paso la conversación al equipo de la barbería.</p>
+                  <p class="rf-mini-chat__aviso" style="--k:2"><Campana tam={20} tinta="#0F2233" arco="#C8922A" /> Conversación pasada a tu equipo</p>
+                </div>
+              )}
+              {p.e === 'tope' && (
+                <div class="rf-tope">
+                  <p class="rf-tope__t">Tope de IA de tu plan</p>
+                  <div class="rf-tope__barra"><i></i></div>
+                  <p class="rf-tope__dato"><span>IA</span><span>Agotada</span></p>
+                  <p class="rf-tope__sigue">Respuestas fijas: <b>sigue contestando</b></p>
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
       </ol>
     </div>
   </section>
 
-  <section class="rz-sec rz-sec--crema2" aria-labelledby="hueco-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Lo que la hace distinta</span>
-        <h2 id="hueco-t">Un hueco cancelado no se queda vacío</h2>
-        <p class="rz-lead">Cuando alguien cancela, la recepcionista libera la cita y se la ofrece a quien estaba en tu lista de espera para ese servicio y ese profesional. Si no la quiere, pasa al siguiente.</p>
-      </div>
-      <div class="rz-grid rz-grid--2" style="align-items:start">
-        <Ticket mensajes={cancelacion} negocio="Cliente que cancela" hora="21:40" />
-        <Ticket mensajes={espera} negocio="Lista de espera" hora="21:41" />
+  <section class="rf-sec rf-navy rf-oscuro rf-reglas" aria-labelledby="reglas-t">
+    <div class="rf-wrap rf-reglas__grid">
+      <Titular id="reglas-t" clase="rf-h2" partes={[{ t: 'Las reglas de la casa.' }, { t: 'Lo que hace y lo que no.', it: true }]} />
+      <div class="rf-reglas__hojas">
+        <div class="rf-hoja" data-rv>
+          <h3>Sí hace</h3>
+          <ul role="list">
+            <li>Contestar dudas con la información de tu negocio</li>
+            <li>Dar, cambiar y cancelar citas en tu agenda</li>
+            <li>Ofrecer huecos libres a tu lista de espera</li>
+            <li>Enviar recordatorios de las citas</li>
+            <li>Decir siempre que es una IA</li>
+          </ul>
+        </div>
+        <div class="rf-hoja rf-hoja--no" data-rv style="--i:1">
+          <h3>No hace</h3>
+          <ul role="list">
+            <li>Inventarse precios o servicios</li>
+            <li>Dar consejos médicos ni preguntar síntomas</li>
+            <li>Cobrar ni pedir datos bancarios</li>
+            <li>Retener a quien quiere hablar con una persona: con escribir PERSONA, pasa a tu equipo</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="rz-sec" aria-labelledby="hace-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera"><span class="rz-eyebrow">Qué hace y qué no</span><h2 id="hace-t">Las reglas de tu recepcionista</h2></div>
-      <div class="rz-grid rz-grid--2">
-        <article class="rz-card"><h3>Sí hace</h3><ul style="margin:0;padding-left:1.1em;color:var(--humo)"><li>Contestar dudas con la información de tu negocio</li><li>Dar, cambiar y cancelar citas en tu agenda</li><li>Ofrecer huecos libres a tu lista de espera</li><li>Enviar recordatorios de las citas</li><li>Decir siempre que es una IA</li></ul></article>
-        <article class="rz-card"><h3>No hace</h3><ul style="margin:0;padding-left:1.1em;color:var(--humo)"><li>Inventarse precios o servicios</li><li>Dar consejos médicos ni preguntar síntomas</li><li>Cobrar ni pedir datos bancarios</li><li>Retener a quien quiere hablar con una persona: con escribir PERSONA, pasa a tu equipo</li></ul></article>
+  <section class="rf-sec rf-crema2 rf-papel rf-pasos-sec rf-alta" id="alta" aria-labelledby="alta-t">
+    <div class="rf-wrap rf-pasos-sec__grid">
+      <div>
+        <Titular id="alta-t" clase="rf-h2" partes={[{ t: 'Cómo es el alta.' }, { t: 'Lo montamos contigo.', it: true }]} />
+        <p class="rf-lead rf-lead--tinta">No tienes que instalar nada ni aprender un programa nuevo. Y los {dias} días gratis empiezan cuando la recepcionista atiende a tus clientes.</p>
       </div>
-      <div class="rz-btns" style="margin-top:28px"><BotonDemo /></div>
+      <ol class="rf-pasos" role="list">
+        {alta.map((p, i) => (
+          <li data-rv style={`--i:${i}`}>
+            <span class="rf-pasos__n" aria-hidden="true">{i + 1}</span>
+            <span><h3>{p.t}</h3><p>{p.d}</p></span>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <Prueba />
+  <section class="rf-sec rf-oro rf-cierre" aria-labelledby="cierre-t">
+    <div class="rf-wrap rf-cierre__grid">
+      <div class="rf-cierre__txt">
+        <Titular id="cierre-t" clase="rf-h2 rf-h2--xl" partes={[{ t: 'Haz tú de cliente.' }, { t: 'Escríbele.', it: true }]} />
+        <p class="rf-lead">Pide hora, cambia la cita o cancélala. Así verás el recorrido entero desde el otro lado del mostrador.</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--navy rf-cta" href={wa('como-funciona')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
+          <a class="rf-sec-link" href="/precios">Ver precios</a>
+        </div>
+        <p class="rf-nota">Demo: {DEMO.txt}. Te contesta una IA y te lo dice.</p>
+      </div>
+      <div class="rf-cierre__medalla" aria-hidden="true">
+        <span class="rf-cierre__disco"><Campana tam={150} tinta="#FCF8F0" arco="#E3B23E" /></span>
+        <p class="rf-sello rf-sello--247"><b>24/7</b> por WhatsApp</p>
+      </div>
+    </div>
+  </section>
+
 </div>
 </Base>
