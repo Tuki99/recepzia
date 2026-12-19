@@ -1,0 +1,100 @@
+{
+  "titulo": "Carrusel 1 · 5 respuestas que te hacen perder clientes (v2, sistema visual de Recepzia)",
+  "pilar": "C. Trucos para llenar la agenda",
+  "diapositivas": [
+    {
+      "tipo": "portada-editorial",
+      "membrete": ["Recepción · nº 2147", "jue · 23:10"],
+      "kicker": "Le contestaste a Marcos:",
+      "palabra": "«Llámame»",
+      "nota": { "meta": "WhatsApp · Marcos · 21:47", "texto": "¿Tenéis hueco mañana por la tarde?" },
+      "numero": "−1",
+      "etiqueta": "cliente",
+      "titulo": "Y se fue a la de *enfrente.*"
+    },
+    {
+      "tipo": "historia",
+      "membrete": ["Recepción · nº 2147", "jue · 23:10"],
+      "kicker": "Lo que pasó",
+      "titulo": "Contestaste *1 h 23 min* tarde.",
+      "texto": "Marcos escribió a las 21:47. Cuando le dijiste «llámame», ya tenía cita en la de enfrente.",
+      "chat": [["e", "¿Tenéis hueco mañana por la tarde?", "21:47"], ["s", "Llámame y vemos", "23:10", "mal"]],
+      "campana": "dormida"
+    },
+    {
+      "tipo": "cuenta",
+      "membrete": ["Recepción · ticket nº 2147", "jue · 23:11"],
+      "kicker": "La cuenta",
+      "titulo": "Lo que cuesta un *«llámame».*",
+      "cabecera": "RECEPCIÓN · JUEVES · Nº 2147",
+      "lineas": [["21:47", "Marcos: ¿hueco mañana?"], ["22:30", "Sin respuesta"], ["23:10", "Tú: «Llámame y vemos»"], ["23:11", "Marcos reserva enfrente"]],
+      "totales": [["CLIENTES", "−1"], ["Corte*", "15,00 €"], ["Si pasa cada semana*", "780 €/año"]],
+      "nota": "*IMPORTES DE EJEMPLO",
+      "sello": { "tipo": "malo", "texto": "No contestado", "izq": 80 }
+    },
+    {
+      "tipo": "regla", "n": 1,
+      "mala": "«Llámame y te digo»",
+      "regla": "Dos horas *concretas.*",
+      "por": "Casi nadie quiere llamar. Dale dos opciones y que solo tenga que elegir.",
+      "cliente": "¿Tenéis hueco mañana por la tarde?",
+      "buena": "¡Claro! Mañana a las *17:00* o a las *18:30*. ¿Cuál te va?"
+    },
+    {
+      "tipo": "regla", "n": 2,
+      "mala": "«Mira la bio»",
+      "regla": "El enlace *directo.*",
+      "por": "Cada paso de más es un cliente que se va. Mándale el enlace y una salida fácil.",
+      "cliente": "¿Cómo pido cita?",
+      "buena": "Aquí tienes las horas libres: *tubarberia.com/citas*. Si te lía, dime una hora y te la guardo.",
+      "horaCliente": "21:49", "horaBuena": "21:49"
+    },
+    {
+      "tipo": "regla", "n": 3,
+      "mala": "«Vale 👍»",
+      "regla": "Confírmalo *todo.*",
+      "por": "Día, hora, servicio y quién. Así hay menos faltas y menos «¿era hoy?».",
+      "cliente": "Pues a las 17:00",
+      "buena": "Hecho: *jueves a las 17:00*, corte con Dani. El día antes te mando un recordatorio.",
+      "horaCliente": "21:48", "horaBuena": "21:48"
+    },
+    {
+      "tipo": "regla", "n": 4,
+      "mala": "«Perdona, lo acabo de ver»",
+      "regla": "Rápido, o *avisa.*",
+      "por": "El primero que contesta se lleva la cita. Si no puedes, di cuándo vas a contestar.",
+      "cliente": "¿Hoy a última hora podría ser?",
+      "buena": "Ahora estoy cortando. En *20 minutos* te digo las horas que me quedan 👌",
+      "horaCliente": "17:02", "horaBuena": "17:03"
+    },
+    {
+      "tipo": "regla", "n": 5,
+      "mala": "«No hay hueco»",
+      "regla": "Nunca un no *a secas.*",
+      "por": "Un «no» con otra opción sigue siendo una cita.",
+      "cliente": "¿Mañana a las 10?",
+      "buena": "Mañana estoy lleno, pero tengo el *viernes a las 10:00*. ¿Te lo guardo?",
+      "horaCliente": "21:51", "horaBuena": "21:51"
+    },
+    {
+      "tipo": "resumen",
+      "kicker": "Guárdatelo",
+      "titulo": "La respuesta que *llena la agenda:*",
+      "puntos": [
+        "Horas concretas, no «llámame»",
+        "El enlace directo, no «mira la bio»",
+        "Confirma día, hora, servicio y quién",
+        "Contesta rápido, o di cuándo lo harás",
+        "Nunca un «no» sin alternativa"
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿Y si esto lo contestara *alguien por ti?*",
+      "texto": "Recepzia contesta tu WhatsApp así, en segundos y a cualquier hora, mirando tu agenda.",
+      "pide": "Guárdalo y pásaselo a tu equipo"
+    }
+  ],
+  "video": { "duracion": 7 },
+  "pie": "Le contestaste «llámame»… y se fue a la de enfrente 👇\n\nQuien te escribe para pedir cita ya ha decidido cortarse el pelo: solo le falta saber dónde. Y suele quedarse en el primer sitio que se lo pone fácil.\n\n1. Horas concretas, no «llámame».\n2. El enlace directo, no «mira la bio».\n3. Confirma día, hora, servicio y quién.\n4. Contesta rápido, o di cuándo lo harás.\n5. Nunca un «no» sin alternativa.\n\nGuárdalo para la próxima vez que te pidan cita, y pásaselo a quien lleva el WhatsApp de tu barbería.\n\n#barberia #barberos #peluqueria #citasonline #whatsappbusiness #agendallena #negociobarberia"
+}

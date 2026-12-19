@@ -23,7 +23,7 @@ export const SONIDOS_PROPIOS = [SONIDO, SONIDO_SUAVE];
 // Todo lo que mueve la campana de sitio mueve también su luz (que va en otra capa).
 const POS = `["#cb-pos", "#cbl-pos"]`;
 // Casa: esquina superior izquierda, fuera de los botones de Instagram.
-export const CASA = { x: 58, y: 150, s: 0.6 };
+export const CASA = { x: 58, y: 236, s: 0.6 }; // por debajo de la cabecera de Reels (220 px)
 const W = 240, H = 210; // caja del dibujo original
 export const centroCasa = () => ({ x: CASA.x + (W / 2) * CASA.s, y: CASA.y + 120 * CASA.s });
 
@@ -42,14 +42,14 @@ export function svg(brand, o = {}) {
   <defs>
     <radialGradient id="cbAmb"><stop offset="0" stop-color="#2F5F8F"/><stop offset=".4" stop-color="#1E4166" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     <radialGradient id="cbCalor"><stop offset="0" stop-color="#B9761A"/><stop offset=".45" stop-color="#7A4A0E" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-    <radialGradient id="cbNucleo"><stop offset="0" stop-color="#FFD06A"/><stop offset=".35" stop-color="#E3A63A" stop-opacity=".55"/><stop offset="1" stop-color="#E3A63A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cbNucleo"><stop offset="0" stop-color="#E9BE6A" stop-opacity=".75"/><stop offset=".35" stop-color="#C99A45" stop-opacity=".35"/><stop offset="1" stop-color="#E3A63A" stop-opacity="0"/></radialGradient>
   </defs>
   <g id="cbl-pos"><g id="cb-luz" opacity="0"><circle cx="120" cy="108" r="700" fill="url(#cbAmb)"/><circle cx="120" cy="110" r="290" fill="url(#cbCalor)"/><circle cx="120" cy="112" r="150" fill="url(#cbNucleo)"/></g></g>
 </svg>`;
   return luzSvg + `<svg id="campana" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <filter id="cbBloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
-    <linearGradient id="cbFilo" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <filter id="cbBloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
+    <linearGradient id="cbFilo" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".5" stop-color="#FFF6E0" stop-opacity=".32"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
     <mask id="cbMk" maskUnits="userSpaceOnUse" x="-40" y="-40" width="320" height="290">${pomo("#FFFFFF")}<path d="${CUPULA}" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/><rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke="#FFFFFF" stroke-width="12"/></mask>
     <filter id="cbDifuso" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
@@ -105,11 +105,13 @@ function muelle(sel, prop, amp, T, { n = 5, per = 0.13, decay = 0.48, base = 0 }
 }
 
 // Destello de luz: la campana ilumina su entorno y se apaga despacio.
-function luz(T, pico = 1, caida = 0.9) {
+function luz(T, pico0 = 1, caida = 0.9) {
+  // Criterio (18-dic-2026): luz cálida y tenue, nada metálico. La campana no deslumbra.
+  const pico = r2(pico0 * 0.38), flor = r2(pico0 * 0.22);
   return [
-    `tl.fromTo("#cb-luz", { opacity: 0, scale: 0.82 }, { opacity: ${pico}, scale: 1, duration: 0.07, ease: "power2.out", immediateRender: false }, ${r2(T)});`,
+    `tl.fromTo("#cb-luz", { opacity: 0, scale: 0.9 }, { opacity: ${pico}, scale: 1, duration: 0.12, ease: "power2.out", immediateRender: false }, ${r2(T)});`,
     `tl.to("#cb-luz", { opacity: 0, scale: 1.12, duration: ${caida}, ease: "power2.out" }, ${r2(T + 0.07)});`,
-    `tl.fromTo("#cb-bloom", { opacity: 0 }, { opacity: ${pico}, duration: 0.06, ease: "power2.out", immediateRender: false }, ${r2(T)});`,
+    `tl.fromTo("#cb-bloom", { opacity: 0 }, { opacity: ${flor}, duration: 0.08, ease: "power2.out", immediateRender: false }, ${r2(T)});`,
     `tl.to("#cb-bloom", { opacity: 0, duration: ${r2(caida * 0.8)}, ease: "power2.out" }, ${r2(T + 0.06)});`,
   ];
 }
@@ -139,14 +141,14 @@ export function suena(T, S, vol = 0.45) {
     // Anticipación: el pomo baja y el cuerpo se aplasta un instante antes del golpe
     `tl.to("#cb-pomo", { y: 11, duration: 0.07, ease: "power2.in" }, ${r2(T)});`,
     `tl.to("#cb-pomo", { y: 0, duration: 0.4, ease: "elastic.out(1.1, 0.4)" }, ${r2(T + 0.07)});`,
-    `tl.to("#cb-cuerpo", { scaleY: 0.9, scaleX: 1.06, duration: 0.07, ease: "power2.in" }, ${r2(T)});`,
-    ...muelle("#cb-cuerpo", "scaleY", 0.07, r2(T + 0.07), { base: 1, n: 4, per: 0.14 }),
+    `tl.to("#cb-cuerpo", { scaleY: 0.93, scaleX: 1.04, duration: 0.07, ease: "power2.in" }, ${r2(T)});`,
+    ...muelle("#cb-cuerpo", "scaleY", 0.05, r2(T + 0.07), { base: 1, n: 4, per: 0.14 }),
     `tl.to("#cb-cuerpo", { scaleX: 1, duration: 0.3, ease: "power2.out" }, ${r2(T + 0.07)});`,
     // El metal vibra con amplitud que se apaga
-    ...muelle("#cb-cuerpo", "rotation", 4.5, r2(T + 0.08), { n: 6, per: 0.1, decay: 0.62 }),
+    ...muelle("#cb-cuerpo", "rotation", 3, r2(T + 0.08), { n: 6, per: 0.11, decay: 0.58 }),
     `tl.to("#cb-sombra", { scaleX: 1.14, duration: 0.07 }, ${r2(T)}); tl.to("#cb-sombra", { scaleX: 1, duration: 0.4, ease: "power2.out" }, ${r2(T + 0.07)});`,
     // Ondas de sonido como anillos finos y luz sobre el entorno
-    ...[0, 1, 2].map((k) => `tl.fromTo("#cb-an${k}", { attr: { r: 64, "stroke-width": 5 }, opacity: 0.9 }, { attr: { r: ${190 + k * 40}, "stroke-width": 1 }, opacity: 0, duration: ${0.85 + k * 0.1}, ease: "power2.out", immediateRender: false }, ${r2(T + 0.07 + k * 0.09)});`),
+    ...[0, 1, 2].map((k) => `tl.fromTo("#cb-an${k}", { attr: { r: 70, "stroke-width": 3 }, opacity: 0.55 }, { attr: { r: ${165 + k * 34}, "stroke-width": 1 }, opacity: 0, duration: ${0.9 + k * 0.12}, ease: "sine.out", immediateRender: false }, ${r2(T + 0.07 + k * 0.09)});`),
     ...luz(r2(T + 0.07)),
     ...filo(r2(T + 0.09), 0.5),
   ];
@@ -218,12 +220,12 @@ export function accion(a, T, st) {
     case "campana-brilla": {
       // Está contestando: luz cálida sostenida, reflejos que recorren el metal y tres puntos escribiendo.
       const d = a.duracion || 1.8;
-      L.push(`tl.fromTo("#cb-luz", { opacity: 0, scale: 0.9 }, { opacity: 0.55, scale: 1, duration: 0.35, ease: "power2.out", immediateRender: false }, ${T});`);
-      const ciclos = Math.max(1, Math.round((d - 0.35) / 0.5));
-      L.push(`tl.to("#cb-luz", { opacity: 0.8, duration: 0.25, yoyo: true, repeat: ${ciclos * 2 - 1}, ease: "sine.inOut" }, ${r2(T + 0.35)});`);
+      L.push(`tl.fromTo("#cb-luz", { opacity: 0, scale: 0.9 }, { opacity: 0.2, scale: 1, duration: 0.45, ease: "sine.out", immediateRender: false }, ${T});`);
+      const ciclos = Math.max(1, Math.round((d - 0.35) / 1.0));
+      L.push(`tl.to("#cb-luz", { opacity: 0.3, duration: 0.5, yoyo: true, repeat: ${ciclos * 2 - 1}, ease: "sine.inOut" }, ${r2(T + 0.35)});`);
       L.push(`tl.to("#cb-luz", { opacity: 0, duration: 0.6, ease: "power2.inOut" }, ${r2(T + d)});`);
-      L.push(`tl.fromTo("#cb-bloom", { opacity: 0 }, { opacity: 0.7, duration: 0.35, immediateRender: false }, ${T}); tl.to("#cb-bloom", { opacity: 0, duration: 0.6 }, ${r2(T + d)});`);
-      for (let t = T + 0.15; t < T + d - 0.3; t += 0.75) L.push(...filo(r2(t), 0.6));
+      L.push(`tl.fromTo("#cb-bloom", { opacity: 0 }, { opacity: 0.16, duration: 0.45, immediateRender: false }, ${T}); tl.to("#cb-bloom", { opacity: 0, duration: 0.6 }, ${r2(T + d)});`);
+      L.push(...filo(r2(T + 0.2), 0.8));
       L.push(`tl.fromTo("#cb-puntos", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", immediateRender: false }, ${r2(T + 0.1)});`);
       for (let k = 0; k < 3; k++) L.push(`tl.fromTo("#cb-pt${k}", { y: 0 }, { y: -12, duration: 0.22, yoyo: true, repeat: ${Math.max(1, Math.floor((d - 0.4) / 0.66)) * 2 - 1}, repeatDelay: 0.22, ease: "sine.inOut", immediateRender: false }, ${r2(T + 0.3 + k * 0.11)});`);
       L.push(`tl.to("#cb-puntos", { opacity: 0, y: -10, duration: 0.25 }, ${r2(T + d)});`);
@@ -236,8 +238,8 @@ export function accion(a, T, st) {
       L.push(`tl.set("#cb-zz", { opacity: 1 }, ${T});`);
       L.push(`tl.to("#cb-cuerpo", { scaleY: 1.07, scaleX: 0.96, duration: 0.45, ease: "sine.inOut" }, ${T});`);
       L.push(`tl.to("#cb-cuerpo", { scaleY: 1, scaleX: 1, duration: 0.4, ease: "sine.inOut" }, ${r2(T + 0.45)});`);
-      L.push(`tl.to("#cb-cuerpo", { rotation: -11, svgOrigin: "76 172", duration: 0.9, ease: "back.out(1.3)" }, ${r2(T + 0.7)});`);
-      L.push(`tl.to("#cb-respira", { opacity: 0.6, duration: 0.9, ease: "power1.inOut" }, ${r2(T + 0.6)});`);
+      L.push(`tl.to("#cb-cuerpo", { rotation: -8, svgOrigin: "76 172", duration: 1.1, ease: "sine.inOut" }, ${r2(T + 0.7)});`);
+      L.push(`tl.to("#cb-respira", { opacity: 0.72, duration: 0.9, ease: "power1.inOut" }, ${r2(T + 0.6)});`);
       L.push(`tl.to("#cb-sombra", { scaleX: 0.85, opacity: 0.35, duration: 0.9 }, ${r2(T + 0.7)});`);
       for (let c = 0; c < ciclos; c++) for (let k = 0; k < 3; k++) {
         const t = r2(T + 1.2 + c * 1.1 + k * 0.32);
@@ -251,10 +253,10 @@ export function accion(a, T, st) {
       // Sobresalto: se estira hacia arriba, cae, se asienta con un muelle y suena.
       L.push(`tl.to("#cb-respira", { opacity: 1, duration: 0.08 }, ${T}); tl.to("#cb-zz", { opacity: 0, duration: 0.08 }, ${T});`);
       L.push(`tl.to("#cb-cuerpo", { rotation: 0, svgOrigin: "120 172", duration: 0.18, ease: "back.out(2.5)" }, ${T});`);
-      L.push(`tl.to("#cb-salto", { y: -64, scaleY: 1.14, scaleX: 0.9, duration: 0.17, ease: "power2.out" }, ${T});`);
-      L.push(`tl.to("#cb-salto", { y: 0, scaleY: 1, scaleX: 1, duration: 0.15, ease: "power2.in" }, ${r2(T + 0.17)});`);
+      L.push(`tl.to("#cb-salto", { y: -44, scaleY: 1.09, scaleX: 0.94, duration: 0.2, ease: "power2.out" }, ${T});`);
+      L.push(`tl.to("#cb-salto", { y: 0, scaleY: 1, scaleX: 1, duration: 0.17, ease: "power2.in" }, ${r2(T + 0.2)});`);
       L.push(`tl.to("#cb-sombra", { scaleX: 0.6, opacity: 0.2, duration: 0.17 }, ${T}); tl.to("#cb-sombra", { scaleX: 1, opacity: 0.55, duration: 0.15 }, ${r2(T + 0.17)});`);
-      L.push(`tl.to("#cb-cuerpo", { scaleY: 0.88, scaleX: 1.08, duration: 0.06, ease: "power2.out" }, ${r2(T + 0.32)});`);
+      L.push(`tl.to("#cb-cuerpo", { scaleY: 0.93, scaleX: 1.05, duration: 0.07, ease: "power2.out" }, ${r2(T + 0.37)});`);
       L.push(...muelle("#cb-cuerpo", "scaleY", 0.07, r2(T + 0.38), { base: 1, n: 4, per: 0.15 }));
       L.push(`tl.to("#cb-cuerpo", { scaleX: 1, duration: 0.3 }, ${r2(T + 0.38)});`);
       L.push(...suena(r2(T + 0.75), S));

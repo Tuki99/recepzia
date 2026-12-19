@@ -1,0 +1,75 @@
+{
+  "titulo": "Enero sin huecos: 4 mensajes para copiar",
+  "diapositivas": [
+    {
+      "tipo": "portada-editorial",
+      "membrete": ["Recepción · agenda", "lun 11 · ene"],
+      "kicker": "La cuesta de enero:",
+      "palabra": "Enero",
+      "tachar": false,
+      "nota": { "meta": "Agenda · lunes 11", "texto": "10:00 libre. 11:30 libre. 17:00 libre." },
+      "numero": "4",
+      "etiqueta": "mensajes",
+      "titulo": "Para que enero no se quede *con huecos.*"
+    },
+    {
+      "tipo": "plantilla", "n": 1, "de": 4,
+      "kicker": "Primera semana de enero",
+      "titulo": "Escribe tú *primero.*",
+      "texto": "A los clientes de cada mes que aún no han pedido cita. Después de Navidad, el que escribe primero se lleva la cita.",
+      "chat": [
+        ["s", "¡Hola, *Luis*! Feliz año 🎉 Ya toca repaso: tengo hueco el *jueves a las 18:00* o el *viernes a las 10:00*. ¿Te guardo uno?", "10:04"],
+        ["e", "¡El jueves!", "10:11"]
+      ]
+    },
+    {
+      "tipo": "plantilla", "n": 2, "de": 4,
+      "kicker": "Cuando se queda una hora libre",
+      "titulo": "Avisa del hueco *al momento.*",
+      "texto": "Ten una lista de los que querían hora y no la tuvieron. Un hueco avisado a tiempo es un corte más.",
+      "chat": [
+        ["s", "Se me acaba de quedar libre *hoy a las 17:30*. ¿Te viene bien? Es para el primero que diga sí 🙌", "15:02"],
+        ["e", "¡Yo! Voy", "15:03"]
+      ]
+    },
+    {
+      "tipo": "plantilla", "n": 3, "de": 4,
+      "kicker": "Cuando te cancelan",
+      "titulo": "Cancelar no es *perderlo.*",
+      "texto": "Ofrece otra hora en la misma respuesta. Si solo dices «vale», ese cliente igual no vuelve a escribir.",
+      "chat": [
+        ["e", "Perdona, mañana no puedo ir 😕", "20:15"],
+        ["s", "¡Sin problema! ¿Te paso al *miércoles a las 19:00* o al *sábado a las 11:00*?", "20:16"]
+      ]
+    },
+    {
+      "tipo": "plantilla", "n": 4, "de": 4,
+      "kicker": "La tarde de antes",
+      "titulo": "Confírmalo *la víspera.*",
+      "texto": "Evita los «se me olvidó». Y si no puede venir, aún tienes tiempo de dar la hora a otro.",
+      "chat": [
+        ["s", "¡Hola, *Marcos*! Te esperamos *mañana a las 17:00* para corte con Dani. Si no puedes, dímelo y se la doy a otro 💈", "19:30"],
+        ["e", "¡Allí estaré!", "19:42"]
+      ]
+    },
+    {
+      "tipo": "resumen",
+      "kicker": "Guárdatelo",
+      "titulo": "Cuatro mensajes para *llenar enero:*",
+      "puntos": [
+        "Escribe tú primero a los de cada mes",
+        "Avisa al momento de cada hueco libre",
+        "Ofrece otra hora al que cancela",
+        "Confirma la cita la tarde de antes"
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "titulo": "¿Y si alguien contestara *por ti?*",
+      "texto": "Recepzia contesta tu WhatsApp en segundos y a cualquier hora, ofreciendo tus horas libres.",
+      "pide": "Guárdalo para el 2 de enero"
+    }
+  ],
+  "video": { "duracion": 7 },
+  "pie": "¿Se te queda la agenda con huecos en enero? Estos 4 mensajes de WhatsApp te ayudan a llenarla: cópialos y cámbiales los nombres y las horas. ✂️\n\n1. Escribe tú primero a los clientes de cada mes.\n2. Avisa al momento cuando se quede un hueco libre.\n3. Si te cancelan, ofrece otra hora en la misma respuesta.\n4. Confirma la cita la tarde de antes.\n\nGuárdalo para la primera semana de enero y pásaselo a tu equipo.\n\n#barberia #barberos #barberiaespaña #agendadecitas #whatsappbusiness"
+}

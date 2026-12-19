@@ -34,16 +34,16 @@ export function html({ agenda, textos: tx = {}, media = [] }) {
 
 export const css = `
 #capas { position:absolute; inset:0; }
-#crono { position:absolute; z-index:3; left:236px; top:196px; display:flex; align-items:center; gap:14px; font:700 30px var(--font-body); color:var(--crema-hi); letter-spacing:.08em; font-variant-numeric:tabular-nums; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+#crono { position:absolute; z-index:3; left:236px; top:282px; display:flex; align-items:center; gap:14px; font:700 30px var(--font-body); color:var(--crema-hi); letter-spacing:.08em; font-variant-numeric:tabular-nums; text-shadow:0 2px 12px rgba(0,0,0,.6); }
 #crono .rec { width:18px; height:18px; border-radius:50%; background:var(--oro); }
-#noti { position:absolute; left:90px; right:90px; top:720px; background:rgba(252,248,240,.97); border-radius:40px; padding:28px 34px; box-shadow:0 30px 90px rgba(0,0,0,.5); opacity:0; }
+#noti { position:absolute; left:80px; right:160px; top:720px; background:rgba(252,248,240,.97); border-radius:40px; padding:28px 34px; box-shadow:0 30px 90px rgba(0,0,0,.5); opacity:0; }
 #noti .app { display:flex; align-items:center; gap:12px; font:700 26px var(--font-body); color:var(--navy-mid); text-transform:uppercase; letter-spacing:.06em; }
 #noti .ico { width:34px; height:34px; border-radius:10px; background:#25D366; }
 #noti .de { font:800 40px var(--font-display); color:var(--tinta); margin-top:8px; }
 #noti .txt { font:500 36px/1.3 var(--font-body); color:var(--tinta); margin-top:4px; }
 #espera { position:absolute; left:50%; top:1010px; transform:translateX(-50%); white-space:nowrap; background:var(--oro); color:var(--tinta); border-radius:999px; padding:16px 34px; font:700 34px var(--font-body); opacity:0; font-variant-numeric:tabular-nums; }
 #perdido { position:absolute; left:140px; right:140px; top:1120px; text-align:center; background:var(--crema-hi); color:var(--navy); border:5px solid var(--navy); outline:4px dashed var(--crema-hi); outline-offset:8px; border-radius:24px; padding:24px; font:800 48px var(--font-display); opacity:0; transform:rotate(-5deg); }
-#agenda { position:absolute; left:610px; top:680px; width:420px; background:var(--crema-hi); border-radius:40px; padding:30px 26px; box-shadow:0 30px 90px rgba(0,0,0,.5); opacity:0; }
+#agenda { position:absolute; left:520px; top:680px; width:400px; background:var(--crema-hi); border-radius:40px; padding:30px 26px; box-shadow:0 30px 90px rgba(0,0,0,.5); opacity:0; }
 #agenda .tit { font:600 28px var(--font-body); color:var(--humo); margin-bottom:16px; }
 #agenda .tit b { color:var(--navy); }
 .hueco { position:relative; display:flex; gap:16px; align-items:center; padding:16px 18px; border-radius:20px; margin-top:12px; background:var(--crema-2); font:600 28px var(--font-body); color:var(--humo); }
@@ -51,8 +51,8 @@ export const css = `
 .hueco.libre { background:transparent; border:3px dashed var(--lino); }
 .hueco .q2 { position:absolute; left:126px; top:50%; transform:translateY(-50%); font:800 28px var(--font-body); color:var(--tinta); opacity:0; }
 #agenda .pie { margin-top:18px; font:600 24px var(--font-body); color:var(--humo); }
-#sello { position:absolute; left:610px; top:1290px; display:flex; align-items:center; gap:12px; white-space:nowrap; background:var(--oro); color:var(--tinta); border-radius:999px; padding:20px 34px; font:800 36px var(--font-display); opacity:0; box-shadow:0 20px 60px rgba(0,0,0,.45); }
-#lluvia { position:absolute; left:90px; right:90px; top:640px; }
+#sello { position:absolute; left:520px; top:1290px; display:flex; align-items:center; gap:12px; white-space:nowrap; background:var(--oro); color:var(--tinta); border-radius:999px; padding:20px 34px; font:800 36px var(--font-display); opacity:0; box-shadow:0 20px 60px rgba(0,0,0,.45); }
+#lluvia { position:absolute; left:80px; right:160px; top:640px; }
 .gota { position:absolute; left:0; right:0; top:0; background:rgba(252,248,240,.96); border-radius:30px; padding:20px 28px; box-shadow:0 20px 60px rgba(0,0,0,.45); font:500 32px/1.25 var(--font-body); color:var(--tinta); opacity:0; }
 .gota b { display:block; font:800 32px var(--font-display); }
 #lluvia-n { position:absolute; left:50%; top:820px; transform:translateX(-50%); white-space:nowrap; background:var(--oro); color:var(--tinta); border-radius:999px; padding:18px 38px; font:800 44px var(--font-display); opacity:0; }

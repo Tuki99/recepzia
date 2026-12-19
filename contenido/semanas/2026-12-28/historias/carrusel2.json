@@ -1,0 +1,11 @@
+{
+  "titulo": "Historias de la semana del 28 de diciembre",
+  "formato": "historia",
+  "diapositivas": [
+    { "tipo": "story", "tema": "navy", "kicker": "Lunes · encuesta", "titulo": "¿Qué negocio *tienes?*", "tam": 130, "texto": "Elige en la encuesta y te enseñamos ejemplos de tu sector 👇" },
+    { "tipo": "story", "tema": "crema", "kicker": "Martes · haz tu cuenta", "titulo": "¿Cuánto cuesta un servicio *en tu negocio?*", "texto": "Dinos tu precio y te decimos cuánto es un hueco al año." },
+    { "tipo": "story", "tema": "navy", "kicker": "Miércoles · test", "titulo": "¿Cuándo se pide *la reseña?*", "texto": "La respuesta, el sábado en nuestro post." },
+    { "tipo": "story", "tema": "crema", "kicker": "31 de diciembre", "titulo": "Feliz *2027.*", "tam": 150, "texto": "Que el año que viene no se quede ni un mensaje sin contestar." },
+    { "tipo": "story", "tema": "navy", "kicker": "Sábado · caja de preguntas", "titulo": "¿Qué es lo que más te cuesta *de la agenda?*", "texto": "Contestar, cancelaciones, olvidos… Cuéntanoslo." }
+  ]
+}

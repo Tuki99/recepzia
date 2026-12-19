@@ -30,7 +30,7 @@ export const css = `
 .lente video, .lente img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .lente img { filter:contrast(1.04) saturate(.9) brightness(.95); }
 .en-movil .fondo { filter:blur(22px) brightness(.45); transform:scale(1.15); }
-.telefono { position:absolute; left:250px; top:600px; width:580px; height:1180px; border-radius:76px; background:#0F2233; border:14px solid #0b1826; box-shadow:0 50px 140px rgba(0,0,0,.6), inset 0 0 0 3px #2C5378; overflow:hidden; }
+.telefono { position:absolute; left:290px; top:540px; width:480px; height:960px; border-radius:76px; background:#0F2233; border:14px solid #0b1826; box-shadow:0 50px 140px rgba(0,0,0,.6), inset 0 0 0 3px #2C5378; overflow:hidden; }
 .telefono .pant { position:absolute; inset:0; overflow:hidden; border-radius:62px; }
 .telefono .pant video, .telefono .pant img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .falta { position:absolute; inset:0; background:repeating-linear-gradient(135deg, #0f1d2b 0 46px, #132536 46px 92px); }

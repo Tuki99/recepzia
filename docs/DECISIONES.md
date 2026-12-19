@@ -6,7 +6,6 @@ Formato: fecha · decisión · motivo · fuente. Las decisiones anteriores al 17
 
 | Id | Tema | Opciones | Recomendación |
 |---|---|---|---|
-| D-07 | **Desde dónde se despliega** | (a) Seguir con `~/ruby-dev` y que `~/recepzia` sea solo la copia organizada. (b) Sustituir el historial de `/srv/tenants/ruby` y `~/ruby-dev` por el de `~/recepzia`, con historial limpio, y desplegar desde `~/recepzia`. (c) GitHub como fuente y el servidor hace *pull* | (b) y después (c), con ventana de mantenimiento: un solo repositorio, sin datos de prospectos y con remoto |
 | D-08 | Precios y oferta | Ver `PRECIOS-COMPETENCIA.md` (Esencial 39 €, Ruby 69 €, Clínica 99 €, fundadores 49 €) | Decidir junto con el repaso de la web |
 | D-09 | Destino de las copias fuera del servidor | PC o servidor que aporte Alberto; nube gratuita cifrada | Esperar al equipo de Alberto |
 | D-10 | Marca por sector | «Recepzia» con versiones por sector (Ruby = barberías) frente a un producto único con plantillas | Alberto se inclina por versiones por sector: POR CONFIRMAR los nombres |
@@ -15,6 +14,11 @@ Formato: fecha · decisión · motivo · fuente. Las decisiones anteriores al 17
 
 | Fecha | Decisión | Motivo | Fuente |
 |---|---|---|---|
+| 2026-12-19 | **D-07: producción pasa a desplegarse desde `~/recepzia`** (opción b): se cambia una vez el historial de `/srv/tenants/ruby`, conservando el antiguo en la rama `historial-antiguo`; `~/ruby-dev` queda archivado | Un solo repositorio, en GitHub, con planes y sectores | `docs/PLAN-DESPLIEGUE.md` |
+| 2026-12-18 | **Precios**: Solo 39 €, Equipo 69 €, Salud 89 € (+149 € de alta), Dental 119 € (+149 € de alta), al mes sin IVA; cupos de 150/500/800/800 conversaciones; exceso 0,15 €; 10 plazas de fundador a 49 € en Equipo; **prueba gratis de 14 días** (sin garantía de devolución); sin permanencia | Competir con Fresha y Booksy cubriendo el coste por mensaje de Meta y la IA; la prueba quita el miedo a contratar | `web/src/data/sitio.ts` (rama `web-astro`), `docs/PRECIOS-COMPETENCIA.md` |
+| 2026-12-18 | Cobro por **factura manual** de Soluciones Internet S.L. tras una demo; sin pasarela de pago por ahora | Lo más rápido para los primeros clientes | — |
+| 2026-12-18 | La app **cuenta** las conversaciones por plan y avisa al 80 % y al 100 %, sin cortar el servicio; el exceso se factura a mano | La web promete cupos que la app no medía | Rama `planes-cupos` |
+| 2026-12-18 | La web nueva se publica en producción solo con el visto bueno expreso de Alberto, guardando la actual para volver atrás | No tocar producción sin permiso | — |
 | 2026-12-17 | Copia organizada en `~/recepzia`; datos de prospectos **fuera de git** (`~/recepzia-privado`) y eliminados de todo el historial | Son datos de terceros y no deben llegar a un remoto | Alberto (Fase 2) |
 | 2026-12-17 | El historial de julio (bundles) se conserva como ramas `archive/2026-07/*` | No perder historia; el hueco entre julio y noviembre no es recuperable | Alberto (Fase 2) |
 | 2026-12-17 | Nueva clave de copias `22AD95B6…E0E2D8`; la privada, en el PC de Alberto y en KeePass, nunca en el servidor | Nadie tenía la privada anterior (`DE2DAC4D…`): las copias no se podían abrir | Fase 0 |

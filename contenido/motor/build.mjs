@@ -112,8 +112,8 @@ const CSS_BASE = `
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { width:1080px; height:1920px; overflow:hidden; background:#0F2233; }
 #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:var(--font-body); }
-#velo { position:absolute; z-index:2; left:0; right:0; top:0; height:560px; background:linear-gradient(180deg, rgba(8,19,31,.72) 0%, rgba(8,19,31,.45) 55%, rgba(8,19,31,0) 100%); }
-#subs { position:absolute; z-index:4; left:80px; right:80px; top:300px; }
+#velo { position:absolute; z-index:2; left:0; right:0; top:0; height:660px; background:linear-gradient(180deg, rgba(8,19,31,.72) 0%, rgba(8,19,31,.45) 55%, rgba(8,19,31,0) 100%); }
+#subs { position:absolute; z-index:4; left:80px; right:160px; top:400px; } /* derecha libre para los botones de Reels */
 .frase { position:absolute; left:0; right:0; top:0; font:800 66px/1.14 var(--font-display); letter-spacing:-.02em; color:var(--crema-hi); text-shadow:0 4px 24px rgba(8,19,31,.75); }
 .pal { display:inline-block; margin-right:.22em; opacity:0; }
 .pal.clave { background:var(--oro); color:var(--tinta); text-shadow:none; padding:0 .16em; border-radius:.14em; }
