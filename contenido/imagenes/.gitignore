@@ -1,0 +1,8 @@
+# Las imagenes generadas no van a git (ver BIBLIA.md, apartado 9)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.avif
+*.heic
+*.gif
