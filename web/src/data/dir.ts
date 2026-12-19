@@ -23,7 +23,7 @@ export const servicios = (s: Sector) => SERVICIOS[s.slug] ?? [];
 // Comparativa de comisiones. Fuente: docs/PRECIOS-COMPETENCIA.md (webs oficiales).
 export const COMPARATIVA = {
   rivales: [
-    { quien: 'Booksy Boost', cifra: '30 %', detalle: 'de la primera visita de cada cliente nuevo' },
+    { quien: 'Booksy Boost', cifra: '30 %', detalle: 'de la primera visita de cada cliente nuevo', extra: 'máx. 50 € + IVA' },
     { quien: 'Treatwell', cifra: '25 %', detalle: 'por cliente nuevo', extra: '12 meses de permanencia' },
   ],
   nosotros: { quien: 'Recepzia', cifra: '0 %', detalle: 'de comisión, sin permanencia' },
@@ -47,12 +47,20 @@ export const PASOS = [
 ];
 
 // Conversación de ejemplo del héroe (barbería de ejemplo, sin clientes reales).
+// La cita es el jueves para que el recordatorio de 24 h antes (miércoles) tenga sentido.
 export const CHAT_HEROE = [
-  { de: 'cliente' as const, txt: 'Hola, ¿tenéis hueco mañana por la tarde con Marco?', h: '23:14' },
-  { de: 'recepcion' as const, txt: '¡Hola! Soy la recepcionista con IA de la barbería. Con Marco tengo mañana a las 17:30 o a las 19:00. ¿Cuál te va mejor?', h: '23:14' },
+  { de: 'cliente' as const, txt: 'Hola, ¿tenéis hueco el jueves por la tarde con Marco? Corte y barba', h: '23:14' },
+  { de: 'recepcion' as const, txt: '¡Hola! Soy la recepcionista con IA de la barbería. Con Marco tengo el jueves a las 17:30 o a las 19:00. ¿Cuál te va mejor?', h: '23:14' },
   { de: 'cliente' as const, txt: 'A las 19:00, porfa', h: '23:15' },
-  { de: 'recepcion' as const, txt: 'Hecho: mañana a las 19:00, corte y barba con Marco. Te mando un recordatorio 24 h antes.', h: '23:15' },
+  { de: 'recepcion' as const, txt: 'Hecho: jueves a las 19:00, corte y barba con Marco. El miércoles te mando un recordatorio.', h: '23:15' },
 ];
+export const CITA_HEROE = {
+  cuando: 'Jueves · 19:00',
+  servicio: 'Corte y barba',
+  con: 'Con Marco',
+  recordatorio: 'Recordatorio: miércoles, 19:00',
+  reservada: '23:15',
+};
 
 // Divide un texto en palabras para la tipografía cinética.
 export const palabras = (t: string) => t.split(/\s+/).filter(Boolean);

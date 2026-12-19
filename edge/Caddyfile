@@ -31,6 +31,32 @@ recepzia.com {
 	}
 	redir @dothtml /{re.dothtml.1}{?query} permanent
 
+	# --- SIN APLICAR (web final, dic-2026). Se activa al publicar, con el OK de Alberto: quitar los «# » de las líneas redir.
+	# Contador de WhatsApp sin cookies: cada clic en /wa/<clave> queda en access-recepzia.log
+	# y redirige a wa.me con el mensaje (302, sin caché). Generado con web/scripts/caddy-wa.mjs.
+	# ?utm_source=… se acepta: la redirección lo ignora y el registro lo guarda.
+	# redir /wa/barberia "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20barber%C3%ADa%20%5Bbarberia%5D" 302
+	# redir /wa/cejas-y-pestanas "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20estudio%20de%20cejas%20y%20pesta%C3%B1as%20%5Bcejas%5D" 302
+	# redir /wa/clinica-dental "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20cl%C3%ADnica%20dental%20%5Bdental%5D" 302
+	# redir /wa/clinica "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20consulta%20%5Bclinica%5D" 302
+	# redir /wa/como-funciona "https://wa.me/34632275202?text=Hola%2C%20%C2%BFten%C3%A9is%20hueco%20ma%C3%B1ana%20por%20la%20tarde%3F" 302
+	# redir /wa/estetica "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20centro%20de%20est%C3%A9tica%20%5Bestetica%5D" 302
+	# redir /wa/fisioterapia "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20cl%C3%ADnica%20de%20fisioterapia%20%5Bfisio%5D" 302
+	# redir /wa/fundador "https://wa.me/34611439161?text=Hola%2C%20quiero%20una%20plaza%20de%20fundador%20de%20Recepzia%20(plan%20Equipo%20a%2049%20%E2%82%AC)." 302
+	# redir /wa/inicio "https://wa.me/34632275202?text=Hola%2C%20%C2%BFten%C3%A9is%20hueco%20ma%C3%B1ana%20por%20la%20tarde%3F" 302
+	# redir /wa/peluqueria-canina "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20peluquer%C3%ADa%20canina%20%5Bpeluqueria_canina%5D" 302
+	# redir /wa/peluqueria "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20peluquer%C3%ADa%20%5Bpeluqueria%5D" 302
+	# redir /wa/podologia "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20consulta%20de%20podolog%C3%ADa%20%5Bpodologia%5D" 302
+	# redir /wa/precios "https://wa.me/34632275202?text=Hola%2C%20%C2%BFten%C3%A9is%20hueco%20ma%C3%B1ana%20por%20la%20tarde%3F" 302
+	# redir /wa/prueba "https://wa.me/34611439161?text=Hola%2C%20quiero%20probar%20Recepzia%2014%20d%C3%ADas%20gratis%20en%20mi%20negocio." 302
+	# redir /wa/sectores "https://wa.me/34632275202?text=Hola%2C%20%C2%BFten%C3%A9is%20hueco%20ma%C3%B1ana%20por%20la%20tarde%3F" 302
+	# redir /wa/taller "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20taller%20%5Btaller%5D" 302
+	# redir /wa/tatuaje "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20estudio%20de%20tatuaje%20%5Btatuaje%5D" 302
+	# redir /wa/unas "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20sal%C3%B3n%20de%20u%C3%B1as%20%5Bunas%5D" 302
+	# redir /wa/ventas "https://wa.me/34611439161?text=Hola%2C%20me%20interesa%20Recepzia%20para%20mi%20negocio." 302
+	# redir /wa/veterinaria "https://wa.me/34632275202?text=Hola%2C%20quiero%20probar%20la%20demo%20para%20mi%20cl%C3%ADnica%20veterinaria%20%5Bveterinaria%5D" 302
+	# redir /wa/web "https://wa.me/34632275202?text=Hola%2C%20%C2%BFten%C3%A9is%20hueco%20ma%C3%B1ana%20por%20la%20tarde%3F" 302
+
 	# URLs limpias: /precios -> precios.html
 	try_files {path} {path}.html {path}/index.html
 

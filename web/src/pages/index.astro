@@ -1,157 +1,177 @@
 ---
-// Portada · Dirección C «Reel» (ritmo de reel de Instagram). Rama web-dir-c.
+// Portada · web final, dirección «C con alma de B» (brief de 19-dic-2026).
+// Base C: pantallas a todo ancho con cortes duros navy / oro / crema, titulares gigantes que entran
+// al hacer scroll, cinta con pausa y sectores en stories. Alma de B: sellos, ticket de papel,
+// grano de papel y humor de barrio. Todos los botones de WhatsApp van por el contador /wa/<clave>.
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Movimiento from '../components/dir/Movimiento.astro';
-import DemoWhatsApp from '../components/dir/DemoWhatsApp.astro';
-import Campana from '../components/dir/Campana.astro';
-import Hueco from '../components/dir/Hueco.astro';
-import Cinetica from '../components/dir/Cinetica.astro';
-import SectoresStories from '../components/dir/SectoresStories.astro';
+import Mostrador from '../components/final/Mostrador.astro';
+import Titular from '../components/final/Titular.astro';
+import Cinta from '../components/final/Cinta.astro';
+import Stories from '../components/final/Stories.astro';
+import Campana from '../components/final/Campana.astro';
 import PreciosResumen from '../components/dir/PreciosResumen.astro';
 import Faq from '../components/rz/Faq.astro';
+// Sustituto (cerámica del panel): docs/marca/panel/ceramica/open-sign.png.
+// Imagen final de la biblia: 03-portada/portada-4x5.png (plano vertical del mostrador).
+import abierto from '../assets/ceramica/open-sign.png';
 import { faqJsonLd, paginaJsonLd } from '../lib/jsonld';
-import { CONDICIONES, DEMO, waDemo, waVentas } from '../data/sitio';
+import { CONDICIONES, DEMO } from '../data/sitio';
 import { SECTORES } from '../data/sectores';
 import { COMPARATIVA, HACE, PASOS } from '../data/dir';
-import { FAQ_PORTADA, DESDE, TITULO_PORTADA, DESC_PORTADA, MSG_PRUEBA } from '../data/dirFaq';
-import '../styles/dir-comun.css';
-import '../styles/dir-c.css';
+import { FAQ_PORTADA, DESDE, TITULO_PORTADA, DESC_PORTADA } from '../data/dirFaq';
+import { wa } from '../data/asistentes';
+import '../styles/final.css';
 
 const title = TITULO_PORTADA;
 const description = DESC_PORTADA;
 const dias = CONDICIONES.pruebaDias;
-const cinta = ['0 % comisión', '24/7', 'Sin permanencia', 'Recordatorio 24 h', 'Lista de espera'];
+const cinta = ['0 % de comisión', 'Abierta 24/7', 'Sin permanencia', 'Recordatorio 24 h antes', 'Lista de espera', `${dias} días gratis`];
+const notas = [
+  { h: '23:14', t: '«¿Tenéis hueco mañana?» Con la persiana bajada y el móvil en el sofá.' },
+  { h: '17:40', t: 'El móvil vibra a mitad de un servicio. Luego se te olvida contestar.' },
+  { h: '10:02', t: 'Te cancelan la de las 11. A las 11, el hueco sigue vacío.' },
+];
 ---
 <Base title={title} description={description} path="/" app
   jsonld={[paginaJsonLd({ path: '/', nombre: title, descripcion: description, sobre: 'app' }), faqJsonLd(FAQ_PORTADA)]}>
 <Movimiento />
-<div class="rz dx dC">
+<div class="rf">
 
-  <section class="dC-pantalla dC-navy dC-heroe dx-oscuro" aria-labelledby="hero-t">
-    <div class="rz-wrap dC-heroe__grid">
-      <div class="dC-heroe__texto">
-        <p class="dC-eti">Recepcionista virtual con IA · WhatsApp</p>
-        <Cinetica as="h1" id="hero-t" clase="dC-h1" partes={[{ t: 'Tu cliente escribe. Tú no puedes.' }, { t: 'Ella sí.', it: true }]} />
-        <p class="dC-lead">Recepzia contesta tu WhatsApp, busca un hueco real y deja la cita en tu agenda. 24/7.</p>
-        <div class="dC-ctas">
-          <a class="rz-btn rz-btn--oro dC-cta" href={waDemo()} rel="noopener" data-evento="demo-wa"><Campana tam={24} tinta="#0F2233" arco="#16324F" halo={false} /> Pruébala por WhatsApp</a>
-          <a class="dC-secundario" href={waVentas(MSG_PRUEBA)} rel="noopener">{dias} días gratis →</a>
+  <section class="rf-heroe rf-oscuro" aria-labelledby="hero-t">
+    <div class="rf-wrap rf-heroe__grid">
+      <Titular as="h1" id="hero-t" clase="rf-h1 rf-heroe__tit" partes={[{ t: 'Tu cliente escribe. Tú no puedes.' }, { t: 'Ella sí.', it: true }]} />
+      <div class="rf-heroe__texto">
+        <p class="rf-lead">Recepzia es tu recepcionista con IA en WhatsApp. Contesta, busca un hueco real en tu agenda y deja la cita apuntada. También a las 23:14.</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--oro rf-cta" href={wa('inicio')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
+          <a class="rf-sec-link" href={wa('prueba')} rel="nofollow">Prueba {dias} días gratis</a>
         </div>
-        <p class="dC-nota">Desde {DESDE}&nbsp;€/mes + IVA · Sin permanencia</p>
+        <p class="rf-nota">Desde {DESDE}&nbsp;€ al mes + IVA. Sin permanencia. Te contesta una IA y te lo dice.</p>
       </div>
-      <DemoWhatsApp tema="reel" />
+      <div class="rf-heroe__demo"><Mostrador /></div>
     </div>
   </section>
 
-  <div class="dC-cinta-wrap" data-cinta>
-    <p class="dC-cinta dC-oro">
-      <span class="dC-sr">{cinta.join(' · ')}</span>
-      <span class="dC-cinta__pista" aria-hidden="true">
-        {[0, 1].map(() => <span class="dC-cinta__trozo">{[...cinta, ...cinta].map((c) => <span>{c}<i>●</i></span>)}</span>)}
-      </span>
-    </p>
-    <button type="button" class="dC-cinta__pausa" data-cinta-pausa aria-pressed="false"><span aria-hidden="true">❚❚</span> Pausar cinta</button>
-  </div>
-  <script>
-    const w = document.querySelector<HTMLElement>('[data-cinta]');
-    const b = w?.querySelector<HTMLButtonElement>('[data-cinta-pausa]');
-    b?.addEventListener('click', () => {
-      const p = !w!.classList.contains('pausada');
-      w!.classList.toggle('pausada', p);
-      b.setAttribute('aria-pressed', String(p));
-    });
-  </script>
+  <Cinta frases={cinta} />
 
-  <section class="dC-pantalla dC-crema" aria-labelledby="dolor-t">
-    <div class="rz-wrap">
-      <Cinetica id="dolor-t" clase="dC-h2 dC-h2--xl" partes={[{ t: 'Cada mensaje sin contestar es una cita' }, { t: 'para otro.', it: true }]} />
-      <ol class="dC-cortes" role="list">
-        <li data-rv style="--i:0"><b>23:14.</b> Te escriben con la persiana bajada.</li>
-        <li data-rv style="--i:1"><b>Manos ocupadas.</b> El móvil vibra a mitad de un servicio.</li>
-        <li data-rv style="--i:2"><b>Hueco vacío.</b> Cancelan a última hora y nadie se entera.</li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="dC-pantalla dC-oro dx-oro" aria-labelledby="como-t">
-    <div class="rz-wrap">
-      <p class="dC-eti dC-eti--tinta">Cómo funciona</p>
-      <Cinetica id="como-t" clase="dC-h2" partes={[{ t: 'Tres pasos.' }, { t: 'Cero líos.', it: true }]} />
-      <ol class="dC-pasos" role="list">
-        {PASOS.map((p, i) => <li data-rv style={`--i:${i}`}><span class="dC-pasos__n" aria-hidden="true">0{i + 1}</span><span><h3>{p.t}</h3><p>{p.d}</p></span></li>)}
-      </ol>
-    </div>
-  </section>
-
-  <section class="dC-pantalla dC-navy dx-oscuro" aria-labelledby="hace-t">
-    <div class="rz-wrap">
-      <p class="dC-eti">Lo que hace</p>
-      <Cinetica id="hace-t" clase="dC-h2" partes={[{ t: 'Hace de recepcionista.' }, { t: 'No se inventa nada.', it: true }]} />
-      <ul class="dC-hace" role="list">
-        {HACE.map((h, i) => <li data-rv style={`--i:${i % 3}`}><span class="dC-hace__n" aria-hidden="true">{i + 1}</span><h3>{h.t}</h3><p>{h.d}</p></li>)}
-      </ul>
-      <p class="dC-nota dC-nota--pie">Dice que es una IA en su primer mensaje. Responde con la información que tú le das.</p>
-    </div>
-  </section>
-
-  <section class="dC-pantalla dC-crema" aria-labelledby="comp-t">
-    <div class="rz-wrap">
-      <Cinetica id="comp-t" clase="dC-h2" partes={[{ t: 'Lo que se quedan otros por cada cliente nuevo.' }, { t: 'Y lo que nos quedamos nosotros.', it: true }]} />
-      <ul class="dC-cifras" role="list">
-        {COMPARATIVA.rivales.map((r, i) => (
-          <li data-rv style={`--i:${i}`}>
-            <span class="dC-cifra dC-cifra--tachada">{r.cifra}</span>
-            <span class="dC-cifras__txt"><b>{r.quien}</b>{r.detalle}{r.extra ? `. ${r.extra}.` : '.'}</span>
+  <section class="rf-sec rf-crema rf-papel rf-dolor" aria-labelledby="dolor-t">
+    <div class="rf-wrap">
+      <Titular id="dolor-t" clase="rf-h2 rf-h2--xl" partes={[{ t: 'Cada mensaje sin contestar es una cita' }, { t: 'para otro.', it: true }]} />
+      <ol class="rf-notas" role="list">
+        {notas.map((n, i) => (
+          <li class="rf-nota-papel" data-rv style={`--i:${i}`}>
+            <span class="rf-nota-papel__sello" aria-hidden="true">{n.h}</span>
+            <p><span class="rf-sr">A las {n.h}: </span>{n.t}</p>
           </li>
         ))}
-        <li class="dC-cifras__rz" data-rv style="--i:2">
-          <span class="dC-cifra">{COMPARATIVA.nosotros.cifra}</span>
-          <span class="dC-cifras__txt"><b>{COMPARATIVA.nosotros.quien}</b>{COMPARATIVA.nosotros.detalle}.</span>
-        </li>
-      </ul>
-      <p class="dx-fuente dC-fuente">{COMPARATIVA.fuente} Treatwell exige 12 meses de permanencia, según la misma fuente. Los marketplaces te traen clientes nuevos; Recepzia atiende a los tuyos por WhatsApp.</p>
+      </ol>
+      <p class="rf-remate" data-rv>Mientras tanto, <span class="rf-it">el de enfrente contesta.</span></p>
     </div>
   </section>
 
-  <section class="dC-sec dC-tinta dx-oscuro" aria-labelledby="sect-t">
-    <div class="rz-wrap">
-      <p class="dC-eti">{SECTORES.length} sectores · {SECTORES.length} stories</p>
-      <Cinetica id="sect-t" clase="dC-h2" partes={[{ t: 'Desliza.' }, { t: 'Tu oficio está aquí.', it: true }]} />
-      <p class="dC-lead">Cada story es una conversación de ejemplo de un sector. Pásalas con los botones, con las flechas del teclado o deslizando.</p>
-      <SectoresStories />
-      <p class="dC-mas"><a href="/sectores">Ver todos los sectores →</a></p>
+  <section class="rf-sec rf-oro rf-pasos-sec" aria-labelledby="como-t">
+    <div class="rf-wrap rf-pasos-sec__grid">
+      <div>
+        <Titular id="como-t" clase="rf-h2" partes={[{ t: 'Tres pasos.' }, { t: 'Cero líos.', it: true }]} />
+        <p class="rf-mas"><a href="/como-funciona">Cómo funciona, con detalle</a></p>
+      </div>
+      <ol class="rf-pasos" role="list">
+        {PASOS.map((p, i) => (
+          <li data-rv style={`--i:${i}`}>
+            <span class="rf-pasos__n" aria-hidden="true">{i + 1}</span>
+            <span><h3>{p.t}</h3><p>{p.d}</p></span>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <section class="dC-sec dC-crema" aria-labelledby="precios-t">
-    <div class="rz-wrap">
-      <p class="dC-eti dC-eti--tinta">Precios</p>
-      <Cinetica id="precios-t" clase="dC-h2" partes={[{ t: 'Menos que' }, { t: 'un hueco vacío', it: true }, { t: 'a la semana.' }]} />
+  <section class="rf-sec rf-navy rf-oscuro rf-carta-sec" aria-labelledby="hace-t">
+    <div class="rf-wrap rf-carta-sec__grid">
+      <div class="rf-carta-sec__txt">
+        <Titular id="hace-t" clase="rf-h2" partes={[{ t: 'Hace de recepcionista.' }, { t: 'No se inventa nada.', it: true }]} />
+        <p class="rf-lead">Responde con la información que tú le das. Si no sabe algo, no se lo inventa: te pasa la conversación.</p>
+        <p class="rf-sello rf-sello--ia">Avisa de que es una IA</p>
+      </div>
+      <div class="rf-carta" data-rv>
+        <p class="rf-carta__rotulo" aria-hidden="true"><Campana tam={26} tinta="#0F2233" arco="#16324F" /> Carta de la casa</p>
+        <ul class="rf-carta__lista" role="list">
+          {HACE.map((h) => <li><span class="rf-carta__t">{h.t}</span><span class="rf-carta__d">{h.d}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-crema rf-papel rf-cero" aria-labelledby="comp-t">
+    <div class="rf-wrap rf-cero__grid">
+      <div class="rf-cero__txt">
+        <p class="rf-cero__cifra" aria-hidden="true">0&nbsp;%</p>
+        <h2 id="comp-t" class="rf-h2" data-rv>Ni comisión por cliente nuevo. <span class="rf-it">Ni permanencia.</span></h2>
+        <p class="rf-cero__p">Los marketplaces te traen clientes nuevos y se quedan una parte. Recepzia atiende a los tuyos por WhatsApp y no se lleva nada por el camino.</p>
+      </div>
+      <div class="rf-ticket-grande" data-rv>
+        <p class="rf-ticket-grande__cab"><span>La cuenta, por favor</span><span>Por cliente nuevo</span></p>
+        <table>
+          <caption class="rf-sr">Comisión por cliente nuevo</caption>
+          <thead class="rf-sr"><tr><th scope="col">Quién</th><th scope="col">Comisión</th></tr></thead>
+          <tbody>
+            {COMPARATIVA.rivales.map((r) => (
+              <tr><th scope="row"><b>{r.quien}</b><small>{r.detalle}{r.extra ? ` (${r.extra})` : ''}</small></th><td>{r.cifra}</td></tr>
+            ))}
+            <tr class="rf-ticket-grande__total"><th scope="row"><b>{COMPARATIVA.nosotros.quien}</b><small>{COMPARATIVA.nosotros.detalle}</small></th><td>{COMPARATIVA.nosotros.cifra}</td></tr>
+          </tbody>
+        </table>
+        <p class="rf-ticket-grande__gracias" aria-hidden="true">Gracias por su visita</p>
+        <p class="rf-fuente">{COMPARATIVA.fuente} Treatwell exige 12 meses de permanencia, según la misma fuente.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-tinta rf-oscuro rf-sect" aria-labelledby="sect-t">
+    <div class="rf-wrap">
+      <div class="rf-sect__cab">
+        <Titular id="sect-t" clase="rf-h2" partes={[{ t: `${SECTORES.length} oficios.` }, { t: 'Una recepcionista para cada uno.', it: true }]} />
+        <p class="rf-lead">Cada una tiene nombre y habla como tu oficio: Ruby en la barbería, Dana en la clínica dental, Luna en la veterinaria. Desliza y escríbele a la tuya.</p>
+      </div>
+      <Stories />
+      <p class="rf-mas"><a href="/sectores">Ver los {SECTORES.length} sectores</a></p>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-crema2 rf-papel rf-precios-sec" aria-labelledby="precios-t">
+    <div class="rf-wrap">
+      <Titular id="precios-t" clase="rf-h2" partes={[{ t: 'Menos que' }, { t: 'un hueco vacío', it: true }, { t: 'a la semana.' }]} />
       <PreciosResumen />
     </div>
   </section>
 
-  <section class="dC-sec dC-crema2" aria-labelledby="faq-t">
-    <div class="rz-wrap">
-      <h2 id="faq-t" class="dC-h2 dC-h2--s">Preguntas rápidas</h2>
+  <section class="rf-sec rf-sec--corta rf-crema rf-faq-sec" aria-labelledby="faq-t">
+    <div class="rf-wrap rf-faq-sec__grid">
+      <div>
+        <h2 id="faq-t" class="rf-h2 rf-h2--s">Lo que nos preguntan en el mostrador</h2>
+        <p class="rf-mas rf-mas--tinta"><a href="/faq">Todas las preguntas</a></p>
+      </div>
       <Faq items={FAQ_PORTADA} />
-      <p class="dC-mas dC-mas--tinta"><a href="/faq">Todas las preguntas</a></p>
     </div>
   </section>
 
-  <section class="dC-pantalla dC-oro dx-oro" aria-labelledby="cierre-t">
-    <div class="rz-wrap dC-cierre">
-      <div>
-        <Campana tam={96} tinta="#0F2233" arco="#16324F" halo={false} />
-        <Cinetica id="cierre-t" clase="dC-h2 dC-h2--xl" partes={[{ t: 'Escríbele.' }, { t: 'Te contesta.', it: true }]} />
-        <p class="dC-lead">Pide hora a la demo como si fueras tu cliente. Te contesta una IA y lo dice desde el primer mensaje.</p>
-        <div class="dC-ctas">
-          <a class="rz-btn rz-btn--wa dC-cta" href={waDemo()} rel="noopener" data-evento="demo-wa">Escríbele ahora por WhatsApp</a>
-          <a class="dC-secundario" href={waVentas(MSG_PRUEBA)} rel="noopener">Prueba {dias} días gratis →</a>
+  <section class="rf-sec rf-oro rf-cierre" aria-labelledby="cierre-t">
+    <div class="rf-wrap rf-cierre__grid">
+      <div class="rf-cierre__txt">
+        <Titular id="cierre-t" clase="rf-h2 rf-h2--xl" partes={[{ t: 'Baja la persiana.' }, { t: 'Ella se queda.', it: true }]} />
+        <p class="rf-lead">Escríbele a la demo como si fueras tu cliente: pide hora o pregunta un precio.</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--navy rf-cta" href={wa('inicio')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
+          <a class="rf-sec-link" href={wa('prueba')} rel="nofollow">Prueba {dias} días gratis</a>
         </div>
-        <p class="dC-nota">Demo: {DEMO.txt} · Escribe PERSONA y te atiende alguien del equipo.</p>
+        <p class="rf-nota">Demo: {DEMO.txt}. Escribe PERSONA y te atiende alguien del equipo.</p>
       </div>
-      <Hueco archivo="img/marca/campana-ceramica.webp" texto="Campana de recepción en cerámica (plano corto, formato vertical)" clase="dC-cierre__hueco" />
+      <div class="rf-cierre__img">
+        <Picture src={abierto} formats={['avif', 'webp']} widths={[240, 380]} sizes="(min-width: 900px) 340px, 60vw" alt="Cartel de cerámica de «Abierto» sobre el mostrador" loading="lazy" />
+        <p class="rf-sello rf-sello--247" aria-hidden="true"><b>24/7</b> por WhatsApp</p>
+      </div>
     </div>
   </section>
 

@@ -1,0 +1,106 @@
+---
+// Sectores como stories 9:16 (base C). Cada story: la asistente del sector con su nombre,
+// su chat de ejemplo, tres servicios y el botón con el mensaje de la demo de ese sector (/wa/<slug>).
+// Se pasan con los botones, con las flechas del teclado (con el foco en el carril) o deslizando.
+import { Picture } from 'astro:assets';
+// Sustitutos (cerámica del panel). Imágenes finales de la biblia: 02-sectores/sector-<slug>-4x3.png,
+// recortadas a 1:1 por el centro. Los sectores sin objeto propio llevan la campana y su color.
+import ruby from '../../assets/ceramica/ruby.png'; // final: 02-sectores/sector-barberia-4x3.png
+import tijeras from '../../assets/ceramica/scissors.png'; // final: 02-sectores/sector-peluqueria-4x3.png
+import { SECTORES } from '../../data/sectores';
+import { servicios } from '../../data/dir';
+import { ASISTENTES, conNombre, wa } from '../../data/asistentes';
+import Campana from './Campana.astro';
+import Icono from './Icono.astro';
+interface Props { id?: string; nivel?: 'h2' | 'h3' }
+const { id = 'rf-carril', nivel: H = 'h3' } = Astro.props;
+const IMG: Record<string, { src: ImageMetadata; alt: string }> = {
+  barberia: { src: ruby, alt: 'Ruby, figura de cerámica con chaleco de barbera, tijeras y peine' },
+  peluqueria: { src: tijeras, alt: 'Tijeras doradas' },
+};
+const tonos = ['navy', 'crema', 'oro'];
+const n = SECTORES.length;
+---
+<div class="rf-stories" data-stories>
+  <div class="rf-stories__barra">
+    <p class="rf-stories__cuenta" aria-live="polite"><span class="rf-sr">Sector </span><span data-actual>1</span> de {n}</p>
+    <div class="rf-stories__btns">
+      <button type="button" class="rf-flecha" data-prev aria-controls={id} aria-label="Sector anterior"><Icono n="izq" /></button>
+      <button type="button" class="rf-flecha" data-next aria-controls={id} aria-label="Sector siguiente"><Icono n="der" /></button>
+    </div>
+  </div>
+  <ol class="rf-carril" id={id} tabindex="0" role="list" aria-label={`${n} sectores. Con el foco aquí, usa las flechas izquierda y derecha para pasar.`}>
+    {SECTORES.map((s, i) => {
+      const a = ASISTENTES[s.slug];
+      const img = IMG[s.slug];
+      return (
+        <li class={`rf-story rf-story--${tonos[i % 3]}`} style={`--sc:${a.color}`} data-story>
+          <span class="rf-story__progreso" aria-hidden="true"><i></i></span>
+          <div class="rf-story__cab">
+            <span class={`rf-story__medalla ${img ? 'rf-story__medalla--foto' : ''}`}>
+              {img
+                ? <Picture src={img.src} formats={['avif', 'webp']} widths={[96, 192]} sizes="64px" alt={img.alt} loading="lazy" />
+                : <Campana tam={44} tinta="#FCF8F0" arco="#E3B23E" />}
+            </span>
+            <H class="rf-story__nombre"><span class="rf-it">{a.nombre}</span><span class="rf-story__sector">{s.nombre}</span></H>
+          </div>
+          <ol class="rf-story__chat" role="list">
+            {s.chat.map((m, j) => (
+              <li class={`rf-sb rf-sb--${m.de}`} style={`--j:${j}`}>
+                <span class="rf-sr">{m.de === 'cliente' ? 'Cliente: ' : `${a.nombre}: `}</span>{m.de === 'recepcion' ? conNombre(s, m.txt) : m.txt}
+              </li>
+            ))}
+          </ol>
+          <p class="rf-story__servs">{servicios(s).map((x) => <span>{x}</span>)}</p>
+          <a class="rf-story__wa" href={wa(s.slug)} rel="nofollow" data-evento="demo-wa">Escríbele a {a.nombre}</a>
+          <a class="rf-story__ir" href={`/${s.slug}`}>Ver {s.menu.toLowerCase()}</a>
+        </li>
+      );
+    })}
+  </ol>
+</div>
+
+<script>
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-stories]').forEach((caja) => {
+    const carril = caja.querySelector<HTMLElement>('.rf-carril')!;
+    const stories = [...carril.querySelectorAll<HTMLElement>('[data-story]')];
+    const actual = caja.querySelector('[data-actual]');
+    const prev = caja.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = caja.querySelector<HTMLButtonElement>('[data-next]');
+    const paso = () => (stories[1] ? stories[1].offsetLeft - stories[0].offsetLeft : stories[0].offsetWidth);
+    const alFinal = () => carril.scrollLeft >= carril.scrollWidth - carril.clientWidth - 2;
+    const indice = () => (alFinal() ? stories.length - 1 : Math.max(0, Math.min(stories.length - 1, Math.round(carril.scrollLeft / paso()))));
+    const pintar = () => {
+      const i = indice();
+      if (actual && actual.textContent !== String(i + 1)) actual.textContent = String(i + 1);
+      if (prev) prev.disabled = carril.scrollLeft <= 2;
+      if (next) next.disabled = alFinal();
+    };
+    const ir = (i: number) => {
+      const k = Math.max(0, Math.min(stories.length - 1, i));
+      carril.scrollTo({ left: k * paso(), behavior: rm.matches ? 'auto' : 'smooth' });
+    };
+    prev?.addEventListener('click', () => ir(indice() - 1));
+    next?.addEventListener('click', () => ir(indice() + 1));
+    carril.addEventListener('keydown', (e) => {
+      if (e.target !== carril) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); ir(indice() + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(indice() - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); ir(0); }
+      else if (e.key === 'End') { e.preventDefault(); ir(stories.length - 1); }
+    });
+    let raf = 0;
+    carril.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(pintar); }, { passive: true });
+    addEventListener('resize', pintar, { passive: true });
+    pintar();
+    // El chat de cada story se escribe al entrar en pantalla (una vez).
+    if ('IntersectionObserver' in window && !rm.matches) {
+      caja.classList.add('anima');
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); }
+      }), { threshold: 0.55 });
+      stories.forEach((s) => io.observe(s));
+    }
+  });
+</script>

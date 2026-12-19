@@ -1,0 +1,39 @@
+---
+// Contador de WhatsApp sin cookies: /wa/<clave> -> wa.me con el mensaje de esa clave.
+// Vista previa: página estática con meta refresh y enlace visible (noindex, fuera del sitemap).
+// Producción: la misma redirección la hará Caddy con un 302 y quedará en su registro
+// (regla comentada en edge/Caddyfile; se aplica al publicar, con el OK de Alberto).
+// Si Caddy no tiene la regla, try_files sirve esta página y la redirección sigue funcionando.
+// ?utm_source=… se acepta: la página es estática y no lo lee.
+import { DESTINOS_WA } from '../../data/asistentes';
+import '../../styles/base.css';
+
+export function getStaticPaths() {
+  return DESTINOS_WA.map((d) => ({ params: { clave: d.clave }, props: { d } }));
+}
+const { d } = Astro.props;
+const quien = d.quien === 'demo' ? 'la demo de Recepzia' : 'el equipo de Recepzia';
+---
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Abriendo WhatsApp · Recepzia</title>
+    <meta name="description" content={`Te llevamos a WhatsApp para escribir a ${quien}.`}>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="refresh" content={`0; url=${d.url}`}>
+    <meta name="theme-color" content="#16324F">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  </head>
+  <body class="rf-wa">
+    <main class="rf-wa__caja">
+      <h1>Abriendo WhatsApp…</h1>
+      <p>Vas a escribir a {quien} con este mensaje:</p>
+      <p class="rf-wa__msg">{d.texto}</p>
+      <p><a class="rf-btn rf-btn--oro" href={d.url} rel="noopener nofollow">Abrir WhatsApp</a></p>
+      <p class="rf-wa__nota">Si no se abre solo, pulsa el botón. <a href="/">Volver a recepzia.com</a></p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,125 @@
+---
+// Demo del héroe: un mostrador de barrio. A la izquierda, el atril con el chat de WhatsApp
+// que se escribe solo; en el centro, la ticketera imprime la cita que cae en la agenda;
+// a la derecha, la campana de cerámica suena cuando sale el ticket. Muda por defecto.
+// Sin JS o con prefers-reduced-motion: se ve el estado final (chat completo, ticket fuera).
+import { Picture } from 'astro:assets';
+// Sustituto (cerámica del panel): docs/marca/panel/ceramica/bell-towel.png.
+// Imagen final de la biblia: 03-portada/portada-16x9.png (escritorio) y 03-portada/portada-4x5.png (móvil).
+import campana from '../../assets/ceramica/bell-towel.png';
+import Campana from './Campana.astro';
+import Icono from './Icono.astro';
+import { CHAT_HEROE, CITA_HEROE } from '../../data/dir';
+---
+<figure class="rf-most" data-most>
+  <div class="rf-most__escena">
+    <div class="rf-most__pared" aria-hidden="true"></div>
+    <div class="rf-atril" role="img" aria-label={`Chat de WhatsApp de ejemplo en una barbería. ${CHAT_HEROE.map((m) => (m.de === 'cliente' ? 'Cliente: ' : 'Recepcionista: ') + m.txt).join(' ')}`}>
+      <div class="rf-atril__pantalla" aria-hidden="true">
+        <p class="rf-atril__cab">
+          <span class="rf-atril__avatar"><Campana tam={22} /></span>
+          <span><b>Barbería de ejemplo</b><span>Recepcionista con IA · en línea</span></span>
+        </p>
+        <ol class="rf-atril__chat">
+          {CHAT_HEROE.map((m) => <li class={`rf-b rf-b--${m.de}`}>{m.txt}<span class="rf-b__h">{m.h}</span></li>)}
+          <li class="rf-escribe"><i></i><i></i><i></i></li>
+        </ol>
+      </div>
+    </div>
+    <div class="rf-ticketera" aria-hidden="true">
+      <div class="rf-ticketera__salida">
+        <div class="rf-ticket" data-ticket>
+          <p class="rf-ticket__eti">Nueva cita en tu agenda</p>
+          <p class="rf-ticket__hora">{CITA_HEROE.cuando}</p>
+          <p>{CITA_HEROE.servicio}</p>
+          <p>{CITA_HEROE.con}</p>
+          <p class="rf-ticket__rec">{CITA_HEROE.recordatorio}</p>
+          <p class="rf-ticket__pie">Reservada a las {CITA_HEROE.reservada}</p>
+        </div>
+      </div>
+      <div class="rf-ticketera__caja"><span class="rf-ticketera__luz"></span></div>
+    </div>
+    <div class="rf-most__campana" data-campana>
+      <Picture src={campana} formats={['avif', 'webp']} widths={[200, 380]} sizes="(min-width: 1000px) 190px, 30vw" alt="Campana de recepción dorada sobre el mostrador" loading="eager" fetchpriority="low" />
+    </div>
+    <p class="rf-sello rf-sello--heroe" aria-hidden="true"><b>0&nbsp;%</b> comisión</p>
+    <div class="rf-most__mostrador" aria-hidden="true"></div>
+  </div>
+  <figcaption class="rf-most__pie">
+    <span>Conversación de ejemplo</span>
+    <span class="rf-most__btns">
+      <button type="button" class="rf-mini" data-sonido aria-pressed="false"><Icono n="volumen" tam={18} /> Oír la campana</button>
+      <button type="button" class="rf-mini" data-repetir><Icono n="repetir" tam={18} /> Repetir</button>
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  let audio: HTMLAudioElement | null = null;
+  let sonido = false;
+  const ding = () => {
+    if (!sonido) return;
+    try {
+      audio ??= new Audio('/assets/sonidos/timbre-2.mp3');
+      audio.currentTime = 0;
+      audio.volume = 0.6;
+      audio.play().catch(() => {});
+    } catch { /* sin audio */ }
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-most]').forEach((most) => {
+    const burbujas = [...most.querySelectorAll<HTMLElement>('.rf-b')];
+    const escribe = most.querySelector<HTMLElement>('.rf-escribe')!;
+    const chat = most.querySelector<HTMLElement>('.rf-atril__chat')!;
+    const campana = most.querySelector<HTMLElement>('[data-campana]')!;
+    let timers: number[] = [];
+    const sonar = () => {
+      // Reinicia la animación del balanceo aunque se pulse dos veces seguidas.
+      campana.classList.remove('suena');
+      void campana.offsetWidth;
+      campana.classList.add('suena');
+      ding();
+    };
+    const final = () => {
+      burbujas.forEach((b) => b.classList.add('on'));
+      escribe.classList.remove('on');
+      most.classList.add('impreso');
+    };
+    const play = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      most.classList.add('anima');
+      if (rm.matches) { final(); return; }
+      burbujas.forEach((b) => b.classList.remove('on'));
+      most.classList.remove('impreso');
+      escribe.classList.remove('on');
+      let t = 450;
+      burbujas.forEach((b) => {
+        const rec = b.classList.contains('rf-b--recepcion');
+        if (rec) {
+          timers.push(window.setTimeout(() => { chat.insertBefore(escribe, b); escribe.classList.add('on'); }, t));
+          t += 1300;
+        } else t += 650;
+        timers.push(window.setTimeout(() => { escribe.classList.remove('on'); b.classList.add('on'); }, t));
+        t += rec ? 800 : 450;
+      });
+      // La ticketera imprime la cita (1,1 s) y la campana suena cuando el ticket termina de salir.
+      timers.push(window.setTimeout(() => most.classList.add('impreso'), t));
+      timers.push(window.setTimeout(sonar, t + 1000));
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); }
+      }, { threshold: 0.25 });
+      io.observe(most);
+    } else final();
+    most.querySelector('[data-repetir]')?.addEventListener('click', play);
+    most.querySelector('[data-sonido]')?.addEventListener('click', (e) => {
+      sonido = !sonido;
+      const b = e.currentTarget as HTMLElement;
+      b.setAttribute('aria-pressed', String(sonido));
+      if (sonido) sonar(); else audio?.pause();
+    });
+  });
+</script>

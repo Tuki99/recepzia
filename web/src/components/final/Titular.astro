@@ -1,0 +1,14 @@
+---
+// Titular con palabras que entran al hacer scroll (base C). Los trozos con `it` van en Fraunces cursiva.
+// El texto siempre está en el HTML: sin JS o con prefers-reduced-motion se ve quieto.
+import { palabras } from '../../data/dir';
+interface Props { as?: 'h1' | 'h2' | 'p'; id?: string; clase?: string; partes: { t: string; it?: boolean }[] }
+const { as: Tag = 'h2', id, clase = '', partes } = Astro.props;
+let n = 0;
+const trozos = partes.map((p) => ({ it: !!p.it, ws: palabras(p.t).map((w) => ({ w, i: n++ })) }));
+---
+<Tag id={id} class={`rf-tit ${clase}`} data-rv>
+  {trozos.map((tr) => tr.ws.map((x) => (
+    <><span class={`rf-w ${tr.it ? 'rf-it' : ''}`} style={`--w:${x.i}`}>{x.w}</span>{' '}</>
+  )))}
+</Tag>

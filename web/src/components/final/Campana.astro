@@ -1,0 +1,11 @@
+---
+// La campana del logotipo (mismas formas que brand/logos/logo-bell.svg). Siempre decorativa.
+interface Props { tam?: number; tinta?: string; arco?: string; clase?: string }
+const { tam = 40, tinta = '#F5EDDD', arco = '#E3B23E', clase = '' } = Astro.props;
+---
+<svg class={`rf-campana ${clase}`} viewBox="0 0 240 210" width={tam} height={Math.round((tam * 210) / 240)} aria-hidden="true" focusable="false">
+  <rect x="100" y="26" width="40" height="18" rx="9" fill={tinta} />
+  <rect x="115" y="42" width="10" height="16" rx="5" fill={tinta} />
+  <path d="M58 122 A62 62 0 0 1 182 122" fill="none" stroke={arco} stroke-width="14" stroke-linecap="round" />
+  <rect x="52" y="138" width="136" height="34" rx="17" fill="none" stroke={tinta} stroke-width="12" />
+</svg>

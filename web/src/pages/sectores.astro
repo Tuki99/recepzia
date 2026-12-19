@@ -1,34 +1,71 @@
 ---
-// /sectores · Dirección C «Reel»: las stories de sectores.
+// /sectores · web final «C con alma de B»: las 13 asistentes en stories, con el mismo peso,
+// y un directorio de vecinos por grupo. Los botones de WhatsApp van por /wa/<clave>.
 import Base from '../layouts/Base.astro';
 import Movimiento from '../components/dir/Movimiento.astro';
-import SectoresStories from '../components/dir/SectoresStories.astro';
-import Cinetica from '../components/dir/Cinetica.astro';
-import Campana from '../components/dir/Campana.astro';
+import Titular from '../components/final/Titular.astro';
+import Stories from '../components/final/Stories.astro';
+import Campana from '../components/final/Campana.astro';
 import { migasJsonLd, paginaJsonLd } from '../lib/jsonld';
-import { SECTORES } from '../data/sectores';
-import { CONDICIONES, waDemo, waVentas } from '../data/sitio';
-import { MSG_PRUEBA } from '../data/dirFaq';
-import '../styles/dir-comun.css';
-import '../styles/dir-c.css';
+import { SECTORES, GRUPOS } from '../data/sectores';
+import { CONDICIONES } from '../data/sitio';
+import { ASISTENTES, wa } from '../data/asistentes';
+import '../styles/final.css';
 const title = 'Sectores: recepcionista con IA para negocios con cita · Recepzia';
 const description = 'Barberías, peluquerías, estética, uñas, tatuaje, talleres, veterinarias, fisioterapia, podología, dental y consultas: Recepzia se adapta a tu oficio.';
 const migas = [{ nombre: 'Inicio', path: '/' }, { nombre: 'Sectores', path: '/sectores' }];
 ---
 <Base title={title} description={description} path="/sectores" jsonld={[paginaJsonLd({ tipo: 'CollectionPage', path: '/sectores', nombre: title, descripcion: description }), migasJsonLd(migas)]}>
 <Movimiento />
-<div class="rz dx dC">
-  <section class="dC-sec dC-tinta dC-sectores-top dx-oscuro" aria-labelledby="sect-h1">
-    <div class="rz-wrap">
-      <nav class="rz-migas dC-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Sectores</span></li></ol></nav>
-      <p class="dC-eti">{SECTORES.length} sectores · {SECTORES.length} stories</p>
-      <Cinetica as="h1" id="sect-h1" clase="dC-h1" partes={[{ t: 'Una recepcionista que habla' }, { t: 'el idioma de tu oficio.', it: true }]} />
-      <p class="dC-lead">Cada story es una conversación de ejemplo de un sector, con sus servicios. ¿El tuyo no está? Pregúntanos: casi cualquier negocio con cita encaja.</p>
-      <div class="dC-ctas">
-        <a class="rz-btn rz-btn--oro dC-cta" href={waDemo()} rel="noopener" data-evento="demo-wa"><Campana tam={24} tinta="#0F2233" arco="#16324F" halo={false} /> Pruébala por WhatsApp</a>
-        <a class="dC-secundario" href={waVentas(MSG_PRUEBA)} rel="noopener">{CONDICIONES.pruebaDias} días gratis →</a>
+<div class="rf">
+  <section class="rf-sec rf-tinta rf-oscuro rf-sect rf-sect--top" aria-labelledby="sect-h1">
+    <div class="rf-wrap">
+      <nav class="rf-migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li><span aria-current="page">Sectores</span></li></ol></nav>
+      <div class="rf-sect__cab rf-sect__cab--top">
+        <Titular as="h1" id="sect-h1" clase="rf-h1 rf-h1--sect" partes={[{ t: 'Una recepcionista que habla' }, { t: 'el idioma de tu oficio.', it: true }]} />
+        <div>
+          <p class="rf-lead">Cada oficio tiene la suya, con nombre propio. Escríbele como si fueras tu cliente: pídele hora, pregúntale un precio o cambia la cita.</p>
+          <div class="rf-ctas">
+            <a class="rf-btn rf-btn--oro rf-cta" href={wa('sectores')} rel="nofollow" data-evento="demo-wa">Escríbele por WhatsApp</a>
+            <a class="rf-sec-link" href={wa('prueba')} rel="nofollow">Prueba {CONDICIONES.pruebaDias} días gratis</a>
+          </div>
+        </div>
       </div>
-      <SectoresStories />
+      <Stories nivel="h2" />
+    </div>
+  </section>
+
+  <section class="rf-sec rf-crema rf-papel rf-portal" aria-labelledby="portal-t">
+    <div class="rf-wrap rf-portal__grid">
+      <div>
+        <h2 id="portal-t" class="rf-h2" data-rv>Pregunta por ella <span class="rf-it">en el portal.</span></h2>
+        <p class="rf-lead rf-lead--tinta">Las {SECTORES.length}, por planta. Entra en la de tu oficio para ver qué hace, cuánto cuesta y sus preguntas frecuentes.</p>
+      </div>
+      <div class="rf-buzones" data-rv>
+        <p class="rf-buzones__rotulo" aria-hidden="true"><Campana tam={24} tinta="#F5EDDD" arco="#E3B23E" /> Recepcionistas del barrio</p>
+        {GRUPOS.map((g) => (
+          <div class="rf-buzones__planta">
+            <h3>{g.nombre}</h3>
+            <ul role="list">
+              {SECTORES.filter((s) => s.grupo === g.id).map((s) => (
+                <li><a href={`/${s.slug}`}><span class="rf-buzones__sector">{s.nombre}</span><span class="rf-buzones__nombre rf-it">{ASISTENTES[s.slug].nombre}</span></a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="rf-sec rf-sec--corta rf-oro rf-falta" aria-labelledby="falta-t">
+    <div class="rf-wrap rf-falta__grid">
+      <h2 id="falta-t" class="rf-h2" data-rv>¿Tu oficio no está? <span class="rf-it">Pregúntanos.</span></h2>
+      <div>
+        <p class="rf-lead">Casi cualquier negocio que trabaja con cita encaja. Cuéntanos el tuyo y te decimos si te sirve.</p>
+        <div class="rf-ctas">
+          <a class="rf-btn rf-btn--navy rf-cta" href={wa('ventas')} rel="nofollow">Escríbenos por WhatsApp</a>
+        </div>
+      </div>
     </div>
   </section>
 </div>

@@ -1,0 +1,69 @@
+// Web final (dic-2026): la asistente de cada sector y los enlaces de WhatsApp con contador.
+// Nombres definitivos de la app (brief de la web final, 19-dic-2026). No se cambian aquí sin avisar.
+//
+// Contador sin cookies: todos los botones de WhatsApp apuntan a /wa/<clave>.
+// - En la vista previa, /wa/<clave> es una página estática que redirige (src/pages/wa/[clave].astro).
+// - En producción, Caddy hará la redirección y la contará en su registro (edge/Caddyfile, regla comentada).
+import { SECTORES, type Sector } from './sectores';
+import { CONDICIONES, DEMO, plan, waDemo, waVentas } from './sitio';
+
+export interface Asistente {
+  nombre: string;   // nombre de la asistente en ese sector
+  etiqueta: string; // «mi <etiqueta>» en el mensaje de la demo
+  color: string;    // color propio del sector (solo decorativo: medallón de la story)
+}
+
+// Mensaje de la demo por sector: contrato con la sesión demo-por-sector.
+// Formato: «Hola, quiero probar la demo para mi <etiqueta> [<clave>]».
+// La clave entre corchetes es `vertical` de sectores.ts (la de la app): el ejemplo del brief
+// es «… para mi clínica dental [dental]», y en la web ese sector es /clinica-dental.
+export const ASISTENTES: Record<string, Asistente> = {
+  barberia: { nombre: 'Ruby', etiqueta: 'barbería', color: '#8C2F39' },
+  peluqueria: { nombre: 'Gala', etiqueta: 'peluquería', color: '#B8742A' },
+  estetica: { nombre: 'Vera', etiqueta: 'centro de estética', color: '#C2654D' },
+  unas: { nombre: 'Mila', etiqueta: 'salón de uñas', color: '#7A5A9E' },
+  'cejas-y-pestanas': { nombre: 'Lara', etiqueta: 'estudio de cejas y pestañas', color: '#A86F7D' },
+  tatuaje: { nombre: 'Kira', etiqueta: 'estudio de tatuaje', color: '#2A2A33' },
+  taller: { nombre: 'Toni', etiqueta: 'taller', color: '#9A5424' },
+  veterinaria: { nombre: 'Luna', etiqueta: 'clínica veterinaria', color: '#5E8A6B' },
+  'peluqueria-canina': { nombre: 'Bimba', etiqueta: 'peluquería canina', color: '#2F8A86' },
+  fisioterapia: { nombre: 'Nora', etiqueta: 'clínica de fisioterapia', color: '#2F7A5D' },
+  podologia: { nombre: 'Pilar', etiqueta: 'consulta de podología', color: '#A9572F' },
+  'clinica-dental': { nombre: 'Dana', etiqueta: 'clínica dental', color: '#4F7FA6' },
+  clinica: { nombre: 'Iris', etiqueta: 'consulta', color: '#3F6E99' },
+};
+export const asistente = (s: Sector) => ASISTENTES[s.slug];
+
+export const mensajeSector = (s: Sector) =>
+  `Hola, quiero probar la demo para mi ${ASISTENTES[s.slug].etiqueta} [${s.vertical}]`;
+
+// Saludo de la story con el nombre de la asistente («Hola, soy Ruby, la recepcionista con IA…»).
+export const conNombre = (s: Sector, txt: string) =>
+  txt.replace(/soy la recepcionista con IA/i, `soy ${ASISTENTES[s.slug].nombre}, la recepcionista con IA`);
+
+const pf = plan(CONDICIONES.fundadores.plan);
+export const MSG_PRUEBA = `Hola, quiero probar Recepzia ${CONDICIONES.pruebaDias} días gratis en mi negocio.`;
+export const MSG_FUNDADOR = `Hola, quiero una plaza de fundador de Recepzia (plan ${pf.nombre} a ${CONDICIONES.fundadores.precio} €).`;
+
+// Claves generales: abren la demo con el mensaje genérico de sitio.ts (el bot preguntará el sector).
+const GENERALES = ['inicio', 'sectores', 'precios', 'como-funciona', 'web'] as const;
+
+export interface DestinoWa { clave: string; url: string; texto: string; quien: 'demo' | 'ventas' }
+export const DESTINOS_WA: DestinoWa[] = [
+  ...GENERALES.map((clave) => ({ clave, url: waDemo(), texto: DEMO.mensaje, quien: 'demo' as const })),
+  ...SECTORES.map((s) => ({ clave: s.slug, url: waDemo(mensajeSector(s)), texto: mensajeSector(s), quien: 'demo' as const })),
+  { clave: 'prueba', url: waVentas(MSG_PRUEBA), texto: MSG_PRUEBA, quien: 'ventas' },
+  { clave: 'fundador', url: waVentas(MSG_FUNDADOR), texto: MSG_FUNDADOR, quien: 'ventas' },
+  { clave: 'ventas', url: waVentas(), texto: 'Hola, me interesa Recepzia para mi negocio.', quien: 'ventas' },
+];
+
+/** Ruta del contador: /wa/<clave>. */
+export const wa = (clave: string) => `/wa/${clave}`;
+
+/** Clave de WhatsApp de una página: la del sector si es una página de sector; si no, la de la página. */
+export const claveWa = (path: string) => {
+  const p = path.replace(/^\//, '');
+  if (!p) return 'inicio';
+  if (SECTORES.some((s) => s.slug === p)) return p;
+  return (GENERALES as readonly string[]).includes(p) ? p : 'web';
+};

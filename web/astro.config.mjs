@@ -31,7 +31,8 @@ export default defineConfig({
   vite: { server: { fs: { allow: ['..'] } } },
   integrations: [
     sitemap({
-      filter: (page) => !/\/404$/.test(page),
+      // Fuera del sitemap: la 404 y las redirecciones del contador de WhatsApp (/wa/<clave>).
+      filter: (page) => !/\/404$/.test(page) && !/\/wa\//.test(page),
       serialize(item) {
         // La portada con barra final, como su canonical
         if (item.url === SITE || item.url === `${SITE}/`) item.url = `${SITE}/`;

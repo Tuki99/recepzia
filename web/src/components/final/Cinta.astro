@@ -1,0 +1,28 @@
+---
+// Cinta en movimiento (base C) con botón de pausa. Se para sola con prefers-reduced-motion.
+import Icono from './Icono.astro';
+interface Props { frases: string[] }
+const { frases } = Astro.props;
+---
+<div class="rf-cinta" data-cinta>
+  <p class="rf-cinta__txt">
+    <span class="rf-sr">{frases.join('. ')}.</span>
+    <span class="rf-cinta__pista" aria-hidden="true">
+      {[0, 1].map(() => <span class="rf-cinta__trozo">{[...frases, ...frases].map((c) => <span>{c}<i></i></span>)}</span>)}
+    </span>
+  </p>
+  <button type="button" class="rf-cinta__pausa" data-cinta-pausa aria-pressed="false">
+    <span class="rf-cinta__ico-pausa"><Icono n="pausa" tam={16} /></span><span class="rf-cinta__ico-play"><Icono n="play" tam={16} /></span>
+    <span>Pausar cinta</span>
+  </button>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cinta]').forEach((w) => {
+    const b = w.querySelector<HTMLButtonElement>('[data-cinta-pausa]');
+    b?.addEventListener('click', () => {
+      const p = !w.classList.contains('pausada');
+      w.classList.toggle('pausada', p);
+      b.setAttribute('aria-pressed', String(p));
+    });
+  });
+</script>

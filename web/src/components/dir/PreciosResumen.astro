@@ -1,6 +1,7 @@
 ---
 // Precios resumidos, siempre desde sitio.ts.
-import { PLANES, CONDICIONES, eur, plan, waVentas } from '../../data/sitio';
+import { PLANES, CONDICIONES, eur, plan } from '../../data/sitio';
+import { wa } from '../../data/asistentes';
 const f = CONDICIONES.fundadores;
 const pf = plan(f.plan);
 ---
@@ -18,7 +19,7 @@ const pf = plan(f.plan);
   </ul>
   <div class="dx-precios__extra" data-rv>
     <p><b>{CONDICIONES.pruebaDias} días gratis</b>, sin tarjeta. Sin permanencia. Si no te convence, no pagas nada.</p>
-    <p><b>{f.plazas} plazas de fundador:</b> plan {pf.nombre} a {f.precio}&nbsp;€ al mes (en vez de {pf.precio}&nbsp;€), para siempre. <a href={waVentas(`Hola, quiero una plaza de fundador de Recepzia (plan ${pf.nombre} a ${f.precio} €).`)} rel="noopener">Pedir mi plaza</a></p>
+    <p><b>{f.plazas} plazas de fundador:</b> plan {pf.nombre} a {f.precio}&nbsp;€ al mes (en vez de {pf.precio}&nbsp;€), para siempre. <a href={wa('fundador')} rel="nofollow">Pedir mi plaza</a></p>
     <p class="dx-precios__letra">Precios sin IVA ({CONDICIONES.iva} %). Conversación extra: {eur(CONDICIONES.exceso)}. <a href="/precios">Ver precios completos</a> · <a href="/condiciones">Condiciones</a></p>
   </div>
 </div>

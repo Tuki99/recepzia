@@ -6,7 +6,9 @@ import StickyCta from '../components/StickyCta.astro';
 import '../styles/legacy/barberia.css';
 import '../styles/marca.css';
 import '../styles/rz.css';
+import '../styles/base.css';
 import { buildGraph } from '../lib/seo';
+import { claveWa } from '../data/asistentes';
 
 interface Props {
   title: string;
@@ -32,6 +34,7 @@ const {
 } = Astro.props;
 const noindex = !!robots && robots.includes('noindex');
 const graph = buildGraph(jsonld, { app });
+const clave = claveWa(path);
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -60,15 +63,16 @@ const graph = buildGraph(jsonld, { app });
     <meta name="twitter:description" content={ogDescription}>
     <meta name="twitter:image" content={ogImage}>
     <Fragment set:html={extraHead} />
+    <meta name="color-scheme" content="light">
     <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
     <script type="application/ld+json" set:html={graph} />
   </head>
   <body>
     <a href="#main" class="skip-link">Saltar al contenido</a>
-    <Header path={path} />
+    <Header path={path} clave={clave} />
     <main id="main"><slot /></main>
     <Footer />
-    <StickyCta />
+    <StickyCta clave={clave} path={path} />
   </body>
 </html>
