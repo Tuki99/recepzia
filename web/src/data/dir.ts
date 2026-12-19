@@ -20,6 +20,17 @@ export const SERVICIOS: Record<string, string[]> = {
 };
 export const servicios = (s: Sector) => SERVICIOS[s.slug] ?? [];
 
+// Clave de cada sector en la app (lib/vertical.ts), la que va entre corchetes en el mensaje de la demo.
+// La URL de la web no siempre coincide (cejas-y-pestanas, peluqueria-canina, fisioterapia, clinica-dental).
+// Contrato con la sesión demo-por-sector: no se cambia sin avisar.
+export const SLUG_APP: Record<string, string> = {
+  barberia: 'barberia', peluqueria: 'peluqueria', estetica: 'estetica', unas: 'unas',
+  'cejas-y-pestanas': 'cejas', tatuaje: 'tatuaje', taller: 'taller', veterinaria: 'veterinaria',
+  'peluqueria-canina': 'peluqueria_canina', fisioterapia: 'fisio', podologia: 'podologia',
+  'clinica-dental': 'dental', clinica: 'clinica',
+};
+export const slugApp = (s: Sector) => SLUG_APP[s.slug];
+
 // Comparativa de comisiones. Fuente: docs/PRECIOS-COMPETENCIA.md (webs oficiales).
 export const COMPARATIVA = {
   rivales: [

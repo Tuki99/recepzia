@@ -6,6 +6,7 @@
 // - En producción, Caddy hará la redirección y la contará en su registro (edge/Caddyfile, regla comentada).
 import { SECTORES, type Sector } from './sectores';
 import { CONDICIONES, DEMO, plan, waDemo, waVentas } from './sitio';
+import { slugApp } from './dir';
 
 export interface Asistente {
   nombre: string;   // nombre de la asistente en ese sector
@@ -14,9 +15,9 @@ export interface Asistente {
 }
 
 // Mensaje de la demo por sector: contrato con la sesión demo-por-sector.
-// Formato: «Hola, quiero probar la demo para mi <etiqueta> [<clave>]».
-// La clave entre corchetes es `vertical` de sectores.ts (la de la app): el ejemplo del brief
-// es «… para mi clínica dental [dental]», y en la web ese sector es /clinica-dental.
+// Formato: «Hola, quiero probar la demo para mi <etiqueta> [<slugApp>]».
+// slugApp es la clave de la app (lib/vertical.ts), en SLUG_APP de dir.ts: «… para mi clínica dental [dental]».
+// Las rutas /wa/<...> usan el slug de la URL de la web.
 export const ASISTENTES: Record<string, Asistente> = {
   barberia: { nombre: 'Ruby', etiqueta: 'barbería', color: '#8C2F39' },
   peluqueria: { nombre: 'Gala', etiqueta: 'peluquería', color: '#B8742A' },
@@ -35,7 +36,7 @@ export const ASISTENTES: Record<string, Asistente> = {
 export const asistente = (s: Sector) => ASISTENTES[s.slug];
 
 export const mensajeSector = (s: Sector) =>
-  `Hola, quiero probar la demo para mi ${ASISTENTES[s.slug].etiqueta} [${s.vertical}]`;
+  `Hola, quiero probar la demo para mi ${ASISTENTES[s.slug].etiqueta} [${slugApp(s)}]`;
 
 // Saludo de la story con el nombre de la asistente («Hola, soy Ruby, la recepcionista con IA…»).
 export const conNombre = (s: Sector, txt: string) =>
