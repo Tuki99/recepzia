@@ -1,0 +1,109 @@
+---
+// Demo animada del héroe: móvil con una conversación de WhatsApp que se escribe sola,
+// la cita cae en una tarjeta de agenda y la campana suena. Muda por defecto.
+// Sin JS o con prefers-reduced-motion: se ve la conversación completa, sin animación.
+import Campana from './Campana.astro';
+import { CHAT_HEROE } from '../../data/dir';
+interface Props { tema?: 'noche' | 'crema' | 'reel' }
+const { tema = 'noche' } = Astro.props;
+---
+<figure class={`dx-demo dx-demo--${tema}`} data-demo>
+  <div class="dx-demo__escena">
+    <div class="dx-movil" role="img" aria-label="Conversación de ejemplo por WhatsApp: un cliente pide hueco mañana por la tarde con Marco, la recepcionista con IA ofrece las 17:30 o las 19:00 y reserva a las 19:00 con recordatorio 24 horas antes.">
+      <div class="dx-movil__pantalla" aria-hidden="true">
+        <div class="dx-movil__cab">
+          <span class="dx-movil__avatar"><Campana tam={24} halo={false} /></span>
+          <span><span class="dx-movil__nombre">Barbería de ejemplo</span><span class="dx-movil__estado">Recepcionista con IA · en línea</span></span>
+        </div>
+        <span class="dx-movil__etq">Conversación de ejemplo</span>
+        <ol class="dx-movil__chat">
+          {CHAT_HEROE.map((m) => <li class={`dx-b dx-b--${m.de}`}>{m.txt}<span class="dx-b__h">{m.h}</span></li>)}
+          <li class="dx-escribe"><i></i><i></i><i></i></li>
+        </ol>
+      </div>
+    </div>
+    <div class="dx-cita" data-cita aria-hidden="true">
+      <Campana tam={46} tinta="#16324F" clase="dx-cita__campana" />
+      <span class="dx-cita__txt">
+        <span class="dx-cita__eti">Nueva cita en tu agenda</span>
+        <b>Mañana · 19:00</b>
+        <span>Corte y barba · Marco</span>
+        <span class="dx-cita__rec">Recordatorio: 24 h antes</span>
+      </span>
+    </div>
+  </div>
+  <figcaption class="dx-demo__pie">
+    <span class="dx-demo__leyenda">Conversación de ejemplo</span>
+    <button type="button" class="dx-mini" data-sonido aria-pressed="false"><span aria-hidden="true">🔔</span> <span data-sonido-txt>Oír la campana</span></button>
+    <button type="button" class="dx-mini" data-repetir>Repetir</button>
+  </figcaption>
+</figure>
+
+<script>
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  let audio: HTMLAudioElement | null = null;
+  let sonido = false;
+  const tocar = () => {
+    if (!sonido) return;
+    try {
+      audio ??= new Audio('/assets/sonidos/timbre-2.mp3');
+      audio.currentTime = 0;
+      audio.volume = 0.6;
+      audio.play().catch(() => {});
+    } catch { /* sin audio */ }
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((demo) => {
+    const burbujas = [...demo.querySelectorAll<HTMLElement>('.dx-b')];
+    const escribe = demo.querySelector<HTMLElement>('.dx-escribe')!;
+    const chat = demo.querySelector<HTMLElement>('.dx-movil__chat')!;
+    const cita = demo.querySelector<HTMLElement>('[data-cita]')!;
+    const campanas = demo.querySelectorAll<HTMLElement>('.dx-campana');
+    let timers: number[] = [];
+    const sonar = () => {
+      campanas.forEach((c) => { c.classList.remove('suena'); void c.offsetWidth; c.classList.add('suena'); });
+      tocar();
+    };
+    const final = () => {
+      burbujas.forEach((b) => b.classList.add('on'));
+      escribe.classList.remove('on');
+      cita.classList.add('on');
+    };
+    const play = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      if (rm.matches) { final(); return; }
+      burbujas.forEach((b) => b.classList.remove('on'));
+      cita.classList.remove('on');
+      escribe.classList.remove('on');
+      let t = 500;
+      burbujas.forEach((b) => {
+        const rec = b.classList.contains('dx-b--recepcion');
+        if (rec) {
+          timers.push(window.setTimeout(() => { chat.insertBefore(escribe, b); escribe.classList.add('on'); }, t));
+          t += 1600;
+        } else t += 800;
+        timers.push(window.setTimeout(() => { escribe.classList.remove('on'); b.classList.add('on'); }, t));
+        t += rec ? 900 : 500;
+      });
+      timers.push(window.setTimeout(() => cita.classList.add('on'), t + 200));
+      timers.push(window.setTimeout(sonar, t + 700));
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); }
+      }, { threshold: 0.3 });
+      io.observe(demo);
+    } else final();
+    demo.querySelector('[data-repetir]')?.addEventListener('click', play);
+    demo.querySelector('[data-sonido]')?.addEventListener('click', () => {
+      sonido = !sonido;
+      document.querySelectorAll<HTMLElement>('[data-sonido]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(sonido));
+        const txt = b.querySelector('[data-sonido-txt]');
+        if (txt) txt.textContent = sonido ? 'Sonido activado' : 'Oír la campana';
+      });
+      if (sonido) sonar(); else audio?.pause();
+    });
+  });
+</script>

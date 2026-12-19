@@ -1,0 +1,42 @@
+---
+// Dirección A · «Mostrador de noche». Sectores como el casillero de llaves de una recepción
+// de hotel: 13 casillas iguales; en cada una cuelga una llave con su etiqueta.
+// Al pasar el ratón o con el foco, la etiqueta gira y enseña 3 servicios y el enlace.
+// En pantallas táctiles y en móvil, las dos caras se ven a la vez (sin giro).
+import { SECTORES } from '../../data/sectores';
+import { servicios } from '../../data/dir';
+import { waVentas } from '../../data/sitio';
+import { icoSector } from './IconosSector';
+import Campana from './Campana.astro';
+---
+<ul class="dA-llavero" role="list">
+  {SECTORES.map((s, i) => (
+    <li class="dA-casilla" data-rv style={`--i:${i % 7}`}>
+      <a class="dA-llave" href={`/${s.slug}`}>
+        <span class="dA-casilla__num" aria-hidden="true">{101 + i}</span>
+        <span class="dA-casilla__llave" aria-hidden="true">
+          <svg viewBox="0 0 40 92" width="24" height="56"><g fill="none" stroke="#E3B23E" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="14" r="9" /><path d="M20 23 V76 M20 62 h9 M20 71 h6" /></g></svg>
+        </span>
+        <span class="dA-etq">
+          <span class="dA-etq__cara dA-etq__frente">
+            <Fragment set:html={icoSector(s.slug, 38)} />
+            <span class="dA-etq__nombre">{s.nombre}</span>
+          </span>
+          <span class="dA-etq__cara dA-etq__dorso">
+            <span class="dA-etq__mini">{s.nombre}</span>
+            {servicios(s).map((x) => <span class="dA-etq__serv">{x}</span>)}
+            <span class="dA-etq__ir">Ver la página →</span>
+          </span>
+        </span>
+      </a>
+    </li>
+  ))}
+  <li class="dA-casilla dA-casilla--recepcion" data-rv style="--i:6">
+    <a class="dA-llave" href={waVentas('Hola, mi oficio no está en la lista. ¿Me sirve Recepzia?')} rel="noopener">
+      <span class="dA-casilla__num" aria-hidden="true">REC</span>
+      <Campana tam={54} respira />
+      <span class="dA-recepcion__t">¿Tu oficio no está?</span>
+      <span class="dA-recepcion__d">Si trabajas con cita, casi seguro encaja. Pregunta en recepción →</span>
+    </a>
+  </li>
+</ul>

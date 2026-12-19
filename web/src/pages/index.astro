@@ -1,140 +1,149 @@
 ---
-// Portada «mostrador» (fase 3). La versión anterior está en la rama archive/web-rediseno-2026-12.
+// Portada · Dirección A «Mostrador de noche» (premium y atrevida). Rama web-dir-a.
 import Base from '../layouts/Base.astro';
-import { Picture } from 'astro:assets';
-import mostrador from '../assets/mostrador.png';
-import Ticket from '../components/rz/Ticket.astro';
-import BotonDemo from '../components/rz/BotonDemo.astro';
-import Prueba from '../components/rz/Prueba.astro';
-import Planes from '../components/rz/Planes.astro';
-import Fundador from '../components/rz/Fundador.astro';
-import SectoresGrid from '../components/rz/SectoresGrid.astro';
+import Movimiento from '../components/dir/Movimiento.astro';
+import DemoWhatsApp from '../components/dir/DemoWhatsApp.astro';
+import Campana from '../components/dir/Campana.astro';
+import Hueco from '../components/dir/Hueco.astro';
+import SectoresLlavero from '../components/dir/SectoresLlavero.astro';
+import PreciosResumen from '../components/dir/PreciosResumen.astro';
 import Faq from '../components/rz/Faq.astro';
 import { faqJsonLd, paginaJsonLd } from '../lib/jsonld';
+import { CONDICIONES, DEMO, waDemo, waVentas } from '../data/sitio';
 import { SECTORES } from '../data/sectores';
-import { CONDICIONES, PLANES } from '../data/sitio';
+import { COMPARATIVA, HACE, PASOS } from '../data/dir';
+import { FAQ_PORTADA, DESDE, TITULO_PORTADA, DESC_PORTADA, MSG_PRUEBA } from '../data/dirFaq';
+import '../styles/dir-comun.css';
+import '../styles/dir-a.css';
 
-const title = 'Recepzia · Recepcionista virtual con IA para negocios con cita';
-const description = 'Recepcionista virtual con IA que contesta tu WhatsApp, agenda citas y ofrece los huecos cancelados a tu lista de espera. Desde 39 €/mes, sin permanencia.';
-const desde = Math.min(...PLANES.map((p) => p.precio));
-
-const faq = [
-  { q: '¿Qué es Recepzia?', a: 'Una recepcionista virtual con inteligencia artificial que atiende el WhatsApp de tu negocio: responde dudas, da cita en tu agenda, cambia y cancela citas y ofrece los huecos libres a tu lista de espera.' },
-  { q: '¿El cliente sabe que habla con una IA?', a: 'Sí. Lo dice en su primer mensaje y, si el cliente escribe PERSONA, la conversación pasa a alguien de tu equipo.' },
-  { q: '¿Necesito otro número de teléfono?', a: 'Usamos WhatsApp Business oficial. Te ayudamos a conectarlo en el alta; si ya usas la app de WhatsApp Business en ese número, lo vemos contigo antes.' },
-  { q: '¿Cuánto cuesta?', a: `Desde ${desde} € al mes sin IVA, sin permanencia. Los sectores de belleza y servicios no pagan alta; los de salud pagan ${PLANES.find((p) => p.id === 'salud')!.alta} € de alta porque incluye la parte legal de datos de salud.` },
-  { q: '¿Dónde están mis datos?', a: 'Se guardan en servidores en España, en la infraestructura de Solunet, la empresa que hay detrás de Recepzia. WhatsApp (Meta) y el modelo de IA que redacta las respuestas actúan como subencargados con garantías del RGPD. Todo el detalle, en Seguridad y RGPD.' },
-  { q: '¿Y si no me convence?', a: `Los primeros ${CONDICIONES.pruebaDias} días son gratis y sin tarjeta: si no te convence, no pagas nada. Y no hay permanencia.` },
-];
-
-const chat = [
-  { de: 'cliente' as const, txt: 'Hola, ¿tenéis hueco mañana por la tarde?' },
-  { de: 'recepcion' as const, txt: 'Hola, soy la recepcionista con IA del salón. Mañana tengo a las 17:30 o a las 19:00. ¿Cuál te va mejor?' },
-  { de: 'cliente' as const, txt: 'A las 19:00.' },
-  { de: 'recepcion' as const, txt: 'Hecho: mañana a las 19:00. Te enviaré un recordatorio antes de la cita.' },
-];
+const title = TITULO_PORTADA;
+const description = DESC_PORTADA;
+const dias = CONDICIONES.pruebaDias;
 ---
 <Base title={title} description={description} path="/" app
-  jsonld={[paginaJsonLd({ path: '/', nombre: title, descripcion: description, sobre: 'app' }), faqJsonLd(faq)]}>
-<div class="rz">
+  jsonld={[paginaJsonLd({ path: '/', nombre: title, descripcion: description, sobre: 'app' }), faqJsonLd(FAQ_PORTADA)]}>
+<Movimiento />
+<div class="rz dx dA">
 
-  <section class="rz-hero" aria-labelledby="hero-t">
-    <div class="rz-wrap rz-hero__grid">
-      <div class="rz-hero__texto">
-        <span class="rz-sello"><b>24/7</b> Recepción por WhatsApp para negocios con cita</span>
-        <h1 id="hero-t">Tu recepcionista virtual con IA, <span class="rz-subrayado">atendiendo mientras tú trabajas</span></h1>
-        <p class="rz-lead">Contesta el WhatsApp de tu negocio en segundos, da cita en tu agenda y, si alguien cancela, ofrece el hueco a quien estaba esperando. Tú sigues a lo tuyo.</p>
-        <div class="rz-btns">
-          <BotonDemo />
-          <a class="rz-btn rz-btn--borde" href="/precios">Ver precios</a>
+  <section class="dA-heroe dx-oscuro" aria-labelledby="hero-t">
+    <div class="rz-wrap dA-heroe__grid">
+      <div class="dA-heroe__texto">
+        <p class="dA-eyebrow">Recepcionista virtual con IA · WhatsApp · 24/7</p>
+        <h1 id="hero-t">Mientras cortas, <span class="dx-it">tu WhatsApp</span> pierde clientes.</h1>
+        <p class="dA-lead">Recepzia contesta por ti, busca un hueco real en tu agenda y deja la cita apuntada. A las 23:14 también.</p>
+        <div class="dA-ctas">
+          <a class="rz-btn rz-btn--oro dA-cta" href={waDemo()} rel="noopener" data-evento="demo-wa"><Campana tam={24} tinta="#0F2233" halo={false} /> Pruébala por WhatsApp</a>
+          <a class="dA-secundario" href={waVentas(MSG_PRUEBA)} rel="noopener">o empieza tus {dias} días gratis →</a>
         </div>
-        <p class="rz-nota">Desde {desde} €/mes sin IVA · Sin permanencia · {CONDICIONES.pruebaDias} días de prueba gratis</p>
+        <p class="dA-nota">0&nbsp;% de comisión · Sin permanencia · Desde {DESDE}&nbsp;€/mes + IVA</p>
       </div>
-      <div class="rz-hero__img">
-        <Picture src={mostrador} formats={['avif', 'webp']} widths={[560, 860, 1300]} sizes="(min-width: 900px) 60vw, 100vw" alt="Mostrador de recepción de cerámica con una campana dorada y un móvil encendido" loading="eager" fetchpriority="high" />
-        <Ticket mensajes={chat} negocio="Salón Marina" clase="rz-hero__ticket" />
-      </div>
-    </div>
-  </section>
-
-  <section class="rz-sec" aria-labelledby="hoy-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Lo que pasa hoy en tu mostrador</span>
-        <h2 id="hoy-t">Cada mensaje sin contestar es una cita para otro</h2>
-        <p class="rz-lead">Cuando tienes las manos ocupadas, el móvil espera. El cliente, no.</p>
-      </div>
-      <div class="rz-grid rz-grid--3">
-        <article class="rz-card rz-aparece"><span class="rz-card__num">1</span><h3>Mensajes a deshoras</h3><p>Te escriben a las once de la noche o en mitad de un servicio. Recepzia responde al momento, todos los días.</p></article>
-        <article class="rz-card rz-aparece"><span class="rz-card__num">2</span><h3>Huecos que se pierden</h3><p>Alguien cancela y el hueco se queda vacío. Recepzia se lo ofrece a tu lista de espera en minutos.</p></article>
-        <article class="rz-card rz-aparece"><span class="rz-card__num">3</span><h3>Horas pegado al móvil</h3><p>Precios, horarios, «¿tenéis hueco?». Las preguntas de siempre se contestan solas, con tu información.</p></article>
+      <div class="dA-heroe__demo">
+        <Campana tam={210} halo respira clase="dA-heroe__aura" />
+        <DemoWhatsApp tema="noche" />
       </div>
     </div>
   </section>
 
-  <section class="rz-sec rz-sec--crema2" aria-labelledby="como-t">
+  <section class="dA-sec dA-crema" aria-labelledby="dolor-t">
     <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Cómo funciona</span>
-        <h2 id="como-t">Sin cambiar tu forma de trabajar</h2>
+      <h2 id="dolor-t" class="dA-h2" data-rv>Cada «¿tenéis hueco?» sin contestar es una cita <span class="dx-it">para el de enfrente.</span></h2>
+      <div class="dA-dolor">
+        <article data-rv style="--i:0"><b>23:14</b><p>Te escriben con la persiana bajada. Mañana ya han reservado en otro sitio.</p></article>
+        <article data-rv style="--i:1"><b>Manos ocupadas</b><p>El móvil vibra a mitad de un servicio. Contestar luego es contestar tarde.</p></article>
+        <article data-rv style="--i:2"><b>Hueco vacío</b><p>Alguien cancela a última hora y nadie se entera a tiempo de ocuparlo.</p></article>
       </div>
-      <ol class="rz-pasos" style="list-style:none;padding:0;margin:0">
-        <li class="rz-paso rz-aparece"><h3>Nos cuentas tu negocio</h3><p>Servicios, duración, precios, horarios y quién hace qué.</p></li>
-        <li class="rz-paso rz-aparece"><h3>Conectamos tu WhatsApp</h3><p>Con WhatsApp Business oficial. Te acompañamos en el proceso.</p></li>
-        <li class="rz-paso rz-aparece"><h3>La recepcionista atiende</h3><p>Responde, da cita, cambia y cancela. Siempre dice que es una IA.</p></li>
-        <li class="rz-paso rz-aparece"><h3>Tú lo ves todo</h3><p>En tu panel: agenda, conversaciones y lista de espera.</p></li>
+    </div>
+  </section>
+
+  <section class="dA-sec dA-noche dx-oscuro" aria-labelledby="como-t">
+    <div class="rz-wrap">
+      <p class="dA-eyebrow">Cómo funciona</p>
+      <h2 id="como-t" class="dA-h2" data-rv>Tres pasos. <span class="dx-it">Ni uno más.</span></h2>
+      <ol class="dA-pasos" role="list">
+        {PASOS.map((p, i) => <li data-rv style={`--i:${i}`}><span class="dA-pasos__n" aria-hidden="true">{i + 1}</span><h3>{p.t}</h3><p>{p.d}</p></li>)}
       </ol>
-      <p style="margin-top:24px"><a href="/como-funciona">Ver el proceso completo</a></p>
     </div>
   </section>
 
-  <section class="rz-sec" aria-labelledby="sect-t">
+  <section class="dA-sec dA-crema" aria-labelledby="hace-t">
     <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">{SECTORES.length} sectores</span>
-        <h2 id="sect-t">Habla el idioma de tu oficio</h2>
-        <p class="rz-lead">No es lo mismo un degradado que una limpieza dental. Recepzia conoce tus servicios, tus profesionales y cuánto dura cada cosa.</p>
-      </div>
-      <SectoresGrid />
+      <p class="dA-eyebrow dA-eyebrow--tinta">Lo que hace</p>
+      <h2 id="hace-t" class="dA-h2" data-rv>Hace de recepcionista. <span class="dx-it">No se inventa nada.</span></h2>
+      <ul class="dA-hace" role="list">
+        {HACE.map((h, i) => <li data-rv style={`--i:${i % 3}`}><h3>{h.t}</h3><p>{h.d}</p></li>)}
+      </ul>
+      <p class="dA-pie">Dice que es una IA en su primer mensaje. Responde con la información que tú le das.</p>
     </div>
   </section>
 
-  <Prueba />
-
-  <section class="rz-sec" aria-labelledby="dif-t">
-    <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Por qué Recepzia</span>
-        <h2 id="dif-t">Una recepcionista honrada, hecha cerca de ti</h2>
+  <section class="dA-sec dA-oro dx-oro" aria-labelledby="comp-t">
+    <div class="rz-wrap dA-comp">
+      <div class="dA-comp__texto" data-rv>
+        <p class="dA-eyebrow dA-eyebrow--tinta">Comisiones</p>
+        <h2 id="comp-t" class="dA-h2">Tu cliente es tuyo. <span class="dx-it">Su primera visita, también.</span></h2>
+        <p>Los marketplaces te traen clientes y se quedan un trozo de cada uno nuevo. Recepzia atiende a los tuyos por WhatsApp y no se queda nada.</p>
       </div>
-      <div class="rz-grid rz-grid--2">
-        <article class="rz-card rz-aparece"><h3>Dice que es una IA</h3><p>Desde el primer mensaje. Y si alguien quiere hablar con una persona, escribe PERSONA y pasa a tu equipo. Es lo que pide el Reglamento europeo de IA, y es lo honrado.</p></article>
-        <article class="rz-card rz-aparece"><h3>Tus datos, guardados en España</h3><p>En la infraestructura de Solunet, que trabaja con el Esquema Nacional de Seguridad. Contrato de encargado y, en salud, anexo de datos de salud y evaluación de impacto.</p></article>
-        <article class="rz-card rz-aparece"><h3>No inventa</h3><p>Responde con la información que tú le das. Si no sabe algo, lo dice y te lo pasa. No da consejos médicos ni presupuestos que no hayas puesto.</p></article>
-        <article class="rz-card rz-aparece"><h3>Gente detrás desde 1997</h3><p>Recepzia es de Solunet Studio, marca de Soluciones Internet S.L., una empresa de Zaragoza que lleva desde 1997 cuidando servidores y negocios. <a href="/quienes-somos">Quiénes somos</a>.</p></article>
+      <div class="dA-ticket" data-rv>
+        <table>
+          <caption>Ticket de comisión</caption>
+          <thead><tr><th scope="col">Quién</th><th scope="col">Comisión</th></tr></thead>
+          <tbody>
+            {COMPARATIVA.rivales.map((r) => (
+              <tr>
+                <th scope="row"><b>{r.quien}</b><small>{r.detalle}{r.extra ? ` · ${r.extra}` : ''}</small></th>
+                <td class="dA-ticket__cifra"><s>{r.cifra}</s></td>
+              </tr>
+            ))}
+            <tr class="dA-ticket__rz">
+              <th scope="row"><b>{COMPARATIVA.nosotros.quien}</b><small>{COMPARATIVA.nosotros.detalle}</small></th>
+              <td class="dA-ticket__cifra">{COMPARATIVA.nosotros.cifra}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="dx-fuente">{COMPARATIVA.fuente} Treatwell exige 12 meses de permanencia, según la misma fuente.</p>
       </div>
     </div>
   </section>
 
-  <section class="rz-sec rz-sec--crema2" aria-labelledby="precios-t">
+  <section class="dA-sec dA-noche dx-oscuro" aria-labelledby="sect-t">
     <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Precios claros</span>
-        <h2 id="precios-t">Menos de lo que cuesta un hueco vacío a la semana</h2>
-      </div>
-      <Planes />
-      <div style="margin-top:32px"><Fundador /></div>
+      <p class="dA-eyebrow">{SECTORES.length} sectores · un mostrador</p>
+      <h2 id="sect-t" class="dA-h2" data-rv>Coge tu llave.</h2>
+      <p class="dA-lead dA-lead--sec">Cada oficio tiene sus servicios, sus tiempos y sus palabras. Pasa el ratón por una etiqueta (o tócala) y mira qué sabe hacer en el tuyo.</p>
+      <SectoresLlavero />
+      <p class="dA-mas"><a href="/sectores">Ver todos los sectores →</a></p>
     </div>
   </section>
 
-  <section class="rz-sec" aria-labelledby="faq-t">
+  <section class="dA-sec dA-crema" aria-labelledby="precios-t">
     <div class="rz-wrap">
-      <div class="rz-cabecera">
-        <span class="rz-eyebrow">Dudas</span>
-        <h2 id="faq-t">Preguntas frecuentes</h2>
+      <p class="dA-eyebrow dA-eyebrow--tinta">Precios claros</p>
+      <h2 id="precios-t" class="dA-h2" data-rv>Menos que <span class="dx-it">un hueco vacío</span> a la semana.</h2>
+      <PreciosResumen />
+    </div>
+  </section>
+
+  <section class="dA-sec dA-crema2" aria-labelledby="faq-t">
+    <div class="rz-wrap">
+      <h2 id="faq-t" class="dA-h2 dA-h2--s">Preguntas de mostrador</h2>
+      <Faq items={FAQ_PORTADA} />
+      <p class="dA-mas dA-mas--tinta"><a href="/faq">Todas las preguntas</a></p>
+    </div>
+  </section>
+
+  <section class="dA-sec dA-noche dA-cierre dx-oscuro" aria-labelledby="cierre-t">
+    <div class="rz-wrap dA-cierre__grid">
+      <div data-rv>
+        <Campana tam={120} halo respira />
+        <h2 id="cierre-t" class="dA-h2">Tu mostrador ya tiene campana. <span class="dx-it">Ahora, recepcionista.</span></h2>
+        <p class="dA-lead">Escríbele a la demo como si fueras tu cliente. Te contesta una IA y lo dice desde el primer mensaje.</p>
+        <div class="dA-ctas">
+          <a class="rz-btn rz-btn--oro dA-cta" href={waDemo()} rel="noopener" data-evento="demo-wa">Escríbele ahora por WhatsApp</a>
+          <a class="dA-secundario" href={waVentas(MSG_PRUEBA)} rel="noopener">Prueba {dias} días gratis →</a>
+        </div>
+        <p class="dA-nota">Demo: {DEMO.txt} · Escribe PERSONA y te atiende alguien del equipo.</p>
       </div>
-      <Faq items={faq} />
-      <p style="margin-top:20px"><a href="/faq">Todas las preguntas</a></p>
+      <Hueco archivo="img/marca/campana-ceramica.webp" texto="Campana de recepción en cerámica, sobre el mostrador de noche" clase="dA-cierre__hueco" />
     </div>
   </section>
 
