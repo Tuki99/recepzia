@@ -14,13 +14,17 @@ Preparado el 19-dic-2026. **No se ha ejecutado nada.** Cada fase necesita el vis
 
 **Problema de fondo:** el historial de `~/recepzia` se reescribió, así que producción no puede hacer *fast-forward* desde él. Hay que cambiar el historial del repositorio de producción una vez, sin perder el antiguo.
 
-## Fase 0. Preparación (no toca producción)
+## Fase 0. Preparación (no toca producción): HECHA el 19-dic-2026
 
-1. Llevar a `~/recepzia` `main` los dos cambios sin commit de producción: la clave pública nueva y el `Caddyfile` del 18-dic. Se copian con `cp` y se hace commit en `main`. Así `main` contiene lo que corre de verdad.
-2. Unir el `Caddyfile` del 18-dic con `edge/sectores.caddy`: el bloque `ruby.recepzia.com` pasa a ser el de los 14 subdominios, y se mantiene lo de la web.
-3. Unir `planes-cupos` en `main` y volver a pasar `tsc`, tests y build en `~/recepzia`.
-4. Cambiar `scripts/deploy.sh`: `DEV` por defecto pasa a `~/recepzia`, y el paso 5 hace `fetch` y `merge --ff-only` desde `~/recepzia`. Lo demás no cambia: tests, imagen, cambios de BD, arranque, salud, vuelta atrás automática.
-5. Arreglar el fallo visto de paso: al guardar la ficha de un negocio se reenvía siempre «Fin de la prueba». Es opcional, pero conviene antes de dar altas reales.
+- La clave pública nueva ya estaba igual en `main`. El `Caddyfile` del 18-dic, que estaba sin commit en producción, está ahora en `main` (`cd2b971`), tal cual corre hoy.
+- `planes-cupos`, con sectores dentro, está unida en `main` (`a904768`, subido a GitHub).
+- `scripts/deploy.sh`: `DEV` por defecto es `~/recepzia`. El paso 5 ya hacía `fetch` y `merge --ff-only` desde `$DEV`, así que sirve tal cual.
+- Arreglado el fallo de «Fin de la prueba»: guardar la ficha sin cambiar la fecha ya no la mueve ni reinicia el aviso. Tiene test.
+- `.dockerignore`: `contenido/` (550 MB), `web/`, `docs/` y `brand/` quedan fuera de la imagen.
+- `tsc` sin errores, **475 de 475 tests** y `next build` bien, en el worktree de `planes-cupos`, idéntico a `main`.
+- **Rotación de claves:** comprobada leyendo el código. `lib/crypto.ts` solo separa la derivación de la clave y añade funciones con clave explícita. El algoritmo, la derivación y el formato son los mismos, así que descifra igual los secretos que ya existen.
+- `npm ci` hecho en `~/recepzia`: `deploy.sh` pasa allí `tsc` y los tests.
+- **El bloque de sectores no se ha puesto aún en el `Caddyfile`:** así, si Caddy se reinicia antes de crear los DNS, no intenta pedir certificados de hosts que no existen. Se pone en la Fase 3 con un commit.
 
 ## Fase 1. Copias antes de tocar nada
 
@@ -52,7 +56,7 @@ git status                                        # solo deben quedar sin seguim
 ## Fase 3. DNS y Caddy de los sectores
 
 1. **DNS** (lo hace Alberto en su proveedor): 13 registros A nuevos (`gala`, `dana`, `pilar`, `lara`, `luna`, `bimba`, etc.; la lista exacta está en `lib/vertical.ts`, `ASSISTANT_NAMES`), con la misma IP que `ruby.recepzia.com`. Comprobar con `dig +short <nombre>.recepzia.com`.
-2. **Caddy**:
+2. **Caddy**: en `~/recepzia`, sustituir en `edge/Caddyfile` el bloque `ruby.recepzia.com { … }` por el de `edge/sectores.caddy`. Commit y `git -C /srv/tenants/ruby pull --ff-only ~/recepzia main`. Después:
    ```bash
    docker exec ruby-edge caddy validate --config /etc/caddy/Caddyfile
    docker exec ruby-edge caddy reload --config /etc/caddy/Caddyfile
@@ -62,7 +66,8 @@ git status                                        # solo deben quedar sin seguim
 ## Fase 4. Desplegar la app
 
 ```bash
-cd ~/recepzia && git status                       # limpio
+cd ~/recepzia
+git status                                        # limpio
 bash scripts/deploy.sh                            # tests → imagen → prisma/changes → arranque → salud → vuelta atrás si falla
 curl -s http://172.17.0.1:3032/api/health         # "ok":true
 ```
@@ -89,7 +94,6 @@ Detalle en `docs/PLANES-DESPLIEGUE.md`, pasos 4 y 5.
 
 ## Riesgos y dudas
 
-- **Rotación de claves en `lib/crypto.ts`**: va en `main` y no está en producción. Los tests la cubren, pero hay que comprobar en la vista previa que descifra los secretos que ya existen, cifrados con la clave actual. POR CONFIRMAR antes de la Fase 4.
 - **`Caddyfile` del 18-dic**: no consta qué sesión lo cambió ni si ya se ha recargado (en las últimas 72 h hay 1 recarga en el registro). POR CONFIRMAR con `caddy adapt` frente a la configuración en marcha.
 - **WhatsApp real** sigue sin Meta. El despliegue no lo cambia.
 - **Copias fuera del servidor** (F1) siguen pendientes. El `.tgz` y la copia de la Fase 1 están en el mismo disco.
@@ -105,3 +109,4 @@ Detalle en `docs/PLANES-DESPLIEGUE.md`, pasos 4 y 5.
 | 3 | Alberto (DNS), Claude (Caddy) | 15 min + propagación | Caddy |
 | 4 | Claude, con visto bueno | 10 min | App y BD |
 | 5 | Claude y Alberto | 15 min | Datos de negocios |
+
