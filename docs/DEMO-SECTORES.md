@@ -67,15 +67,24 @@ Los slugs son las claves de `lib/vertical.ts` y coinciden con los de la web: `ba
    - `npx tsx scripts/demo-sectores.ts`: solo lista lo que haría;
    - `npx tsx scripts/demo-sectores.ts --aplicar`: crea los 14 negocios ficticios.
    El script no modifica ni borra nada que ya exista. El comando exacto dentro del contenedor está **POR CONFIRMAR**.
-3. En *Admin → Ajustes*, pon en «Negocio con el número de la demo» el slug del negocio que tiene el 632. A partir de ahí la demo pasa a ir por sectores.
+3. **El 632 pasa a ser el número principal de Recepzia** (decisión de Alberto del 19/12/2026: es su número personal y el negocio de Wolf solo fue la prueba). Para hacerlo:
+   - `npx tsx scripts/numero-recepzia.ts`: solo dice de qué negocio cogería el número;
+   - `npx tsx scripts/numero-recepzia.ts --aplicar`: lo hace.
+   
+   El script:
+   - crea el negocio «Recepzia» (slug `recepzia`);
+   - le **mueve** las credenciales de WhatsApp sin mostrarlas, incluido el token de verificación del webhook, así que no hay que tocar Meta;
+   - pone `demo.hubTenant = recepzia`, y desde ese momento la demo va por sectores.
+   
+   Busca el número por `waDisplayPhone`. Si no lo encuentra, se le indica el negocio con `--desde <slug>`. El negocio de prueba de Wolf se queda sin número, pero no se borra, y sus conversaciones antiguas siguen en él.
 4. Prueba desde un móvil los tres casos: sin sector, con `[dental]` y con «cambiar de sector».
-5. **Marcha atrás**: vacía ese ajuste. El número vuelve a funcionar como hoy, sin redesplegar. Los negocios ficticios se quedan, pero no reciben nada.
+5. **Marcha atrás**: vacía el ajuste «Negocio con el número de la demo». El 632 contesta entonces como un negocio normal, «Recepzia», sin redesplegar. Los negocios ficticios se quedan, pero no reciben nada.
 
 ## POR CONFIRMAR
 
-- **Qué negocio tiene hoy el 632 y su slug.** Si es el de pruebas de Wolf, los mensajes de los interesados también quedarán en su bandeja, porque el hub los registra. Recomendación: un negocio propio «Recepzia demo» como hub.
+- Que el 632 tenga `waDisplayPhone` relleno en producción (si no, usar `--desde <slug>`).
+- Los mensajes de los interesados quedan en la bandeja de «Recepzia», que sirve de lista de contactos de la demo. El número es el personal de Alberto: quien pruebe la demo lo verá.
 - **Texto del aviso de IA de la demo** («Tus mensajes los trata Soluciones Internet S.L. solo para enseñarte el producto»). Hay que alinearlo con la política de privacidad y el registro de actividades (finalidad «demo», `docs/legal/REGISTRO-ACTIVIDADES.md`). En la demo dental o de clínica alguien puede contar síntomas: conviene revisarlo con el asesor.
 - **¿Basta el tope diario de IA compartido** (el del hub, por defecto 200 respuestas al día) con la campaña de Instagram? Si se agota, la demo contesta con respuestas básicas.
 - **Las citas de la demo se acumulan.** Hay muchos huecos (2 profesionales, de lunes a sábado), pero falta una limpieza periódica.
 - Los 14 negocios ficticios salen en la flota del admin. Es un detalle estético; se pueden ocultar más adelante.
-- Si el hub era un negocio normal, sus conversaciones anteriores con estado a medias se tratan como nuevas: el siguiente mensaje recibe el menú.

@@ -12,7 +12,7 @@
 //
 // El tope DIARIO de IA (lib/bot/spend.ts) sigue igual como freno de coste.
 import "server-only";
-import { isDemoSlug } from "./demo";
+import { isDemoSlug, RECEPZIA_HUB_SLUG } from "./demo";
 import { prisma } from "./db";
 import { logAudit } from "./audit";
 import { planOf, quotaLevel, monthKey, overageFor, staffWarning, isPlanId, eurCents, OVERAGE_CENTS } from "./plans";
@@ -178,7 +178,7 @@ export async function overageReport(month: string): Promise<OverageReport> {
   for (const t of tenants) {
     const u = byTenant.get(t.id);
     if (!u && t.status === "churned") continue; // de baja y sin uso: fuera del informe
-    if (isDemoSlug(t.slug)) continue; // negocios ficticios de la demo por sector: no se facturan
+    if (isDemoSlug(t.slug) || t.slug === RECEPZIA_HUB_SLUG) continue; // demo por sector y su hub (Recepzia): no se facturan
     const plan = planOf(t.plan);
     const conversations = u?.conversations ?? 0;
     const trialConversations = u?.trialConversations ?? 0;

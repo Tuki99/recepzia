@@ -8,6 +8,9 @@
 // donde <slug> es una clave de VERTICALS (lib/vertical.ts).
 import { VERTICALS, assistantNameFor } from "./vertical";
 
+/** Negocio «Recepzia», dueño del número principal (632) y hub de la demo. */
+export const RECEPZIA_HUB_SLUG = "recepzia";
+
 /** Prefijo de los negocios ficticios de la demo: `demo-dental`, `demo-taller`… */
 export const DEMO_SLUG_PREFIX = "demo-";
 
