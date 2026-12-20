@@ -58,7 +58,7 @@ const hace = [
   { t: 'Pide la reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo decides tú.' },
   { t: 'Te pasa la conversación', d: `Si ${f.cliente} escribe PERSONA, o si ${a.nombre} no sabe algo, la conversación pasa a ti o a tu equipo.` },
   ...(s.salud ? [{ t: 'No pregunta síntomas', d: 'Reserva la cita y deja lo clínico para la consulta. Si el paciente cuenta algo, no lo repite.' }] : []),
-  { t: `Abiert${ao(a)} 24/7 por WhatsApp`, d: 'De día y de noche. Si se agota el tope de IA de tu plan, sigue contestando con respuestas fijas.' },
+  { t: `Abiert${ao(a)} 24/7 por WhatsApp`, d: 'De día y de noche. Si se agota el tope diario de IA, sigue contestando con respuestas fijas.' },
 ];
 const IMG: Record<string, { src: ImageMetadata; alt: string }> = {
   barberia: { src: ruby, alt: 'Ruby, figura de cerámica con chaleco de barbera, tijeras y peine' },
@@ -86,7 +86,7 @@ const ogImage = `https://recepzia.com/og/${s.slug}.png`;
           <a class="rf-btn rf-btn--oro rf-cta" href={wa(s.slug)} rel="nofollow" data-evento="demo-wa">Escríbele a {a.nombre}</a>
           <a class="rf-sec-link rf-solo-ancho" href="#precio">Ver precio</a>
         </div>
-        <p class="rf-nota">{planes.length > 1 ? 'Desde ' : ''}{p0.precio}&nbsp;€ al mes + IVA. {p0.alta ? `Alta de ${eur(p0.alta)}.` : 'Sin cuota de alta.'} Sin permanencia.</p>
+        <p class="rf-nota">{planes.length > 1 ? 'Desde ' : ''}{p0.precio}&nbsp;€ al mes + IVA. {p0.alta ? `Alta de ${eur(p0.alta)} + IVA.` : 'Sin cuota de alta.'} Sin permanencia.</p>
       </div>
       <div class="rf-heroe__demo">
         <Mostrador chat={f.escena.chat} cita={f.escena.cita} negocio={`${s.nombre} de ejemplo`} estado={`${a.nombre} · recepcionista con IA`} quien={a.nombre} donde={`en ${un} ${a.etiqueta}`} color={a.color} />
@@ -137,7 +137,7 @@ const ogImage = `https://recepzia.com/og/${s.slug}.png`;
       <div class="rf-wrap rf-salud__grid">
         <div class="rf-salud__txt">
           <h2 id="salud-t" class="rf-h2 rf-h2--s" data-rv>Datos de salud, <span class="rf-it">con los papeles en regla.</span></h2>
-          <p class="rf-lead rf-lead--tinta">Que alguien pida cita en {tu} ya es un dato de salud según el RGPD. Por eso, antes de que {a.nombre} atienda a nadie, firmamos contigo lo que pide la ley. Va incluido en tu plan {p0.nombre}: el alta de {eur(p0.alta)} cubre ese trabajo.</p>
+          <p class="rf-lead rf-lead--tinta">Que alguien pida cita en {tu} ya es un dato de salud según el RGPD. Por eso, antes de que {a.nombre} atienda a nadie, firmamos contigo lo que pide la ley. Va incluido en tu plan {p0.nombre}: el alta de {eur(p0.alta)} + IVA cubre ese trabajo.</p>
           <p class="rf-mas rf-mas--tinta"><a href="/seguridad-y-rgpd">Cómo protegemos los datos</a></p>
         </div>
         <div class="rf-expediente" data-rv>

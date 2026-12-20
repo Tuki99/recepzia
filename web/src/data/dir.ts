@@ -48,7 +48,7 @@ export const HACE = [
   { t: 'Ofrece los huecos cancelados a tu lista de espera', d: 'Si alguien cancela, ofrece el hueco a tu lista de espera.' },
   { t: 'Pide la reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo decides tú.' },
   { t: 'Te pasa la conversación', d: 'Si el cliente escribe PERSONA, o si no sabe algo, la conversación pasa a alguien de tu equipo.' },
-  { t: 'Abierta 24/7 por WhatsApp', d: 'De día y de noche. Si se agota el tope de IA de tu plan, sigue contestando con respuestas fijas.' },
+  { t: 'Abierta 24/7 por WhatsApp', d: 'De día y de noche. Si se agota el tope diario de IA, sigue contestando con respuestas fijas.' },
 ];
 
 export const PASOS = [

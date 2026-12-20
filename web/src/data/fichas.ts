@@ -204,7 +204,7 @@ export const FICHAS: Record<string, Ficha> = {
     espera: 'Un sillón vacío cuesta caro: si alguien cancela, ofrece el hueco a tu lista de espera.',
   },
   clinica: {
-    gancho: { t: 'Cada mensaje interrumpe una consulta.', it: 'Con Iris, ninguno.' },
+    gancho: { t: 'Cada mensaje interrumpe una consulta.', it: 'Con Iris, muchos menos.' },
     cliente: 'el paciente',
     escena: {
       chat: [

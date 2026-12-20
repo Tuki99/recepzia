@@ -1,5 +1,6 @@
 ---
 // Barra fija inferior en móvil: WhatsApp (principal, por el contador /wa/<clave>) + precios.
+// En /precios, el segundo botón baja a los planes (no enlaza a la misma página).
 import { wa } from '../data/asistentes';
 import Icono from './final/Icono.astro';
 interface Props { clave: string; path: string }
@@ -7,5 +8,7 @@ const { clave, path } = Astro.props;
 ---
 <nav class="rf-barra" aria-label="Acciones rápidas">
   <a class="rf-barra__wa" href={wa(clave)} rel="nofollow" data-evento="demo-wa"><Icono n="chat" /> Escríbele por WhatsApp</a>
-  <a class="rf-barra__precios" href="/precios" aria-current={path === '/precios' ? 'page' : undefined}>Ver precios</a>
+  {path === '/precios'
+    ? <a class="rf-barra__precios" href="#planes-t">Ver planes</a>
+    : <a class="rf-barra__precios" href="/precios">Ver precios</a>}
 </nav>

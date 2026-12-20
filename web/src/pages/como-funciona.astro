@@ -10,7 +10,7 @@ import Titular from '../components/final/Titular.astro';
 import Campana from '../components/final/Campana.astro';
 import { migasJsonLd, paginaJsonLd } from '../lib/jsonld';
 import { SITE } from '../lib/seo';
-import { CONDICIONES, DEMO } from '../data/sitio';
+import { CONDICIONES, DEMO, eur } from '../data/sitio';
 import { wa } from '../data/asistentes';
 import '../styles/final.css';
 import '../styles/paginas.css';
@@ -48,7 +48,7 @@ const ruta = [
   { dia: 'Miércoles', hora: '21:40', t: 'Si alguien cancela, lista de espera', d: 'El hueco libre se ofrece a quien estaba en tu lista de espera para ese servicio y ese profesional. Si no lo quiere, pasa al siguiente.', e: 'espera' },
   { dia: 'Jueves', hora: '11:02', t: 'PERSONA: pasa a tu equipo', d: 'Si el cliente escribe PERSONA, o si la recepcionista no sabe algo, la conversación pasa a ti o a tu equipo.', e: 'persona' },
   { dia: 'Jueves', hora: '20:10', t: 'Reseña, si tú quieres', d: 'Después de la cita puede pedir una reseña. Es opcional: lo activas tú.', e: 'resena' },
-  { dia: 'Fin de mes', hora: '', t: 'Si se agota el tope de IA', d: 'Tu plan tiene un tope de IA. Si se agota, la recepcionista sigue contestando con respuestas fijas.', e: 'tope' },
+  { dia: 'Cualquier día', hora: '', t: 'Si se agota el tope diario de IA', d: `Cada día hay un tope de IA. Si se agota, sigue contestando con respuestas fijas. Aparte, tu plan incluye un cupo de conversaciones al mes; las que pasen del cupo cuestan ${eur(CONDICIONES.exceso)} + IVA.`, e: 'tope' },
 ];
 ---
 <Base title={title} description={description} path="/como-funciona" legacy={false} jsonld={[paginaJsonLd({ path: '/como-funciona', nombre: title, descripcion: description, sobre: 'app' }), migasJsonLd(migas), howto]}>
@@ -148,7 +148,7 @@ const ruta = [
               )}
               {p.e === 'tope' && (
                 <div class="rf-tope">
-                  <p class="rf-tope__t">Tope de IA de tu plan</p>
+                  <p class="rf-tope__t">Tope diario de IA</p>
                   <div class="rf-tope__barra"><i></i></div>
                   <p class="rf-tope__dato"><span>IA</span><span>Agotada</span></p>
                   <p class="rf-tope__sigue">Respuestas fijas: <b>sigue contestando</b></p>

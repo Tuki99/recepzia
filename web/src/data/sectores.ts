@@ -307,7 +307,7 @@ export const SECTORES: Sector[] = [
       { de: 'recepcion', txt: 'Reservado: martes a las 18:30, limpieza.' },
     ],
     faq: [
-      { q: '¿Cómo protege los datos de los pacientes?', a: 'Datos guardados en España, contrato de encargado con anexo de datos de salud y evaluación de impacto. La recepcionista no pregunta por síntomas. Más en Seguridad y RGPD.' },
+      { q: '¿Cómo protege los datos de los pacientes?', a: 'Contrato de encargado con anexo de datos de salud y evaluación de impacto. La recepcionista no pregunta por síntomas. Más en Seguridad y RGPD.' },
       { q: '¿Gestiona varios gabinetes y doctores?', a: 'Sí, cada profesional con su agenda; hasta 6 profesionales.' },
       { q: '¿Cuánto cuesta?', a: '119 € al mes sin IVA y 149 € de alta, sin permanencia.' },
     ],

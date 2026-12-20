@@ -105,6 +105,9 @@ img { max-width: 100%; height: auto; }
 .rf-pie { background: var(--tinta); color: #c9d5e2; padding: clamp(56px, 8vw, 96px) 0 calc(32px + 76px); font-size: .95rem; }
 @media (min-width: 1000px) { .rf-pie { padding-bottom: 40px; } }
 .rf-pie a { color: var(--crema-hi); text-decoration: none; }
+/* Objetivo táctil mínimo de 24 px (WCAG 2.5.8) en el pie y en las migas. */
+.rf-pie__legal a, .rf-migas a { display: inline-block; min-height: 24px; padding-block: 3px; }
+.rf-pie__contacto a, .rf-pie__col a { display: inline-block; min-height: 24px; }
 .rf-pie a:hover { color: var(--oro); text-decoration: underline; text-underline-offset: 4px; }
 .rf-pie__top { display: grid; gap: 40px; }
 @media (min-width: 720px) { .rf-pie__top { grid-template-columns: 1fr 1fr; } }
