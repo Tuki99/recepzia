@@ -28,6 +28,8 @@ Preparado el 19-dic-2026. **No se ha ejecutado nada.** Cada fase necesita el vis
 
 ## Fase 1. Copias antes de tocar nada
 
+**HECHA el 22-dic-2026, 12:33.** Copia cifrada `ruby-20261222-123309.dump.gpg` (384 KB); carpeta en `~/prod-ruby-antes-d07-20261222.tgz` (6,6 MB, permisos 600); imagen en marcha guardada como `ruby-web:antes-d07` (`30d4bac591cc`, la de `8b2b293`).
+
 ```bash
 bash /srv/tenants/ruby/scripts/backup-db.sh                  # copia cifrada de la BD
 ls -lt /srv/tenants/ruby/.backups | head -3                  # comprobar que es de ahora
@@ -38,6 +40,8 @@ docker tag ruby-web:latest ruby-web:antes-d07                # imagen en marcha,
 > El `.tgz` contiene el `.env` de producción: se queda en el servidor, con permisos 600, y no se copia a ningún otro sitio.
 
 ## Fase 2. Cambiar el historial de producción (ventana de 10 minutos, la app sigue en marcha)
+
+**HECHA el 22-dic-2026, 12:33.** `/srv/tenants/ruby` está en `main` de `~/recepzia` (`ebd09ed`); el historial antiguo, en la rama `historial-antiguo` (`8b2b293`); los dos cambios sin commit, en `git stash` (son idénticos a los de `main`). Los 21 archivos que el historial nuevo no versiona (prospectos, scripts de importación, copias `.bak`) se han devuelto al disco y quedan ignorados por git. Comprobado: no falta ningún archivo respecto a la copia, la app responde (`/api/health` ok, `ruby.recepzia.com` y `recepzia.com` 200), el cron sigue procesando y los archivos operativos (`docker-compose.host.yml`, `Dockerfile`, `backup-db.sh`, `refresh-demo.cjs`, `Caddyfile`, clave de copias) son idénticos a los de antes. No se ha reiniciado nada.
 
 ```bash
 cd /srv/tenants/ruby
